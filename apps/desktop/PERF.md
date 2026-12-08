@@ -1,7 +1,7 @@
-# Desktop performance harness and budgets
+# Стенд продуктивності та бюджети для десктопного застосунку
 
-Real-app measurements for the Electron build (Playwright `_electron`, a throw-away
-`--user-data-dir`, the built renderer in `apps/web/dist`).
+Вимірювання на реальному застосунку для збірки Electron (Playwright `_electron`, тимчасовий
+`--user-data-dir`, зібраний рендерер у `apps/web/dist`).
 
 ```bash
 pnpm --filter @openreel/desktop build              # the harness runs the BUILT app
@@ -10,32 +10,32 @@ pnpm --filter @openreel/desktop perf:budget        # 3 harness runs, fail when a
 pnpm --filter @openreel/desktop perf:budget -- --from a.json b.json   # check saved runs, no launch
 ```
 
-## Scenarios
+## Сценарії
 
-| `--only` | What it measures |
+| `--only` | Що вимірює |
 |---|---|
-| `cold` | Spawn to editor interactive. `cold` clicks the instant the welcome screen shows, `coldAfter3sDwell` waits 3 s first (a human). `clickToEditorInteractiveMs` is the Playwright wall clock (click to Program canvas + ruler, polling adds ~100 ms); `clickToEditorInPageMs` is the in-page pointerdown to first frame with both. |
-| `bench` | A 400-clip, 8-track, 50-text project: open, select a clip (`selectClip`, pointerdown to first paint), wheel scroll and ctrl+wheel zoom, ruler scrub, drag one clip 120 px (`dragClip120px`, per-frame stats; `movedPx` proves the clip moved). |
-| `import`, `scrub`, `memory`, `session` | 1080p import, click-seek latency, memory soak (`playback` has its own row below). |
-| `memory4k` | Three distinct 4K H.264 clips (`--m4k-clip-seconds`, default 12) placed back to back and played end to end through two clip changes. Resident memory (`workingSetSize`, `privateBytes`, summed over every Electron process) is sampled every 2 s without forcing a GC, so the peak is a peak. `peakTotalMB` is budgeted (3072) and the rAF stats of the same run (`playback.framesOver50ms`) are budgeted next to it so the memory work cannot cost smoothness. |
-| `playback` | (needs the shared import launch) 10 s of 1080p playback of a 30 fps clip, two passes. `analysis` = dropped frames / effective fps from the distinct Program-canvas frames of the hashing pass (`droppedFrames`, `droppedFramesPct`, `effectiveFps`, `rafOver25ms/50ms`), `cpuPctOfCore` = CPU of all Electron processes over the un-hashed pass. Budgeted: `playback.analysis.droppedFramesPct` (wall), `playback.cpuPctOfCore` (cpu). |
-| `scrub4k` | One 4K long-GOP H.264 clip (`--uhd-seconds`, default 30, 10 s keyframes) on the timeline, `--scrubs-4k` (20) random ruler clicks. `latency.p50Ms/p95Ms/timeouts` = click to Program label showing the target time (seek-to-frame-visible); `cpuMsPerSeek` is the CPU analogue. |
-| `playback4k` | Same 4K clip, same 10 s two-pass playback measure as `playback` (`--play-seconds` changes the 10). Shares the `scrub4k` launch when both are requested. |
-| `importN` | `--import-clips` (8) distinct 3 s 1080p clips handed to the import input at once. `firstThumbnailMs`, `allThumbnailsMs`, `perClipThumbnailMs` (time until the thumbnail `<img>` of each clip shows) and `cpuMs` / `cpuMsPerClip`. |
-| (in `bench`) | `bench.seekClick` is the same click-seek measure on the 400-clip project (`--bench-scrubs`, 20). |
+| `cold` | Від запуску процесу до інтерактивності редактора. `cold` натискає в ту ж мить, коли з'являється екран привітання, `coldAfter3sDwell` спочатку чекає 3 с (імітація людини). `clickToEditorInteractiveMs` — реальний час Playwright (від кліку до появи полотна Program + лінійки, опитування додає ~100 мс); `clickToEditorInPageMs` — внутрішньосторінковий час від `pointerdown` до першого кадру з обома елементами. |
+| `bench` | Проєкт із 400 кліпами, 8 доріжками та 50 текстовими елементами: відкриття, вибір кліпу (`selectClip`, від `pointerdown` до першого відмалювання), прокручування колесом і масштабування `ctrl+wheel`, скрабінг по лінійці, перетягування одного кліпу на 120 px (`dragClip120px`, покадрова статистика; `movedPx` підтверджує, що кліп перемістився). |
+| `import`, `scrub`, `memory`, `session` | Імпорт 1080p, затримка переходу за кліком, тривале тестування пам'яті (`playback` має власний рядок нижче). |
+| `memory4k` | Три окремі 4K-кліпи H.264 (`--m4k-clip-seconds`, типово 12 с), розміщені послідовно впритул і відтворені від початку до кінця через дві зміни кліпів. Резидентна пам'ять (`workingSetSize`, `privateBytes`, підсумована по всіх процесах Electron) заміряється кожні 2 с без примусового GC, тож пік є реальним піком. `peakTotalMB` має бюджет (3072), а статистика rAF того ж прогону (`playback.framesOver50ms`) перевіряється поруч, щоб робота з пам'яттю не погіршувала плавність. |
+| `playback` | (потребує спільного запуску імпорту) 10 с відтворення 1080p-кліпу з частотою 30 fps, два проходи. `analysis` = пропущені кадри / ефективний fps за унікальними кадрами полотна Program під час проходу з хешуванням (`droppedFrames`, `droppedFramesPct`, `effectiveFps`, `rafOver25ms/50ms`), `cpuPctOfCore` = споживання CPU усіма процесами Electron під час проходу без хешування. Бюджетовані: `playback.analysis.droppedFramesPct` (реальний час), `playback.cpuPctOfCore` (CPU). |
+| `scrub4k` | Один 4K-кліп H.264 із long-GOP (`--uhd-seconds`, типово 30 с, ключові кадри кожні 10 с) на таймлайні, `--scrubs-4k` (20) випадкових кліків по лінійці. `latency.p50Ms/p95Ms/timeouts` = від кліку до відображення цільового часу в мітці Program (перехід до видимого кадру); `cpuMsPerSeek` — аналог у процесорному часі. |
+| `playback4k` | Той самий 4K-кліп, те саме двопрохідне вимірювання відтворення тривалістю 10 с, що й у `playback` (`--play-seconds` змінює значення 10). Використовує спільний запуск із `scrub4k`, коли запитано обидва сценарії. |
+| `importN` | `--import-clips` (8) окремих 3-секундних кліпів 1080p, переданих на вхід імпорту одночасно. `firstThumbnailMs`, `allThumbnailsMs`, `perClipThumbnailMs` (час до появи `<img>`-мініатюри кожного кліпу) та `cpuMs` / `cpuMsPerClip`. |
+| (у `bench`) | `bench.seekClick` — таке саме вимірювання переходу за кліком на проєкті з 400 кліпами (`--bench-scrubs`, 20). |
 
-Profiling switches (all print to stderr / the JSON): `OPENREEL_PERF_PROFILE_SELECT=1`,
+Перемикачі профілювання (усі виводяться в stderr / JSON): `OPENREEL_PERF_PROFILE_SELECT=1`,
 `OPENREEL_PERF_TRACE_SELECT=1`, `OPENREEL_PERF_PROFILE_DRAG=1`, `OPENREEL_PERF_TRACE_DRAG=1`
-(trace + style-invalidation causes), `OPENREEL_PERF_PROFILE_ENTER=1`, `OPENREEL_PERF_TRACE_ENTER=1`,
-`OPENREEL_PERF_MARKS=1` (engine / bridge init marks after the click), and `OPENREEL_PERF_REACT=1`
-(per-component render time; needs a renderer built with `OPENREEL_REACT_PROFILING=1`).
-`--root <checkout>` benchmarks another already-built checkout with this checkout's harness, which
-is how a before/after comparison is run (interleave A and B runs: the machine is rarely idle).
+(трасування + причини інвалідації стилів), `OPENREEL_PERF_PROFILE_ENTER=1`, `OPENREEL_PERF_TRACE_ENTER=1`,
+`OPENREEL_PERF_MARKS=1` (позначки ініціалізації рушія / мосту після кліку) та `OPENREEL_PERF_REACT=1`
+(час рендерингу кожного компонента; потребує рендерера, зібраного з `OPENREEL_REACT_PROFILING=1`).
+`--root <checkout>` тестує іншу вже зібрану робочу копію за допомогою стенда з поточної копії — саме так
+виконується порівняння «до/після» (чергуйте прогони A та B: машина рідко перебуває в повному простої).
 
-## Heavy-project playback benchmark (`perf:playback`, opt-in)
+## Бенчмарк відтворення важкого проєкту (`perf:playback`, опціонально)
 
-`perf-harness.mjs` measures one clip at a time; `perf:playback` measures the editing situation that hurts: a **heavy
-project** driven through the BUILT app. It is opt-in, never part of `perf:budget`, has no gates and changes no budget.
+`perf-harness.mjs` вимірює по одному кліпу за раз; `perf:playback` вимірює реальний сценарій монтажу, який створює найбільше навантаження: **важкий
+проєкт**, що запускається через ЗІБРАНИЙ застосунок. Це опціональний режим, він ніколи не входить до `perf:budget`, не має блокувальних порогів і не змінює жодного бюджету.
 
 ```bash
 VITE_OPENREEL_E2E=1 pnpm --filter @openreel/desktop build      # the e2e hooks build the project through the store
@@ -45,42 +45,42 @@ pnpm --filter @openreel/desktop perf:playback -- --only playback --profile   # +
 pnpm --filter @openreel/desktop perf:playback -- --root <other checkout>      # A/B against another built checkout
 ```
 
-| Part | What it is |
+| Частина | Що це таке |
 |---|---|
-| media (ffmpeg, generated once into `--media-dir`, default `$TMPDIR/orperf-playback-media`, deleted afterwards unless `--keep-media`) | 4K H.264 30 and 60 fps, 4K HEVC 30 and 60 fps (VideoToolbox when present), 1080p ProRes 422 (`prores_ks`, skipped when the encoder is missing), a stereo bed; noisy test pattern so decoders do real work |
-| timeline | V1 three 12 s cuts (H.264 30, HEVC 30, H.264 60) with crossfade + wipe transitions, blur / glow / grade / 17^3 LUT; V2 4K HEVC 60 PiP; V3 4K H.264 60 PiP with LUT; V4 ProRes PiP; 3 titles; **10 audio tracks** |
-| `playback` | 30 s (`--play-seconds`) at `Full` and `1/2` playback resolution. Dropped frames come from the editor's own paint log (no canvas read-back), plus frame-gap p50/p95/max, rAF stalls, watchdog stalls, **CPU time per process type** (Browser = main, Tab = renderer, GPU, Utility) and the ffmpeg sidecar (`ps`), JS heap and RSS |
-| `scrub` | click-seek latency p50/p95 (pointerdown to the exact frame visible) and first pixel change, CPU per seek |
-| `interact` | ctrl+wheel zoom, scroll and a 120 px clip drag on the 20-track timeline: rAF p95/max, frames over 50 ms, CPU |
-| `open` | the saved `.oreel` opened through the real Open flow into a fresh app: time to all clips and to the first lit frame |
-| `memory` | idle RSS and JS heap after the passes |
+| медіа (ffmpeg, генерується один раз у `--media-dir`, типово `$TMPDIR/orperf-playback-media`, після завершення видаляється, якщо не вказано `--keep-media`) | 4K H.264 30 і 60 fps, 4K HEVC 30 і 60 fps (VideoToolbox за наявності), 1080p ProRes 422 (`prores_ks`, пропускається, якщо кодувальник відсутній), стереодоріжка підкладки; зашумлений тестовий патерн, щоб декодери виконували реальну роботу |
+| таймлайн | V1: три 12-секундні нарізки (H.264 30, HEVC 30, H.264 60) із переходами crossfade + wipe, розмиттям (blur) / світінням (glow) / кольорокорекцією / 17^3 LUT; V2: 4K HEVC 60 PiP; V3: 4K H.264 60 PiP із LUT; V4: ProRes PiP; 3 титри; **10 аудіодоріжок** |
+| `playback` | 30 с (`--play-seconds`) на роздільності відтворення `Full` та `1/2`. Пропущені кадри беруться з власного журналу відмалювання редактора (без зворотного читання полотна), плюс p50/p95/max інтервалу між кадрами, затримки rAF, спрацьовування watchdog, **час CPU за типом процесу** (Browser = main, Tab = renderer, GPU, Utility) і sidecar-процес ffmpeg (`ps`), JS heap і RSS |
+| `scrub` | p50/p95 затримки переходу за кліком (від `pointerdown` до відображення точного кадру) та першої зміни пікселів, CPU на один перехід |
+| `interact` | масштабування `ctrl+wheel`, прокручування та перетягування кліпу на 120 px на 20-доріжковому таймлайні: rAF p95/max, кадри понад 50 мс, CPU |
+| `open` | збережений `.oreel` відкривається через реальний сценарій Open у свіжому застосунку: час до появи всіх кліпів і до першого відрендереного кадру |
+| `memory` | RSS і JS heap у стані спокою після проходів |
 
-The script waits for preview-proxy / ingest ffmpeg work to go quiet before measuring (`settleMs`, `settleSidecarCpuMs`:
-that is the import-time price of the project). Every run records the 1-minute load average; **wall-clock rows are only
-judged when the load is below 4** (`wallClockJudged` in the JSON). Above that the table still prints them but flags them
-and the CPU-time rows are the numbers to compare (CPU time moves far less with machine load than input-to-paint timings).
+Скрипт очікує завершення фонової роботи ffmpeg із проксі-прев'ю / інгестом перед початком вимірювань (`settleMs`, `settleSidecarCpuMs`:
+це вартість проєкту під час імпорту). Кожен прогін фіксує 1-хвилинне середнє навантаження (load average); **рядки реального часу (wall-clock)
+оцінюються лише тоді, коли навантаження нижче 4** (`wallClockJudged` у JSON). Вище цього порогу таблиця все одно їх друкує, але позначає як ненадійні,
+і порівнювати слід рядки процесорного часу (CPU-час значно менше коливається залежно від завантаження машини, ніж таймінги від введення до відмалювання).
 
-### WebGPU grade chain (round 30)
+### Ланцюжок кольорокорекції WebGPU (раунд 30)
 
-The per-clip effect / grade chain (Lumetri Basic Correction, wheels, curves, HSL bands, LUTs and input LUT, vignette, white
-balance, Premiere-order hue curves, HSL Secondary, Lumetri Creative, Lens Correction, Dehaze, Deband, Deflicker gains) runs as
-WGSL passes (`packages/core/src/video/gpu-grade-*.ts`): one `copyExternalImageToTexture` upload, every pass between two
-resident rgba8unorm textures (8-bit rounding between passes exactly where the Canvas2D path rounds), one present pass into a
-WebGPU canvas, `transferToImageBitmap` back. No `getImageData` / `createImageBitmap(canvas)` per stage, no readback. A clip with
-an effect that has no WGSL port (blur, glow ...) keeps the old path for the whole clip so effect order never changes; the same
-code is the fallback when WebGPU is missing or the device is lost. Preview (effects bridge) and export (VideoEngine) share the
-shaders.
+Покадровий ланцюжок ефектів / кольорокорекції для кліпу (Lumetri Basic Correction, колірні круги, криві, діапазони HSL, LUT і вхідний LUT, віньєтування, баланс
+білого, криві відтінків у порядку Premiere, HSL Secondary, Lumetri Creative, корекція об'єктива, Dehaze, Deband, підсилення Deflicker) виконується як
+проходи WGSL (`packages/core/src/video/gpu-grade-*.ts`): одне завантаження `copyExternalImageToTexture`, усі проходи між двома
+резидентними текстурами `rgba8unorm` (8-бітне округлення між проходами саме в тих місцях, де округлює шлях Canvas2D), один прохід виведення в
+полотні WebGPU і `transferToImageBitmap` назад. Без `getImageData` / `createImageBitmap(canvas)` на кожному етапі, без зворотного читання. Кліп із
+ефектом, що не має порту на WGSL (blur, glow ...), використовує старий шлях для всього кліпу, щоб порядок ефектів ніколи не змінювався; той самий
+код слугує резервним варіантом, коли WebGPU відсутній або пристрій втрачено. Попередній перегляд (міст ефектів) і експорт (`VideoEngine`) спільно використовують
+ці шейдери.
 
-`perf:playback` takes `--grade-every-clip` (a full grade on every video clip) and `--grade-renderer canvas2d` (the A side: the
-old path; same switch as `localStorage["openreel-grade-renderer"] = "canvas2d"`). The result carries `gradeChain` (frames the
-chain rendered during the pass, fallbacks, readbacks).
+`perf:playback` приймає `--grade-every-clip` (повна кольорокорекція на кожному відеокліпі) та `--grade-renderer canvas2d` (сторона A:
+старий шлях; той самий перемикач, що й `localStorage["openreel-grade-renderer"] = "canvas2d"`). Результат містить `gradeChain` (кількість кадрів, які
+ланцюжок відрендерив за прохід, резервні перемикання, зворотні читання).
 
-### Round 24 results (heavy project, 30 s playback, machine load 9-14: CPU rows are the comparable ones)
+### Результати раунду 24 (важкий проєкт, 30 с відтворення, навантаження машини 9-14: порівнянними є рядки CPU)
 
-Same generated project, same machine, base = `5e165883f` build vs this branch. Wall-clock rows were NOT judged (load >= 4):
-dropped frames and latencies are informational, but they moved in the same direction as the CPU rows.
+Той самий згенерований проєкт, та сама машина, base = збірка `5e165883f` проти цієї гілки. Рядки реального часу НЕ оцінювалися (навантаження >= 4):
+пропущені кадри та затримки наведено для довідки, хоча вони змінювалися в тому самому напрямку, що й рядки CPU.
 
-| Metric | base full | after full | base 1/2 | after 1/2 |
+| Метрика | base full | after full | base 1/2 | after 1/2 |
 |---|---|---|---|---|
 | dropped frames % | 78.5 | 62.2 | 72.7 | 41.2 |
 | frame gap p95 ms | 427 | 135 | 251 | 71 |
@@ -88,238 +88,237 @@ dropped frames and latencies are informational, but they moved in the same direc
 | CPU ms per presented frame (all processes) | 497 | 319 | 287 | 162 |
 | scrub p50 / p95 ms (click to exact frame) | 612 / 681 | 305 / 349 | | |
 
-Where it went (renderer main thread, 15 s of playback, `--profile`): the CPU 17^3 LUT (`applyLutToData`, closures per
-pixel) was 7.4 s, white balance 0.5 s, `createImageBitmap` of the effects canvas 2.5 s, GC 1.5 s, `texImage2D` 0.9 s.
-Fixed so far: the LUT and white-balance kernels (bit-identical output, unit-tested against the previous code), layers
-shown small decode small, decoders open in parallel and ahead of a cut. Open: the 1.1-1.5 s frame gap at the first
-transition frame (timeline 11.5 s, the first transition render), the per-layer bitmap round trips
-(`createImageBitmap` / GC) and the CPU grading itself (a GPU LUT path would remove the rest of `applyLutToData`).
+На що пішов час (головний потік рендерера, 15 с відтворення, `--profile`): CPU 17^3 LUT (`applyLutToData`, замикання на кожен
+піксель) зайняв 7.4 с, баланс білого — 0.5 с, `createImageBitmap` полотна ефектів — 2.5 с, GC — 1.5 с, `texImage2D` — 0.9 с.
+Наразі виправлено: ядра LUT і балансу білого (побітово ідентичний результат, перевірений юніт-тестами проти попереднього коду), шари,
+що відображаються малими, декодуються малими, декодери відкриваються паралельно та заздалегідь перед склейкою. Залишається відкритим: інтервал між кадрами 1.1-1.5 с на першому
+кадрі переходу (таймлайн 11.5 с, перший рендер переходу), кругові перетворення бітмапів на кожен шар
+(`createImageBitmap` / GC) і власне CPU-кольорокорекція (шлях GPU LUT усунув би решту витрат `applyLutToData`).
 
-## Export pipeline (round 32)
+## Конвеєр експорту (раунд 32)
 
-Profile first (`apps/desktop/scripts/export-parallel-bench.mjs --grade-all`, opt-in `localStorage["openreel-stage-profile"] = "1"` prints an
-`[export-stages]` line per export; `--res 2160 --src 2160` for 4K, `--encoder hardware`, `--clean` for footage without the noise filter). On the
-heavy generated project with a Lumetri grade on every clip the renderer was never the bottleneck: `VideoEngine.renderFrame` is 2-4 ms per frame at
-1080p and 11-30 ms at 4K, the grade chain 0.5-7 ms of that. The costs that mattered were the final readback (`drawImage` into a CPU canvas +
-`getImageData`, a synchronous GPU stall: 11 ms/frame at 1080p, 35-50 ms at 4K), the 4 B/pixel RGBA frame crossing the IPC port into ffmpeg's stdin
-(8.3 MB at 1080p, 33 MB at 4K: structured clone, main-process receive, pipe write, 20-70 s of Browser-process CPU per export) and ffmpeg's own
-RGB to YUV conversion.
+Спочатку профілюйте (`apps/desktop/scripts/export-parallel-bench.mjs --grade-all`, опціонально `localStorage["openreel-stage-profile"] = "1"` виводить
+рядок `[export-stages]` для кожного експорту; `--res 2160 --src 2160` для 4K, `--encoder hardware`, `--clean` для відеоматеріалу без шумового фільтра). На
+важкому згенерованому проєкті з кольорокорекцією Lumetri на кожному кліпі рендерер ніколи не був вузьким місцем: `VideoEngine.renderFrame` займає 2-4 мс на кадр у
+1080p і 11-30 мс у 4K, з яких ланцюжок кольорокорекції становить 0.5-7 мс. Суттєвими витратами були фінальне зворотне читання (`drawImage` у CPU-полотно +
+`getImageData`, синхронна зупинка GPU: 11 мс/кадр у 1080p, 35-50 мс у 4K), передача RGBA-кадру по 4 Б/піксель через порт IPC у stdin процесу ffmpeg
+(8.3 МБ у 1080p, 33 МБ у 4K: структурне клонування, приймання в головному процесі, запис у канал, 20-70 с процесорного часу процесу Browser на один експорт) і власна
+конвертація RGB у YUV у ffmpeg.
 
-| Change | Where |
+| Зміна | Де |
 |---|---|
-| Frames are read back through a ring of MAP_READ buffers (`copyExternalImageToTexture` + `copyTextureToBuffer` + `mapAsync`), begun in call order and awaited later, so the GPU copy of frame N overlaps the render of N + 1 and the encoder write of N - 1; packed buffers are recycled after `postMessage` (which clones). Byte-identical to `getImageData` (e2e asserts it at padded and unpadded widths) | `packages/core/src/video/gpu-frame-readback.ts`, `NativeFFmpegBackend.addVideoFrame` |
-| Experimental single-pass H.264 / H.265 conversion (bench flag `--yuv-on`): the same pass converts to planar 4:2:0 (BT.709 limited, swscale's chroma subsampling: pair mean, 8-tap bicubic vertical, fixed-point luma) so 1.5 B/pixel go over the port and ffmpeg runs no conversion (`rawYuv420` start field, `-vf setparams` instead of `scale`). CPU reference and fallback: `rgbaToI420Bt709`. Main process refuses the mode for ProRes / DNxHR / alpha / colour-managed / two-pass / smart render / broadcast, and rejects a frame of the wrong size | `export/yuv420-sdr.ts`, `sidecar/raw-yuv420.ts`, `ipc/export.ts`, `segment-args.ts` |
-| Parallel segment workers take the session's pipe format from the start result (the orchestrator probes the GPU path once) | `parallel-segment-export.ts`, preload `export.start` |
-| Escape hatches for A/B: `localStorage["openreel-gpu-readback"] = "off"` (CPU readback), `localStorage["openreel-yuv-input"] = "on"` (opt in to experimental I420) | |
+| Кадри зчитуються назад через кільцевий набір буферів `MAP_READ` (`copyExternalImageToTexture` + `copyTextureToBuffer` + `mapAsync`), що запускається в порядку викликів і очікується пізніше, тож копіювання на GPU кадру N перекривається з рендерингом кадру N + 1 і записом у кодувальник кадру N - 1; упаковані буфери перевикористовуються після `postMessage` (який клонує дані). Побайтово ідентично `getImageData` (e2e-тести перевіряють це на вирівняних і невирівняних ширинах) | `packages/core/src/video/gpu-frame-readback.ts`, `NativeFFmpegBackend.addVideoFrame` |
+| Експериментальна однопрохідна конвертація для H.264 / H.265 (прапорець бенчмарку `--yuv-on`): той самий прохід перетворює кадр у планарний 4:2:0 (BT.709 limited, субдискретизація кольоровості як у swscale: середнє пари, 8-відвідна бікубічна вертикальна, фіксована кома для яскравості), тож портом іде 1.5 Б/піксель, а ffmpeg не виконує конвертації (початкове поле `rawYuv420`, `-vf setparams` замість `scale`). Еталон на CPU та резервний шлях: `rgbaToI420Bt709`. Головний процес забороняє цей режим для ProRes / DNxHR / альфа-каналу / керування кольором / двоетапного експорту / smart render / broadcast і відхиляє кадр неправильного розміру | `export/yuv420-sdr.ts`, `sidecar/raw-yuv420.ts`, `ipc/export.ts`, `segment-args.ts` |
+| Паралельні воркери сегментів беруть формат каналу сесії з результату запуску (оркестратор один раз перевіряє шлях GPU) | `parallel-segment-export.ts`, preload `export.start` |
+| Аварійні перемикачі для A/B: `localStorage["openreel-gpu-readback"] = "off"` (зворотне читання через CPU), `localStorage["openreel-yuv-input"] = "on"` (увімкнення експериментального I420) | |
 
-ProRes, DNxHR, alpha, HDR / colour-managed, two-pass and smart render keep the RGBA pipe and ffmpeg's conversion, so their output is unchanged
-(ProRes frame MD5s equal the previous build's). The WebCodecs backend already builds a `VideoFrame` straight from the bitmap (no readback) and is untouched.
-Experimental I420 H.264 output differs from the previous build by the conversion arithmetic (about 1 code value on 0.15 % of luma samples, chroma within 1 on ~99 %): PSNR
-against the previous export is 48-49 dB on ordinary footage and 44-45 dB on the noise-filtered stress pattern, where any change of input makes x264 diverge.
-Files on that experimental path are tagged BT.709 primaries and transfer as well as matrix (they were `unknown`).
+ProRes, DNxHR, альфа-канал, HDR / керування кольором, двоетапний режим і smart render зберігають RGBA-канал і конвертацію ffmpeg, тож їхній вивід не змінився
+(MD5-суми кадрів ProRes дорівнюють попередній збірці). Бекенд WebCodecs уже будує `VideoFrame` безпосередньо з бітмапа (без зворотного читання) і не зачіпався.
+Експериментальний вивід H.264 через I420 відрізняється від попередньої збірки через арифметику конвертації (близько 1 значення коду на 0.15 % відліків яскравості, кольоровість у межах 1 на ~99 %): PSNR
+порівняно з попереднім експортом становить 48-49 дБ на звичайному відео та 44-45 дБ на стрес-патерні з шумовим фільтром, де будь-яка зміна входу змушує x264 розходитися.
+Файли на цьому експериментальному шляху позначаються основними кольорами (primaries) та кривою передачі (transfer) BT.709, а також матрицею (раніше було `unknown`).
 
-Measured on an M2 Pro, machine load 5-12, interleaved A/B in one build (a = old readback + RGBA, c = experimental I420): H.264 hardware 1080p 14.4 -> 7.1 s (CPU 52 -> 31 s),
-H.264 software 4K 48.2 -> 28.5 s, H.264 hardware 4K 40.6 -> 18.6 s (CPU 131 -> 81 s). The shipped RGBA readback (b) saves 0-5 % wall, 5-14 % CPU; ProRes (RGBA, step b only) 1080p
-15.9 -> 15.3 s. Software encoders at 1080p are bound by libx264 itself (creditWait is the encoder), so the wall gain there is the CPU the pipe no longer burns.
+Виміряно на M2 Pro, навантаження машини 5-12, черговане A/B в одній збірці (a = старе зворотне читання + RGBA, c = експериментальний I420): апаратний H.264 1080p 14.4 -> 7.1 с (CPU 52 -> 31 с),
+програмний H.264 4K 48.2 -> 28.5 с, апаратний H.264 4K 40.6 -> 18.6 с (CPU 131 -> 81 с). Релізний варіант зворотного читання RGBA (b) заощаджує 0-5 % реального часу і 5-14 % CPU; ProRes (RGBA, лише крок b) 1080p
+15.9 -> 15.3 с. Програмні кодувальники на 1080p обмежені самим libx264 (`creditWait` припадає на кодувальник), тож виграш у реальному часі там зумовлений тим, що канал більше не спалює CPU.
 
-## Budget check
+## Перевірка бюджетів
 
-`scripts/perf-budget.mjs` runs the harness `--runs` times (default 3), takes the **median across
-runs** of each metric in `scripts/perf-budgets.json` and exits 1 when one is over its budget.
-Budgets are set for an otherwise idle machine.
+`scripts/perf-budget.mjs` запускає стенд `--runs` разів (типово 3), бере **медіану по
+прогонах** для кожної метрики з `scripts/perf-budgets.json` і завершується з кодом 1, коли якась із них перевищує свій бюджет.
+Бюджети встановлено для машини, що в іншому перебуває в стані простою.
 
-It is deliberately **not** part of required CI: these are real input-to-paint timings and shared
-or throttled runners move them by 2x. Use it locally before merging perf-sensitive changes or in a
-dedicated idle job; one failure means re-run, two in a row means a regression.
+Він навмисно **не** входить до обов'язкового CI: це реальні таймінги від введення до відмалювання, і спільні або
+обмежені за ресурсами ранери змінюють їх у 2 рази. Використовуйте його локально перед злиттям змін, чутливих до продуктивності, або в
+окремому завданні без стороннього навантаження; одне падіння означає повторний запуск, два поспіль — регресію.
 
-## Harness fixes worth knowing
+## Важливі виправлення стенда
 
-- `waitWindowShown` retries on "Execution context was destroyed" (it polls the main process while
-  the window navigates), which crashed combined cold + bench runs.
-- The Program-canvas watcher used to stack another body-wide MutationObserver every time the canvas
-  was remounted (project open), adding tens of ms to every later DOM mutation and inflating
-  `selectClip`. One pair of observers is live now.
-- The drag scenario used to grab the first clip with `left > 400`, which could be the timeline
-  splitter's hit area: it then measured a panel resize (one 40 ms document-wide style recalc), not a
-  clip drag. It now picks a clip whose centre hit-tests to that clip and records `movedPx`.
+- `waitWindowShown` повторює спробу в разі "Execution context was destroyed" (воно опитує головний процес, поки
+  вікно здійснює навігацію), через що раніше падали об'єднані прогони `cold + bench`.
+- Спостерігач за полотном Program раніше нашаровував ще один MutationObserver на весь `body` щоразу, коли полотно
+  перемонтовувалося (відкриття проєкту), додаючи десятки мс до кожної подальшої DOM-мутації та роздуваючи
+  `selectClip`. Тепер активна лише одна пара спостерігачів.
+- Сценарій перетягування раніше хапав перший кліп із `left > 400`, яким могла виявитися область натискання роздільника
+  таймлайну: тоді він вимірював зміну розміру панелі (один перерахунок стилів усього документа на 40 мс), а не
+  перетягування кліпу. Тепер він обирає кліп, центр якого за hit-test потрапляє на цей кліп, і записує `movedPx`.
 
-## Perf gate (CI)
+## Шлюз продуктивності (CI)
 
-`.github/workflows/perf-gate.yml` runs two jobs on a weekly schedule and on demand
-(`Actions -> Perf Gate -> Run workflow`, optional `runs`). It is **not** a required check and is
-never triggered by pull requests: shared runners move real input-to-paint timings by 2x, so a single
-red run means "re-run", two in a row on the same ref means a regression.
+`.github/workflows/perf-gate.yml` запускає два завдання за тижневим розкладом та на вимогу
+(`Actions -> Perf Gate -> Run workflow`, опціональний параметр `runs`). Він **не** є обов'язковою перевіркою і
+ніколи не запускається при pull request: спільні ранери змінюють реальні таймінги від введення до відмалювання у 2 рази, тож один
+червоний запуск означає «перезапустити», два поспіль на тому самому ref — регресію.
 
-| Job | Runner | What it checks |
+| Завдання | Ранер | Що перевіряє |
 |---|---|---|
-| `web-bench` | ubuntu | `pnpm --filter @openreel/web perf:gate`: the `*.performance.test.*` Vitest suites (timeline render budget, shader browser, timeline item actions). Budgets live in those test files. |
-| `desktop-budget` | macos-15 | `pnpm --filter @openreel/desktop perf:budget -- --runs 5 --save <dir>`: builds the app, launches it 5 times (each run = a cold-start pass plus the 400-clip bench pass), takes the **median across runs** of each metric in `scripts/perf-budgets.json` and fails when one is over budget. The per-run harness JSON and the table are uploaded as the `desktop-perf` artifact and shown in the job summary. |
+| `web-bench` | ubuntu | `pnpm --filter @openreel/web perf:gate`: набори Vitest `*.performance.test.*` (бюджет рендерингу таймлайну, браузер шейдерів, дії над елементами таймлайну). Бюджети зберігаються в цих тестових файлах. |
+| `desktop-budget` | macos-15 | `pnpm --filter @openreel/desktop perf:budget -- --runs 5 --save <dir>`: збирає застосунок, запускає його 5 разів (кожен прогін = прохід холодного старту плюс прохід `bench` на 400 кліпів), бере **медіану по прогонах** кожної метрики в `scripts/perf-budgets.json` і падає, якщо якась перевищує бюджет. JSON кожного прогону та таблиця завантажуються як артефакт `desktop-perf` і показуються у зведенні завдання. |
 
-Run the same checks locally:
+Запуск тих самих перевірок локально:
 
 ```bash
 pnpm --filter @openreel/web perf:gate
 pnpm --filter @openreel/desktop build && pnpm --filter @openreel/desktop perf:budget -- --runs 5
 ```
 
-### How budgets are set
+### Як встановлюються бюджети
 
-`scripts/perf-budgets.json` maps a dotted path into the harness JSON to a `max`. A budget is
-set from the **median of >= 5 runs on an otherwise idle developer machine** (Apple M2 Pro class),
-rounded up to leave roughly 10 % headroom, then tightened only when a change measurably improves the
-metric. Medians, not means or single runs, are checked, and every metric has a short `note` saying
-what it measures. Raise a budget only with data (before/after medians in the commit message); a
-budget that is only ever met on a quiet machine is a CI-runner problem, which is why the gate is
-manual/scheduled and why `macos-15` results are compared with each other, not with the local
-numbers. Measure on a quiet machine: with other builds/test runs sharing the CPU the cold-start
-median moves by 20-40 %.
+`scripts/perf-budgets.json` зіставляє точковий шлях у JSON стенда зі значенням `max`. Бюджет
+встановлюється за **медіаною >= 5 прогонів на машині розробника в стані простою** (класу Apple M2 Pro),
+округлюється вгору, щоб залишити приблизно 10 % запасу, а потім затягується лише тоді, коли зміна вимірювано покращує
+метрику. Перевіряються саме медіани, а не середні значення чи поодинокі прогони, і кожна метрика має короткий `note` з описом
+того, що вона вимірює. Підвищуйте бюджет лише з даними (медіани до/після в повідомленні коміту);
+бюджет, який виконується лише на тихому комп'ютері, — це проблема CI-ранера, саме тому шлюз є
+ручним/за розкладом і тому результати `macos-15` порівнюють між собою, а не з локальними
+числами. Вимірюйте на вільній машині: коли інші збірки/тести ділять CPU, медіана холодного старту
+зсувається на 20-40 %.
 
-## Cold start analysis (release hardening)
+## Аналіз холодного старту (підготовка до релізу)
 
-`cold.median.editorInteractiveFromSpawnMs` (spawn -> editor interactive, clicking the instant the
-welcome screen shows) measured on an otherwise idle M2 Pro, 6 interleaved harness invocations x 8
-cold runs = 48 runs of the unmodified tree: **median 1087 ms, p25 1073, p75 1148**. The 1150-1172 ms
-that was reported earlier came from runs taken while other builds and test suites shared the
-machine (load average 10-57 makes the same build read 1400-1800 ms). The old 1100 ms budget sat 1 %
-above the idle median and flapped, so it is now 1200 ms (about 10 % headroom, see "How budgets are set").
+`cold.median.editorInteractiveFromSpawnMs` (запуск процесу -> інтерактивність редактора, клік у мить появи
+екрана привітання) вимірювався на вільному M2 Pro, 6 чергованих викликів стенда x 8
+холодних прогонів = 48 прогонів немодифікованого дерева коду: **медіана 1087 мс, p25 1073, p75 1148**. Значення 1150-1172 мс,
+про які повідомлялося раніше, походили з прогонів, зроблених під час виконання інших збірок і наборів тестів на тій самій
+машині (середнє навантаження 10-57 змушує ту саму збірку показувати 1400-1800 мс). Старий бюджет 1100 мс був лише на 1 %
+вищим за медіану в стані простою і нестабільно спрацьовував, тож тепер він становить 1200 мс (близько 10 % запасу, див. «Як встановлюються бюджети»).
 
-Where the time goes (medians, idle):
+Куди витрачається час (медіани, у стані простою):
 
-| Phase | ms | Notes |
+| Етап | мс | Примітки |
 |---|---|---|
-| `_electron.launch` returns (Electron boot + Playwright handshake) | ~260 | not app code; main-process `module-load` is at ~70 ms uptime, `whenReady` ~115 ms |
-| `whenReady` -> `BrowserWindow` created | ~80 | `protocol.handle` ~35-45 ms, window construction (vibrancy, hiddenInset) ~70 ms |
-| window created -> `ready-to-show` | ~200 | renderer boot: `index.html`, entry chunk, `DesktopApp` chunk, first React commit |
-| welcome visible -> editor interactive | ~465 wall clock | of which only ~165 ms is in-page (pointerdown -> first frame with canvas + ruler); the rest is the editor chunk and engine init still finishing when the click is instant, plus Playwright's actionability polling on a busy main thread (a user who waits 3 s sees 190-270 ms wall clock, 120-170 in-page) |
+| повернення `_electron.launch` (запуск Electron + handshake Playwright) | ~260 | не код застосунку; `module-load` головного процесу на ~70 мс часу роботи, `whenReady` ~115 мс |
+| `whenReady` -> створення `BrowserWindow` | ~80 | `protocol.handle` ~35-45 мс, конструювання вікна (vibrancy, hiddenInset) ~70 мс |
+| створення вікна -> `ready-to-show` | ~200 | завантаження рендерера: `index.html`, вхідний чанк, чанк `DesktopApp`, перший коміт React |
+| видимий екран привітання -> інтерактивний редактор | ~465 реального часу | з яких лише ~165 мс — внутрішньосторінкові (`pointerdown` -> перший кадр із полотном + лінійкою); решта — це дозавершення чанку редактора та ініціалізації рушія при миттєвому кліку, плюс опитування клікабельності Playwright на зайнятому головному потоці (користувач, який чекає 3 с, бачить 190-270 мс реального часу, 120-170 мс внутрішньосторінкового) |
 
-Tried and rejected, each A/B'd against the unmodified build in interleaved runs on the idle machine
-(so a drifting machine hits both sides): (1) start the editor-chunk/engine warm-up right after the
-welcome screen's first paint instead of in `requestIdleCallback`: 1085 -> 1135 ms median (worse
-when idle; it looked 9 % better only on a heavily loaded machine, where the idle slot comes late);
-(2) load `electron-updater` lazily (saves ~12-15 ms of main-process module evaluation, visible in
-the `[startup]` marks but below the run-to-run noise of +-25 ms: 1105 -> 1127 median, no gain
-demonstrated), so neither was kept. Remaining cost is spread over Electron boot, window creation and
-renderer boot with no single dominant item left to remove; a real step down needs a V8 code cache
-for the renderer bundles in a packaged build (the harness uses a throw-away profile, so every run is
-a first run with no code cache), which has to be measured on a packaged app.
+Перевірено та відхилено, кожен варіант пройшов A/B-тестування проти немодифікованої збірки в чергованих прогонах на вільній машині
+(щоб дрейф машини впливав на обидві сторони): (1) запускати прогрів чанку редактора/рушія одразу після першого
+відмалювання екрана привітання замість `requestIdleCallback`: медіана 1085 -> 1135 мс (гірше
+в стані простою; виглядало на 9 % краще лише на сильно навантаженій машині, де слот простою настає пізно);
+(2) завантажувати `electron-updater` ліниво (заощаджує ~12-15 мс обчислення модулів у головному процесі, що помітно в
+позначках `[startup]`, але нижче похибки між прогонами +-25 мс: медіана 1105 -> 1127, виграшу не
+доведено), тому жоден варіант не залишили. Решта витрат розподілена між запуском Electron, створенням вікна та
+запуском рендерера без жодного домінантного елемента, який можна просто прибрати; відчутний крок униз потребує кешу коду V8
+для бандлів рендерера в запакованій збірці (стенд використовує одноразовий профіль, тому кожен запуск є
+першим запуском без кешу коду), що потрібно вимірювати на запакованому застосунку.
 
-## Load-robust metrics (w8)
+## Стійкі до навантаження метрики (w8)
 
-Wall-clock numbers move 2-5x when other builds share the machine (load average 40-60 measured:
-the same build read 2.7-6.5 s spawn-to-editor), so the gate also records **renderer main-thread CPU
-time** from a Chromium content trace. `--only trace` (scenarios `traceCold` = click at once,
-`traceDwell` = click after 3 s) launches the app with `scripts/perf-trace-preload.cjs`
-(`electron --require`, starts `contentTracing` once `app` is ready, before the window exists),
-clicks "New project", stops the trace and `scripts/perf-trace.mjs` reads it. Every trace event
-carries `tdur`/`tts` (thread CPU time), which does not grow when the core is shared, unlike wall time.
+Значення реального часу (wall-clock) зсуваються в 2-5 разів, коли інші збірки ділять машину (зафіксовано середнє навантаження 40-60:
+та сама збірка показувала 2.7-6.5 с від запуску процесу до редактора), тому шлюз також записує **процесорний час головного потоку
+рендерера** із трасування контенту Chromium. `--only trace` (сценарії `traceCold` = клік одразу,
+`traceDwell` = клік через 3 с) запускає застосунок із `scripts/perf-trace-preload.cjs`
+(`electron --require`, запускає `contentTracing`, щойно `app` готовий, ще до створення вікна),
+натискає "New project", зупиняє трасування, а `scripts/perf-trace.mjs` його читає. Кожна подія трасування
+містить `tdur`/`tts` (процесорний час потоку), який не зростає при спільному використанні ядра, на відміну від реального часу.
 
-| Metric (ms unless noted) | Meaning |
+| Метрика (мс, якщо не вказано інше) | Значення |
 |---|---|
-| `startupCpuMs`, `startupCompileCpuMs`, `startupEvalCpuMs`, `startupLongTasks` | navigation start -> welcome screen visible: main-thread CPU, `v8.compile*` CPU, outermost `v8.evaluateModule` CPU, tasks > 50 ms |
-| `warmCpuMs`, `warmCompileCpuMs` | welcome visible -> click (editor chunk + engine warm-up) |
-| `enterCpuMs`, `enterTaskCpuMs`, `enterLayoutCpuMs`, `enterGcCpuMs`, `enterLongTasks` | click -> Program canvas + ruler present |
-| `totalCpuMs`, `totalCompileCpuMs`, `totalChunksCompiled` | navigation start -> editor interactive |
-| `agentStackCompileBeforeClickCpuMs`, `agentStackCompileInEnterCpuMs` | compile cost of the agent/MCP chunks on the user's path (informational) |
-| `*CompilePerChunk` | top chunks by compile CPU |
+| `startupCpuMs`, `startupCompileCpuMs`, `startupEvalCpuMs`, `startupLongTasks` | початок навігації -> екран привітання видимий: CPU головного потоку, CPU `v8.compile*`, CPU зовнішнього `v8.evaluateModule`, завдання > 50 мс |
+| `warmCpuMs`, `warmCompileCpuMs` | екран привітання видимий -> клік (чанк редактора + прогрів рушія) |
+| `enterCpuMs`, `enterTaskCpuMs`, `enterLayoutCpuMs`, `enterGcCpuMs`, `enterLongTasks` | клік -> присутні полотно Program + лінійка |
+| `totalCpuMs`, `totalCompileCpuMs`, `totalChunksCompiled` | початок навігації -> редактор інтерактивний |
+| `agentStackCompileBeforeClickCpuMs`, `agentStackCompileInEnterCpuMs` | вартість компіляції чанків агента/MCP на шляху користувача (інформаційно) |
+| `*CompilePerChunk` | топові чанки за процесорним часом компіляції |
 
-Limit: module *evaluation* is one `v8.evaluateModule` event per top-level graph, so evaluation is
-not attributable per chunk (compile is). Budgets for these are in `scripts/perf-budgets.json`
-(`traceCold.*`, `traceDwell.*`). Even CPU time is noisy at load 60 (same build: total 449-947 ms),
-so use the A/B tool for any claim:
+Обмеження: *обчислення* (evaluation) модулів є однією подією `v8.evaluateModule` на граф верхнього рівня, тому обчислення
+неможливо віднести до окремого чанку (компіляцію — можна). Бюджети для цих метрик містяться у `scripts/perf-budgets.json`
+(`traceCold.*`, `traceDwell.*`). Навіть процесорний час шумить за навантаження 60 (та сама збірка: сумарно 449-947 мс),
+тож для будь-яких тверджень використовуйте інструмент A/B:
 
 ```bash
 # build both trees, copy each desktop dist + web dist into <root>/apps/{desktop,web}/dist, then
 node scripts/perf-ab.mjs --a <baseRoot> --b <candidateRoot> --pairs 5 --out ab.json
 ```
 
-It alternates A/B order each pair and prints the median per side plus the median of per-pair
-differences. `OPENREEL_PERF_KEEP_TRACE=<dir>` keeps the raw traces (open in `chrome://tracing`).
+Він чергує порядок A/B у кожній парі та виводить медіану для кожної сторони плюс медіану різниць по
+парах. `OPENREEL_PERF_KEEP_TRACE=<dir>` зберігає сирі трасування (відкривайте у `chrome://tracing`).
 
-## Cold-path work removed in w8
+## Робота на холодному шляху, прибрана у w8
 
-| Change | Effect (deterministic where possible) |
+| Зміна | Ефект (детермінований, де можливо) |
 |---|---|
-| `packages/core` `sideEffects` allow-list (action handlers, `motion-keyframes`, workers); unused modules and singletons are no longer retained in the entry chunk | entry chunk 2097.6 -> 1908 KB raw, 605.8 -> 539 KB gzip; gsap (307 KB) and ~190 KB of engines moved to lazy chunks; the multicam-analysis worker 510 -> 4.9 KB |
-| `ColorGradingEngine`/`VideoEffectsEngine` compile GL programs on first use instead of 4 + 13 programs at warm-up (`lazy-shader-compile.test.ts`) | no GPU round trip per program on the warm-up path |
-| gsap plugin registration on first use | gsap no longer a module-level side effect |
-| Agent/MCP stack (executor chunk, 860 KB) loads after the editor warm-up settled and the thread is idle, not on the first animation frame | off the cold-start and enter-editor paths; an MCP client talking to the app in the first ~2 s after launch now waits for the stack |
+| Білий список `sideEffects` у `packages/core` (обробники дій, `motion-keyframes`, воркери); невикористовувані модулі та синглтони більше не утримуються у вхідному чанку | вхідний чанк 2097.6 -> 1908 КБ сирий, 605.8 -> 539 КБ gzip; gsap (307 КБ) і ~190 КБ рушіїв перенесено до лінивих чанків; воркер multicam-analysis 510 -> 4.9 КБ |
+| `ColorGradingEngine`/`VideoEffectsEngine` компілюють GL-програми при першому використанні замість 4 + 13 програм під час прогріву (`lazy-shader-compile.test.ts`) | відсутній обмін із GPU на кожну програму на шляху прогріву |
+| Реєстрація плагіна gsap при першому використанні | gsap більше не є побічним ефектом на рівні модуля |
+| Стек агента/MCP (чанк executor, 860 КБ) завантажується після стабілізації прогріву редактора та простою потоку, а не на першому кадрі анімації | винесено за межі холодного старту та шляху входу в редактор; MCP-клієнт, що звертається до застосунку в перші ~2 с після запуску, тепер чекає на стек |
 
-## Required-capable CI: `perf-smoke`
+## CI-завдання, придатне для обов'язкових перевірок: `perf-smoke`
 
-`.github/workflows/ci.yml` job `perf-smoke` (ubuntu, no timings, safe to mark required):
+Завдання `perf-smoke` у `.github/workflows/ci.yml` (ubuntu, без таймінгів, безпечно позначати як обов'язкове):
 
-- `pnpm --filter @openreel/web bundle:budget` (`apps/web/scripts/check-bundle-size.mjs`, budgets in
-  `apps/web/bundle-budgets.json`): raw and gzip size of the entry chunk, the initial JS closure (entry +
-  static imports + modulepreloads), the editor chunk and the agent chunk.
-- `pnpm --filter @openreel/web perf:gate`: the `*.performance.test.*` suites including
-  `Timeline.select-drag.performance.test.tsx`, which counts ClipComponent renders on a 400-clip
-  project: select 1, move selection 2, playhead tick 0; committing a one-clip move re-renders every
-  mounted clip once (288 today; the budget stops it growing).
+- `pnpm --filter @openreel/web bundle:budget` (`apps/web/scripts/check-bundle-size.mjs`, бюджети в
+  `apps/web/bundle-budgets.json`): сирий і gzip-розмір вхідного чанку, початкового JS-замикання (entry +
+  статичні імпорти + modulepreloads), чанку редактора та чанку агента.
+- `pnpm --filter @openreel/web perf:gate`: набори `*.performance.test.*`, зокрема
+  `Timeline.select-drag.performance.test.tsx`, який підраховує рендери `ClipComponent` на проєкті з 400
+  кліпами: вибір 1, переміщення вибору 2, тік голівки відтворення 0; підтвердження переміщення одного кліпу перерендерює кожен
+  змонтований кліп один раз (сьогодні 288; бюджет не дає цьому числу зростати).
 
-Desktop trace budgets stay in the scheduled `perf-gate` workflow (real Electron, macOS).
-`OPENREEL_E2E_DIST=<build made with VITE_OPENREEL_E2E=1>` makes the Playwright e2e run against that
-production bundle instead of the dev server (needed to prove tree-shaking changes).
+Бюджети трасування для десктопного застосунку залишаються у запланованому робочому процесі `perf-gate` (реальний Electron, macOS).
+`OPENREEL_E2E_DIST=<build made with VITE_OPENREEL_E2E=1>` змушує Playwright e2e запускатися проти цього
+продакшн-бандлу замість dev-сервера (потрібно для доведення змін tree-shaking).
 
-### w8 A/B result (6 interleaved pairs, `perf-ab.mjs`, base = w7 tip, load average 6-13)
+### Результат A/B у w8 (6 чергованих пар, `perf-ab.mjs`, base = верхівка w7, середнє навантаження 6-13)
 
-| Metric (median, ms) | w7 base | w8 | diff |
+| Метрика (медіана, мс) | w7 base | w8 | різниця |
 |---|---|---|---|
 | traceCold startupCpuMs | 167 | 152.3 | -14.7 |
 | traceCold startupCompileCpuMs / startupEvalCpuMs | 39.9 / 60.1 | 35.7 / 53.8 | -4.2 / -6.3 |
 | traceCold enterCpuMs | 143.2 | 131.2 | -12 |
 | traceCold totalCpuMs (nav -> editor interactive) | 456.6 | 444.2 | -12.4 |
 | traceDwell startupCpuMs / enterCpuMs / totalCpuMs | 157.2 / 124.3 / 456.3 | 148.3 / 119.5 / 446.5 | -8.9 / -4.8 / -9.8 |
-| traceCold clickToEditorInteractiveMs (wall) | 600 | 557 | -43 (per-pair median +10: noise) |
-| traceCold editorInteractiveFromSpawnMs (wall) | 1731 | 1733 | +2 (noise) |
+| traceCold clickToEditorInteractiveMs (wall) | 600 | 557 | -43 (медіана по парах +10: шум) |
+| traceCold editorInteractiveFromSpawnMs (wall) | 1731 | 1733 | +2 (шум) |
 
-The CPU gain is small (about 10-15 ms of ~450 ms of renderer main-thread work, 2-3 %): the
-cold path is dominated by Electron boot and module compile/evaluate of the 1.9 MB entry chunk, and
-wall-clock deltas of that size are inside run-to-run noise. A larger step needs the entry chunk's
-remaining engines (video, motion, audio, ~1.4 MB, kept alive by the project store importing them)
-moved behind lazy imports, which is a store-architecture change not done here.
+Виграш у CPU невеликий (близько 10-15 мс із ~450 мс роботи головного потоку рендерера, 2-3 %): на
+холодному шляху домінують запуск Electron і компіляція/обчислення модулів 1.9-мегабайтного вхідного чанку, а
+різниці реального часу такого розміру лежать у межах шуму між прогонами. Більш відчутний крок потребує винесення решти
+рушіїв вхідного чанку (відео, motion, аудіо, ~1.4 МБ, які утримуються через імпорт у сховищі проєкту)
+за ліниві імпорти, що є зміною архітектури сховища, не виконаною в цьому етапі.
+## Холодний старт, раунд 2 (perf/cold-start-r2)
 
-## Cold start round 2 (perf/cold-start-r2)
+Відправна точка: `cold.median.editorInteractiveFromSpawnMs` близько 1,225 мс за навантаження машини ~7 (база `8f928b3df`).
+Питання полягало в тому, що саме знаходиться між екраном привітання та редактором, коли клік відбувається миттєво.
 
-Starting point: `cold.median.editorInteractiveFromSpawnMs` about 1,225 ms at machine load ~7 (base `8f928b3df`).
-The question was what sits between the welcome screen and the editor when the click is instant.
+### На що пішов час (трасування Chromium + CPU-профіль V8, `OPENREEL_PERF_TRACE_EXTRA`)
 
-### Where the time went (Chromium trace + V8 CPU profile, `OPENREEL_PERF_TRACE_EXTRA`)
+`perf-trace-preload.cjs` приймає `OPENREEL_PERF_TRACE_EXTRA="v8.wasm,disabled-by-default-v8.cpu_profiler,toplevel"`
+(додаткові категорії трасування через кому); семпли профілю показують нативні фрейми, тож блокування головного потоку
+можна точно атрибутувати. У кожному холодному трасуванні була одна задача головного потоку тривалістю **158-178 мс із 3-7 мс CPU** між компіляцією
+чанка редактора та `openreel:engine:start`. Профіль указав на `new AudioContext()` у `MasterTimelineClock`
+(`getPlaybackController()` виконується першим в `engine-store.initialize`): **перший `AudioContext` за запуск застосунку блокує свій
+конструктор на ~150-170 мс** (виявлення пристроїв виведення в аудіосервісі), навіть за навантаження 3.6. Мікробенчмарк (чисте
+вікно Electron, `new AudioContext()`; `apps/desktop` не задіяно):
 
-`perf-trace-preload.cjs` accepts `OPENREEL_PERF_TRACE_EXTRA="v8.wasm,disabled-by-default-v8.cpu_profiler,toplevel"`
-(comma separated extra trace categories); the profile samples show native frames, so a blocked main thread is
-attributable. Every cold trace had one main-thread task of **158-178 ms with 3-7 ms of CPU** between the editor chunk's
-compile and `openreel:engine:start`. The profile put it in `MasterTimelineClock`'s `new AudioContext()`
-(`getPlaybackController()` runs first in `engine-store.initialize`): the **first AudioContext of an app run blocks its
-constructor ~150-170 ms** (output-device discovery in the audio service), even at load 3.6. A micro-benchmark (bare
-Electron window, `new AudioContext()`; apps/desktop is not involved):
-
-| first `new AudioContext()` | ms |
+| перший `new AudioContext()` | мс |
 |---|---|
-| plain | 155-175 |
-| `latencyHint`, `sampleRate` variants | no change |
-| `--disable-features=AudioServiceOutOfProcess` | 90-95 (architecture change, not taken) |
-| `--enable-features=AudioServiceLaunchOnStartup` | 120-130 (no gain once enumeration is warm) |
-| a second renderer already created one | 3.8 |
-| `navigator.mediaDevices.enumerateDevices()` (async) issued 150-800 ms earlier | **46-50** (60-70 if issued 150 ms earlier, while enumeration is still running) |
+| звичайний | 155-175 |
+| варіанти `latencyHint`, `sampleRate` | без змін |
+| `--disable-features=AudioServiceOutOfProcess` | 90-95 (зміна архітектури, не прийнято) |
+| `--enable-features=AudioServiceLaunchOnStartup` | 120-130 (без виграшу після прогріву переліку) |
+| другий рендерер уже створив екземпляр | 3.8 |
+| `navigator.mediaDevices.enumerateDevices()` (асинхронно), викликаний на 150-800 мс раніше | **46-50** (60-70 при виклику на 150 мс раніше, поки перелік ще триває) |
 
-`enumerateDevices()` is asynchronous (it takes ~270 ms in the background and costs the main thread nothing), walks the
-same device list, and with no capture permission returns unlabelled entries, so it neither prompts nor reveals
-anything. `DesktopApp` now calls `warmAudioDevices(navigator)` (`src/desktop/audio-warmup.ts`) in the effect that
-marks the welcome screen mounted, i.e. after it is committed. macOS only was measured; Windows and Linux were not.
+`enumerateDevices()` є асинхронним (він займає ~270 мс у фоні й нічого не коштує головному потоку), обходить той
+самий список пристроїв, а без дозволу на захоплення повертає записи без міток, тому не викликає запиту дозволу й нічого не
+розкриває. `DesktopApp` тепер викликає `warmAudioDevices(navigator)` (`src/desktop/audio-warmup.ts`) в ефекті, який
+позначає екран привітання як змонтований, тобто після його фіксації (commit). Вимірювання проводилися лише на macOS; Windows і Linux не перевірялися.
 
-### Interleaved A/B (A = `8f928b3df`, B = this branch)
+### Чергований A/B-тест (A = `8f928b3df`, B = ця гілка)
 
-Real harness `cold` scenario (the budgeted metric), 8 alternating A/B launches, medians, ms. Load average per pair
-11.6 13.2 11.3 11.6 9.8 8.6 8.5 7.5 (the machine runs other agents' work; all numbers are "loaded", none is idle):
+Сценарій `cold` реального тестового стенда (бюджетована метрика), 8 пар запусків A/B із чергуванням, медіани, мс. Середнє навантаження на пару:
+11.6 13.2 11.3 11.6 9.8 8.6 8.5 7.5 (на машині виконується робота інших агентів; усі числа отримані «під навантаженням», жодне — в простої):
 
-| | A | B | B - A (median of pairs) |
+| | A | B | B - A (медіана пар) |
 |---|---|---|---|
 | `editorInteractiveFromSpawnMs` | 1227 | 1150 | **-73** |
 | `welcomeVisibleMs` | 661 | 635 | -9 |
-| `clickToEditorInteractiveMs` (Playwright wall) | 455 | 373 | -82 |
-| `clickToEditorInPageMs` (pointerdown to first frame) | 155 | 161 | -4 |
+| `clickToEditorInteractiveMs` (реальний час Playwright) | 455 | 373 | -82 |
+| `clickToEditorInPageMs` (від pointerdown до першого кадру) | 155 | 161 | -4 |
 
-Chromium-trace A/B (`perf-ab.mjs`, 8 pairs, load 6.2-7.9), medians:
+A/B із трасуванням Chromium (`perf-ab.mjs`, 8 пар, навантаження 6.2-7.9), медіани:
 
 | `traceCold` | A | B | pairDiff |
 |---|---|---|---|
@@ -330,528 +329,526 @@ Chromium-trace A/B (`perf-ab.mjs`, 8 pairs, load 6.2-7.9), medians:
 | `totalCpuMs` / `totalCompileCpuMs` | 413 / 94.5 | 425 / 96.5 | +10 / +2.7 |
 | `warmCpuMs` | 190 | 200.4 | +13 |
 
-CPU did **not** go down: the enumeration adds about 10 ms of main-thread work (IPC replies) to the warm window; what
-shrinks is the blocked wall time. The `traceDwell` rows (human-speed click) are unchanged (`enterCpuMs` +1.4,
-`clickToEditorInteractiveMs` -8, `totalCpuMs` +12): a user who waits has the editor warm either way, the gain is for a
-click that lands while the warm-up is still running. `traceCached` (repeat launch, code cache): compile 10.8 ms, produce
-0 in both trees, so the cache path is unaffected.
+Витрати CPU **не** зменшилися: перелік пристроїв додає близько 10 мс роботи головного потоку (відповіді IPC) до вікна прогріву;
+скорочується саме заблокований реальний час (wall time). Рядки `traceDwell` (клік зі швидкістю людини) не змінилися (`enterCpuMs` +1.4,
+`clickToEditorInteractiveMs` -8, `totalCpuMs` +12): для користувача, який зачекає, редактор у будь-якому разі вже прогрітий; виграш проявляється при
+кліку, що припадає на момент, поки прогрів ще триває. `traceCached` (повторний запуск, кеш коду): компіляція 10.8 мс, генерація кешу
+0 в обох гілках, тож шлях із кешем не зачеплено.
 
-Where the enumeration is issued matters (each variant 8 interleaved pairs against the base, real `cold`):
+Має значення, де саме викликається перелік пристроїв (кожен варіант — 8 чергованих пар проти бази, реальний `cold`):
 
-| variant | `editorInteractiveFromSpawnMs` pairDiff | `welcomeVisibleMs` pairDiff |
+| варіант | `editorInteractiveFromSpawnMs` pairDiff | `welcomeVisibleMs` pairDiff |
 |---|---|---|
-| issued from the preload (first thing in the renderer) | -63 | **+31** (the browser-side enumeration slows the first paint) |
-| issued when the welcome screen mounts (kept) | -73 | -9 |
+| викликано з preload (найперша дія в рендерері) | -63 | **+31** (перелік на стороні браузера сповільнює перше відмальовування) |
+| викликано при монтуванні екрана привітання (залишено) | -73 | -9 |
 
-### Tried and rejected (all measured, interleaved)
+### Випробувано й відхилено (усе виміряно, із чергуванням)
 
-- **Serve built `.js`/`.css` from memory in the `app://` handler** instead of `net.fetch(file://)`: the warm-up's ~55
-  chunk requests did complete sooner (all done 33 ms after the burst vs 65 ms), and the code cache kept working, but the
-  editor opened 116-133 ms **later** (5 pairs, click to interactive +116). Not kept; the cause was not isolated.
-- **Start the warm-up right after the welcome's first paint (rAF + timeout) instead of an idle callback, run the effects
-  bridge in parallel with the engine init, prefetch the `mediabunny` chunk, and drop the eager 1920x1080 title canvas**:
-  on top of the audio warm-up, 6 pairs: `editorInteractiveFromSpawnMs` pairDiff +5 (click to interactive -61, but the
-  welcome screen moved later by the same amount). No net gain, so none of it was kept. (The title canvas was not the
-  blocking call; the profile showed the AudioContext.)
-- **Register `protocol.handle` after `createWindow()`** to overlap its 35-45 ms with the renderer starting: the page
-  never loaded (the navigation does not wait for the handler). Reverted.
-- **`experimentalMinChunkSize` 150k / 300k**: chunks on the editor path 57 -> 54 / 53 but compile CPU 97 -> 108 and no
-  wall gain.
-- **Vibrancy / `hiddenInset` cost in the `BrowserWindow` constructor**: 56-78 ms with it, 71-89 ms without (bare window);
-  it is the constructor itself, not those options.
-- A V8 code cache for the renderer already exists (`v8CacheOptions: "bypassHeatCheck"`, `codeCache: true`); `traceCached`
-  above shows it working. A *first* launch still compiles everything, which is what the harness measures.
+- **Віддача зібраних `.js`/`.css` із пам'яті в обробнику `app://`** замість `net.fetch(file://)`: ~55 запитів чанків
+  під час прогріву справді завершувалися швидше (усі завершені за 33 мс після сплеску проти 65 мс), і кеш коду продовжував працювати, але
+  редактор відкривався на 116-133 мс **пізніше** (5 пар, від кліку до інтерактивності +116). Не залишено; причину не ізольовано.
+- **Запуск прогріву одразу після першого відмальовування екрана привітання (rAF + timeout) замість idle callback, запуск моста
+  ефектів паралельно з ініціалізацією рушія, попереднє завантаження чанка `mediabunny` і відмова від завчасного canvas 1920x1080 для титрів**:
+  поверх аудіо-прогріву, 6 пар: `editorInteractiveFromSpawnMs` pairDiff +5 (від кліку до інтерактивності -61, але
+  екран привітання зсунувся пізніше на ту саму величину). Чистого виграшу немає, тому нічого не залишено. (Титрований canvas не був
+  блокуючим викликом; профіль показав `AudioContext`.)
+- **Реєстрація `protocol.handle` після `createWindow()`**, щоб перекрити його 35-45 мс із запуском рендерера: сторінка
+  так і не завантажилася (навігація не чекає на обробник). Відкочено.
+- **`experimentalMinChunkSize` 150k / 300k**: чанків на шляху редактора 57 -> 54 / 53, але CPU компіляції 97 -> 108 і жодного
+  виграшу за реальним часом.
+- **Вартість vibrancy / `hiddenInset` у конструкторі `BrowserWindow`**: 56-78 мс із ними, 71-89 мс без них (голого вікна);
+  причина в самому конструкторі, а не в цих опціях.
+- Кеш коду V8 для рендерера вже існує (`v8CacheOptions: "bypassHeatCheck"`, `codeCache: true`); `traceCached`
+  вище показує, що він працює. *Перший* запуск усе одно компілює все, і саме його вимірює тестовий стенд.
 
-### What is left
+### Що залишилося
 
-One main-thread block remains on the path: the first `AudioContext` still costs ~48 ms after the warm-up, plus the
-`EditorInterface` first commit (React 66 ms inclusive, 33 ms layout, 497 buttons / 164 Popper / 99 DropdownMenu mounted at
-once). Making the audio graph lazy until first play touches `MasterTimelineClock`, `RealtimeAudioGraph`, `AudioEngine` and
-`Preview`'s mount effects, which was not attempted here. The wall-clock budget stays 1200 ms: the measured 1150-1181 ms was
-taken at load 6-13, not on the idle machine the budget is defined for, so it is not tightened on that evidence.
+На шляху залишається один блок головного потоку: перший `AudioContext` усе ще коштує ~48 мс після прогріву, плюс
+перша фіксація `EditorInterface` (React 66 мс включно, 33 мс верстка/layout, 497 кнопок / 164 Popper / 99 DropdownMenu монтуються
+одночасно). Відкладення створення аудіографа до першого відтворення зачіпає `MasterTimelineClock`, `RealtimeAudioGraph`, `AudioEngine` та
+ефекти монтування `Preview`, чого тут не робили. Бюджет реального часу залишається 1200 мс: виміряні 1150-1181 мс
+отримані за навантаження 6-13, а не на машині в простої, для якої визначено бюджет, тому за цими даними його не звужують.
 
-## Desktop ingest + proxies (w9)
+## Імпорт (ingest) і проксі на десктопі (w9)
 
-Proxies on desktop are built by the main process with the native ffmpeg sidecar (`src/main/ingest/`):
-ProRes 422 Proxy (`.mov`, with an H.264 preview twin because Chromium cannot decode ProRes) or H.264
-(`.mp4`), at 1/2, 1/4, 720p or 1080p, into `Proxies/` beside the project file. The queue runs 1-2 jobs,
-each ffmpeg at `nice 10` (BELOW_NORMAL on Windows) with about a quarter of the cores, writes `*.part` then
-renames, and persists to `proxy-queue.json` so an app restart resumes it.
+Проксі на десктопі створюються головним процесом за допомогою нативного sidecar-процесу ffmpeg (`src/main/ingest/`):
+ProRes 422 Proxy (`.mov`, із парним H.264-прев'ю, оскільки Chromium не вміє декодувати ProRes) або H.264
+(`.mp4`), у роздільності 1/2, 1/4, 720p або 1080p, у каталог `Proxies/` поруч із файлом проєкту. Черга виконує 1-2 завдання,
+кожен процес ffmpeg запускається з `nice 10` (BELOW_NORMAL у Windows) приблизно на чверті ядер, пише у `*.part`, потім
+перейменовує та зберігає стан у `proxy-queue.json`, щоб перезапуск застосунку відновив роботу.
 
-Real-Electron check: build with `VITE_OPENREEL_E2E=1`, then
-`pnpm --filter @openreel/desktop test:ingest-e2e`. Set `OPENREEL_FFMPEG_PATH` to use another ffmpeg
-(ignored in packaged builds).
+Перевірка в реальному Electron: зберіть із `VITE_OPENREEL_E2E=1`, потім виконайте
+`pnpm --filter @openreel/desktop test:ingest-e2e`. Задайте `OPENREEL_FFMPEG_PATH`, щоб використати інший ffmpeg
+(ігнорується в запакованих збірках).
 
-Playback / scrub cost (sum of `app.getAppMetrics()` `percentCPUUsage` over all Electron processes, M-series Mac,
-12 s 4K long-GOP H.264 source at 60 Mbps, proxy = 1080p H.264; two runs, machine shared with other jobs):
+Вартість відтворення / скрабінгу (сума `percentCPUUsage` із `app.getAppMetrics()` по всіх процесах Electron, Mac серії M,
+12 с джерело 4K long-GOP H.264 із бітрейтом 60 Мбіт/с, проксі = 1080p H.264; два запуски, машина спільна з іншими завданнями):
 
-| | proxies on | proxies off |
+| | проксі увімкнено | проксі вимкнено |
 |---|---|---|
-| playback 8 s | 3.7 / 5.2 | 6.3 / 7.6 |
-| scrub 6 s (24 seeks) | 1.8 / 2.6 | 5.4 / 7.3 |
+| відтворення 8 с | 3.7 / 5.2 | 6.3 / 7.6 |
+| скрабінг 6 с (24 переходи/seek) | 1.8 / 2.6 | 5.4 / 7.3 |
 
-**Unit correction (w19):** `percentCPUUsage` is a share of all cores, not of one core: a busy loop that keeps
-one core at 100 % (by `cumulativeCPUUsage`) reads 8.3 on this 12-core machine. Multiply the table by the core count
-(x12 here) for % of one core: playback 44-62 (proxy) / 76-91 (original), scrub 22-31 / 65-88. The perf-harness
-`cpuPctOfCore` and `cpuMsPerSeek` rows use `cumulativeCPUUsage`, so their budgets are set from the corrected values.
+**Уточнення одиниць вимірювання (w19):** `percentCPUUsage` — це частка від усіх ядер, а не одного ядра: активний цикл, що навантажує
+одне ядро на 100 % (за `cumulativeCPUUsage`), показує 8.3 на цій 12-ядерній машині. Помножте таблицю на кількість ядер
+(тут x12), щоб отримати % одного ядра: відтворення 44-62 (проксі) / 76-91 (оригінал), скрабінг 22-31 / 65-88. Рядки
+`cpuPctOfCore` і `cpuMsPerSeek` у тестовому стенді продуктивності використовують `cumulativeCPUUsage`, тому їхні бюджети задано за скоригованими значеннями.
 
-Hardware decode keeps absolute numbers low; the proxy saves roughly 30-40 % on playback and 55-70 % on scrubbing.
+Апаратне декодування утримує абсолютні показники низькими; проксі економить приблизно 30-40 % при відтворенні та 55-70 % при скрабінгу.
 
-### scrub4k p95: the proxy warm-up window (w21 f-scrub)
+### scrub4k p95: вікно прогріву проксі (w21 f-scrub)
 
-Profiling with per-click samples (`scrub4k.samplesMs`, click order) and the preview-proxy state (`scrub4k.previewProxy`,
-only in a `VITE_OPENREEL_E2E=1` build) showed the p95 was not a steady-state cost. With the native ffmpeg present the 4K
-clip is auto-proxied (720p, GOP 30) and every click after the proxy is ready costs about 60 ms. The first five clicks, made
-while the proxy was still encoding, cost 290 / 656 / 905 / 661 / 468 ms on the 10 s-GOP original. With 20 clicks the p95 is
-the single worst sample, i.e. click 3 of the warm-up window. (Without a bundled ffmpeg the proxy fails and all clicks hit the
-original, p50 about 440 ms; set `OPENREEL_FFMPEG_PATH` in a worktree that lacks `resources/bin`.)
+Профілювання за семплами кожного кліку (`scrub4k.samplesMs`, у порядку кліків) і станом прев'ю-проксі (`scrub4k.previewProxy`,
+лише у збірці `VITE_OPENREEL_E2E=1`) показало, що p95 не був вартістю в усталеному режимі. За наявності нативного ffmpeg кліп 4K
+автоматично отримує проксі (720p, GOP 30), і кожен клік після готовності проксі коштує близько 60 мс. Перші п'ять кліків, зроблені
+поки проксі ще кодувався, коштували 290 / 656 / 905 / 661 / 468 мс на оригіналі з 10-секундним GOP. За 20 кліків p95 —
+це єдиний найгірший семпл, тобто 3-й клік вікна прогріву. (Без вбудованого ffmpeg створення проксі падає, і всі кліки потрапляють на
+оригінал, p50 близько 440 мс; задайте `OPENREEL_FFMPEG_PATH` у worktree, де бракує `resources/bin`.)
 
-The fix is to make the proxy ready sooner, not to approximate frames: on macOS the proxy job no longer passes
-`-hwaccel auto` (`proxyUsesHwDecode`). VideoToolbox decode plus a readback per 4K frame for the CPU scaler is slower than
-frame-threaded software decode (30 s 4K to 720p, `h264_videotoolbox` encode, M2 Pro): 4K H.264 5.7 s vs 2.6 s, noisy 60 Mbps
-H.264 10.6 s vs 5.6 s, 4K HEVC 6.7 s vs 4.6 s. The proxy is ready before the first click, so no click sees the original.
-Latency is still time to the exact (proxy-resolution) frame; the metric definition is unchanged. Other platforms keep hwaccel
-(not measured). Evaluated and not built: an all-intra scrub proxy (the existing proxy is already GOP 30 and the encode, not
-the GOP, was the cost), a nearest-thumbnail-first display (the harness already records `firstPixelChange`, 34 ms, but the
-budget is time to exact), parallel seek decoders (CPU-bound on a 10 s GOP, same total work), hardware decode of the original
-(already used by Chromium's `<video>`).
+Виправлення полягає в тому, щоб проксі ставав готовим раніше, а не в наближенні кадрів: на macOS завдання проксі більше не передає
+`-hwaccel auto` (`proxyUsesHwDecode`). Декодування VideoToolbox плюс зворотне читання (readback) для кожного кадру 4K під CPU-масштабувальник повільніше, ніж
+програмне декодування з потоковою обробкою кадрів (30 с 4K у 720p, кодування `h264_videotoolbox`, M2 Pro): 4K H.264 5.7 с проти 2.6 с, шумний 60 Мбіт/с
+H.264 10.6 с проти 5.6 с, 4K HEVC 6.7 с проти 4.6 с. Проксі готовий до першого кліку, тож жоден клік не потрапляє на оригінал.
+Затримка (latency) все ще є часом до точного кадру (проксі-роздільності); визначення метрики не змінилося. На інших платформах hwaccel збережено
+(не вимірювалося). Оцінено й не реалізовано: all-intra скраб-проксі (існуючий проксі вже має GOP 30, і вартість полягала в кодуванні, а не
+в GOP), показ спочатку найближчого ескізу (стенд уже записує `firstPixelChange`, 34 мс, але бюджет задано на час до точного кадру), паралельні декодери пошуку (обмежені CPU на 10-секундному GOP, той самий сумарний обсяг роботи), апаратне декодування оригіналу
+(вже використовується `<video>` у Chromium).
 
-`--only scrub4k,playback4k`, 5 interleaved base/new runs, same session, medians (min-max):
+`--only scrub4k,playback4k`, 5 чергованих запусків база/новий, та сама сесія, медіани (min-max):
 
-| | before | after |
+| | до | після |
 |---|---|---|
-| scrub4k latency p95 (budget 800) | 901.4 ms (899.2-905.2) | 90.1 ms (88.6-94.5) |
-| scrub4k latency p50 | 60.3 ms (58.9-65.2) | 60.5 ms (55.4-62.3) |
+| scrub4k latency p95 (бюджет 800) | 901.4 мс (899.2-905.2) | 90.1 мс (88.6-94.5) |
+| scrub4k latency p50 | 60.3 мс (58.9-65.2) | 60.5 мс (55.4-62.3) |
 | scrub4k `cpuMsPerSeek` | 488.3 (471.2-497.7) | 421.6 (419.9-435.4) |
-| scrub4k `staleAfterFinal` | 0 (one run 1) | 0 in all runs |
+| scrub4k `staleAfterFinal` | 0 (один запуск 1) | 0 в усіх запусках |
 | playback4k `cpuPctOfCore` | 47.8 (46.5-48.6) | 47.7 (46.9-48.3) |
-| playback4k dropped frames (10 s) | 0 (one run 1) | 1 in three runs, 0 in two (1 frame of 300, effective 29.9 fps; not shown to be caused by the change, but not ruled out) |
+| playback4k пропущені кадри (10 с) | 0 (один запуск 1) | 1 у трьох запусках, 0 у двох (1 кадр із 300, ефективно 29.9 fps; не доведено, що це спричинено зміною, але й не виключено) |
 
-Limit: this removes the window for a clip whose proxy finishes before the first scrub (30 s here, about 3 s of encode). A
-long 4K clip still scrubs on the original, at the cold long-GOP cost, until its proxy is ready (the encode is now about
-twice as fast, not instant). A progressive proxy would be the next step.
+Обмеження: це усуває вікно для кліпу, проксі якого завершується до першого скрабінгу (тут 30 с, близько 3 с кодування).
+Довгий кліп 4K усе одно скрабиться на оригіналі з холодною вартістю long-GOP, доки не буде готовий його проксі (кодування тепер приблизно
+вдвічі швидше, але не миттєве). Наступним кроком мав би стати прогресивний проксі.
 
-### Paused-frame element retention (w20 g-scrub)
+### Утримання елемента призупиненого кадру (w20 g-scrub)
 
-`SCRUB_VIDEO_RELEASE_DELAY_MS` 350 -> 4000 ms, `--only scrub4k,playback4k`, 5 interleaved runs each (base/new alternating,
-idle-ish machine, medians with min-max):
+`SCRUB_VIDEO_RELEASE_DELAY_MS` 350 -> 4000 мс, `--only scrub4k,playback4k`, по 5 чергованих запусків (база/новий по черзі,
+відносно вільна машина, медіани з min-max):
 
-| | 350 ms | 4000 ms |
+| | 350 мс | 4000 мс |
 |---|---|---|
-| scrub4k `cpuMsPerSeek` | 614 (607-710) | 513 (468-541), about -16 % |
-| scrub4k latency p50 | 441 ms (434-461) | 429 ms (425-450) |
-| scrub4k latency p95 | 919 ms (913-952) | 907 ms (890-912), still over the 800 ms budget |
-| playback4k `cpuPctOfCore` | 41 (38.6-47.4) | 45.4 (38.6-46), ranges overlap; no clear regression, not proven |
-| playback4k dropped frames | 0 (one run 1) | 0 (one run 1) |
+| scrub4k `cpuMsPerSeek` | 614 (607-710) | 513 (468-541), приблизно -16 % |
+| scrub4k latency p50 | 441 мс (434-461) | 429 мс (425-450) |
+| scrub4k latency p95 | 919 мс (913-952) | 907 мс (890-912), усе ще вище бюджету 800 мс |
+| playback4k `cpuPctOfCore` | 41 (38.6-47.4) | 45.4 (38.6-46), діапазони перетинаються; явної регресії немає, не доведено |
+| playback4k пропущені кадри | 0 (один запуск 1) | 0 (один запуск 1) |
 
-The change removes CPU, not tail latency: p95 is dominated by cold long-GOP seeks (up to a 10 s GOP) and is
-unchanged. Retention is bounded by Preview's cap of two paused-frame elements; peak GPU / renderer memory with the
-longer delay was not measured.
+Зміна зменшує навантаження на CPU, але не хвостову затримку: у p95 домінують холодні пошуки long-GOP (до 10 с GOP), тому він не
+змінився. Утримання обмежене лімітом Preview у два елементи призупиненого кадру; пікова пам'ять GPU / рендерера за
+довшої затримки не вимірювалася.
 
-## w9 release hardening
+## Зміцнення релізу w9
 
-### Entry chunk (web)
+### Вхідний чанк (веб)
 
-The project store, engine store, bridges and `project-manager` no longer import the video, motion,
-audio, media-import, text-animation, export or action-handler code statically.
-`services/engine-modules.ts` is the only static importer; `services/lazy-engines.ts` resolves a
-memoised dynamic import (warmed together with the editor chunk by `editor-loader`);
-`LazyActionExecutor` keeps the action handlers lazy; `encoder-backend.ts` holds the encoder-factory
-state so `main.tsx` no longer retains the export engine. Entry chunk **1988.0 KB raw / 568.8 KB gzip
--> 608.5 KB / 179.0 KB**; initial JS closure 2570.2 / 747.6 -> 1190.7 / 357.8 KB. The 565 -> 575 KB
-gzip budget raise is reverted into a real budget of 190 KB.
+Сховище проєкту (`project store`), сховище рушія (`engine store`), мости та `project-manager` більше не імпортують статично код
+відео, руху (motion), аудіо, імпорту медіа, анімації тексту, експорту чи обробників дій.
+`services/engine-modules.ts` — єдиний статичний імпортер; `services/lazy-engines.ts` повертає
+мемоізований динамічний імпорт (прогрівається разом із чанком редактора через `editor-loader`);
+`LazyActionExecutor` залишає обробники дій лінивими; `encoder-backend.ts` зберігає стан фабрики
+енкодерів, тож `main.tsx` більше не утримує рушій експорту. Вхідний чанк **1988.0 КБ raw / 568.8 КБ gzip
+-> 608.5 КБ / 179.0 КБ**; початкове JS-замикання (initial JS closure) 2570.2 / 747.6 -> 1190.7 / 357.8 КБ. Підвищення бюджету
+gzip із 565 до 575 КБ відкочено до реального бюджету 190 КБ.
 
-### Drag path (deterministic render counts)
+### Шлях перетягування (детермінована кількість рендерів)
 
-Committing a one-clip move re-rendered every mounted clip (288 of 288) on every frame of a drag, because
-`tracks`, `trackHeights` and `onSelect` got new identities on each commit, and `clip/move`
-`structuredClone`d the whole project for its inverse and rebuilt every track. Now: `ClipLaneInfo`
-(cross-clip derived state computed once per lane, identity-preserving), a `ClipComponent` memo that ignores
-the track list identity, a stable `trackHeights` Map and select handler, `clip/move` rebuilding only the
-source/target track and no project copy for its inverse.
-`Timeline.select-drag.performance.test.tsx`: one-clip move **288 -> 1** re-renders (budget now <= 2).
+Фіксація переміщення одного кліпу повторно рендерила кожен змонтований кліп (288 із 288) на кожному кадрі перетягування, оскільки
+`tracks`, `trackHeights` і `onSelect` отримували нові посилання (identities) при кожній фіксації, а `clip/move`
+робив `structuredClone` усього проєкту для зворотної дії та перебудовував кожну доріжку. Тепер: `ClipLaneInfo`
+(похідний міжкліповий стан обчислюється один раз на доріжку зі збереженням посилань), мемоізація `ClipComponent`, що ігнорує
+ідентичність списку доріжок, стабільні `trackHeights` Map і обробник вибору, `clip/move` перебудовує лише
+вихідну/цільову доріжку і не копіює проєкт для зворотної дії.
+`Timeline.select-drag.performance.test.tsx`: переміщення одного кліпу **288 -> 1** повторний рендер (бюджет тепер <= 2).
 
-### Wall-clock budgets on a loaded machine
+### Бюджети реального часу на навантаженій машині
 
-Cold `editorInteractiveFromSpawnMs`, `dragClip120px.rafP95Ms` and `framesOver50ms` are wall-clock and
-cannot be judged while 4-6 agents share the machine (load 9-12). The budgets were NOT loosened. To judge
-them on an idle machine:
+Холодний `editorInteractiveFromSpawnMs`, `dragClip120px.rafP95Ms` і `framesOver50ms` вимірюються в реальному часі (wall-clock) і
+не можуть оцінюватися, коли 4-6 агентів ділять машину (навантаження 9-12). Бюджети НЕ послаблювали. Щоб оцінити
+їх на машині в простої:
 
 ```bash
 pnpm --filter @openreel/desktop build
-pnpm --filter @openreel/desktop perf:budget -- --runs 5      # medians vs scripts/perf-budgets.json
-# CPU/trace A/B against the previous tip (both built):
+pnpm --filter @openreel/desktop perf:budget -- --runs 5      # медіани проти scripts/perf-budgets.json
+# A/B-тест CPU/трасування проти попереднього коміту (обидва зібрані):
 node apps/desktop/scripts/perf-ab.mjs --a <4d306980 checkout> --b <this checkout> --pairs 5
 ```
 
-### Early MCP request (real Electron)
+### Ранній MCP-запит (реальний Electron)
 
-`apps/desktop/test/mcp-early-request.electron.test.ts` (opt in: `pnpm --filter @openreel/desktop build`,
-then `pnpm --filter @openreel/desktop test:electron`) sends `tools/list` and `tools/call` through the
-loopback MCP endpoint -> main bridge -> renderer ~2 ms after window creation. Before the fix the request
-was dropped by IPC (page had no listener yet) and timed out after 10 s; the preload now announces
-readiness and main queues until then (answered in 1.5 s, 403 tools).
+`apps/desktop/test/mcp-early-request.electron.test.ts` (опціональний: `pnpm --filter @openreel/desktop build`,
+потім `pnpm --filter @openreel/desktop test:electron`) надсилає `tools/list` і `tools/call` через
+loopback MCP endpoint -> міст головного процесу -> рендерер через ~2 мс після створення вікна. До виправлення запит
+відкидався IPC (сторінка ще не мала слухача) і завершувався за таймаутом через 10 с; тепер preload повідомляє про
+готовність, а головний процес ставить запити в чергу до цього моменту (відповідь за 1.5 с, 403 інструменти).
 
-## w10 perf GA gate
+## Перевірка продуктивності w10 GA gate
 
-### Idle-machine reference procedure (wall-clock budgets)
+### Еталонна процедура для машини в простої (бюджети реального часу)
 
-`perf-budget.mjs` records the 1-minute load average (`os.loadavg()[0]`) around every Electron launch
-(`load.samples/median/max` in each harness JSON) and prints the load next to its verdict. Two kinds of budget:
+`perf-budget.mjs` записує 1-хвилинне середнє навантаження (`os.loadavg()[0]`) біля кожного запуску Electron
+(`load.samples/median/max` у кожному JSON стенда) і виводить навантаження поруч із вердиктом. Два види бюджетів:
 
-| Kind | Budgets | Judged |
+| Тип | Бюджети | Оцінювання |
 |---|---|---|
-| `cpu` | `traceCold.*`, `traceDwell.*`, `traceCached.*` (renderer main-thread CPU time from a Chromium trace), `scrub4k.cpuMsPerSeek`, `playback.cpuPctOfCore`, `playback4k.cpuPctOfCore` (process CPU time) | always |
-| `mem` | `memory4k.*` | always |
-| `wall` | `bench.*` (incl. `bench.seekClick.*`), `cold.*`, `coldAfter3sDwell.*`, `scrub4k.latency.*`, `playback*.analysis.*`, `importN.*` (Playwright wall clock) | only when the median over runs of each run's max load is <= `--max-load` (default 2.5, env `OPENREEL_PERF_MAX_LOAD`); otherwise the row is `n/j ... not judged: load X > 2.5` and does not fail the check |
+| `cpu` | `traceCold.*`, `traceDwell.*`, `traceCached.*` (час CPU головного потоку рендерера з трасування Chromium), `scrub4k.cpuMsPerSeek`, `playback.cpuPctOfCore`, `playback4k.cpuPctOfCore` (час CPU процесу) | завжди |
+| `mem` | `memory4k.*` | завжди |
+| `wall` | `bench.*` (вкл. `bench.seekClick.*`), `cold.*`, `coldAfter3sDwell.*`, `scrub4k.latency.*`, `playback*.analysis.*`, `importN.*` (реальний час Playwright) | лише коли медіана по запусках від максимального навантаження кожного запуску <= `--max-load` (типово 2.5, змінна оточення `OPENREEL_PERF_MAX_LOAD`); інакше рядок має статус `n/j ... not judged: load X > 2.5` і не провалює перевірку |
 
-CPU time is not load-proof either (shared caches, SMT and clocks stretch it 1.3-2x at load 30-60), so an `OVER` CPU row taken
-above the threshold is annotated, and an interleaved A/B is the only way to make a claim. `--require-wall` makes the exit code 3
-when wall budgets could not be judged (use it in the release job so an unjudged gate cannot pass silently).
+Час CPU також не є повністю незалежним від навантаження (спільні кеші, SMT і тактові частоти розтягують його в 1.3-2x за навантаження 30-60), тому рядок `OVER` для CPU, отриманий
+вище порога, позначається приміткою, а єдиним способом щось стверджувати є чергований A/B. `--require-wall` повертає код виходу 3,
+коли бюджети реального часу не вдалося оцінити (використовуйте це в релізному завданні, щоб неоцінена перевірка не могла мовчки пройти).
 
-To produce the number the GA gate needs (`cold.median.editorInteractiveFromSpawnMs` <= 1200):
+Щоб отримати число, необхідне для GA gate (`cold.median.editorInteractiveFromSpawnMs` <= 1200):
 
-1. Quit Xcode, simulators and every other agent/test run; wait until `uptime` shows a 1-minute load below 2 and Spotlight
-   is not indexing. An Apple M2 Pro idles at 1-2 with the editor closed.
+1. Закрийте Xcode, симулятори та всі інші запуски агентів/тестів; дочекайтеся, доки `uptime` покаже 1-хвилинне навантаження нижче 2 і Spotlight
+   не індексує диск. Apple M2 Pro в простої має 1-2 при закритому редакторі.
 2. `pnpm --filter @openreel/desktop build`
 3. `pnpm --filter @openreel/desktop perf:budget -- --runs 5 --save perf-out/ --require-wall`
-4. Record the printed `machine load` line together with the medians. A result with `n/j` rows is not a pass: the last
-   output line must be `ALL BUDGETS VERIFIED, including wall-clock` and the exit code 0. `WALL-CLOCK NOT VERIFIED` on the
-   last line (exit 3 with `--require-wall`) means the machine was too busy; find what is running (`top -o cpu`), quit it and
-   repeat. Keep the machine untouched for the whole run (a run takes several minutes per harness pass, and the scrub,
-   playback and import scenarios make each pass longer): moving the mouse in another app or starting a build raises the load
-   mid-run and turns the verdict into `NOT VERIFIED` even if the start was quiet.
-5. Do not copy a `provisional` budget's number into a release note as if measured: replace it with 1.3-2x the median you
-   just recorded, in the same commit as the recorded numbers.
+4. Запишіть виведений рядок `machine load` разом із медіанами. Результат із рядками `n/j` не є проходженням: останній
+   рядок виводу має бути `ALL BUDGETS VERIFIED, including wall-clock`, а код виходу — 0. `WALL-CLOCK NOT VERIFIED` в
+   останньому рядку (вихід 3 із `--require-wall`) означає, що машина була занадто зайнята; знайдіть, що працює (`top -o cpu`), закрийте й
+   повторіть. Не чіпайте машину протягом усього запуску (один запуск триває кілька хвилин на прохід стенда, а сценарії скрабінгу,
+   відтворення та імпорту роблять кожен прохід ще довшим): рух миші в іншому застосунку чи запуск збірки піднімає навантаження
+   посеред запуску й перетворює вердикт на `NOT VERIFIED`, навіть якщо старт був тихим.
+5. Не копіюйте число `provisional` бюджету в примітки до релізу так, ніби його виміряли: замініть його на 1.3-2x від медіани, яку ви
+   щойно записали, у тому самому коміті, що й зафіксовані числа.
 
-### Reading the report: "WALL-CLOCK NOT VERIFIED"
+### Читання звіту: "WALL-CLOCK NOT VERIFIED"
 
-The last line of `perf:budget` is the verdict. If any wall-clock budget was skipped because the machine was
-busier than `--max-load`, it reads `WALL-CLOCK NOT VERIFIED: N wall-clock budget(s) were not judged ...` even
-when every judged (CPU and memory) budget passed, and `all judged budgets met` above it is NOT a pass for the
-wall-clock gate. The exit code stays 0 in that case so a developer run on a busy laptop does not fail, and
-becomes 3 only with `--require-wall`; 1 always means a budget was exceeded. `ALL BUDGETS VERIFIED, including
-wall-clock` is printed only when no wall-clock row was `n/j`. (`budgetVerdict` in `scripts/perf-analysis.mjs`,
-unit-tested in `test/perf-analysis.test.ts`.)
+Останній рядок `perf:budget` — це вердикт. Якщо будь-який бюджет реального часу було пропущено через те, що машина була
+зайнятішою за `--max-load`, він виводить `WALL-CLOCK NOT VERIFIED: N wall-clock budget(s) were not judged ...`, навіть
+коли всі оцінені (CPU і пам'ять) бюджети пройшли, а `all judged budgets met` вище НЕ є проходженням перевірки
+реального часу. У такому разі код виходу залишається 0, щоб запуск розробника на зайнятому ноутбуці не падав, і
+стає 3 лише з `--require-wall`; 1 завжди означає перевищення бюджету. `ALL BUDGETS VERIFIED, including
+wall-clock` виводиться лише тоді, коли жоден рядок реального часу не мав `n/j`. (`budgetVerdict` у `scripts/perf-analysis.mjs`,
+покрито модульними тестами в `test/perf-analysis.test.ts`.)
 
-### Scrub, playback and import budgets (w19)
+### Бюджети скрабінгу, відтворення та імпорту (w19)
 
-These budgets (`bench.seekClick.*`, `scrub4k.*`, `playback.*`, `playback4k.*`, `importN.*`) were written without
-being run (the harness holds a shared machine lock). Each one is set from a figure already documented in
-`docs/soak-report.md` / this file, named in its `note` in `perf-budgets.json`; where the documented figure came
-from a different fixture the note says PROVISIONAL, and `importN` has no small-clip baseline at all. The first
-idle-machine `--require-wall` run should replace them with 1.3-2x the measured median. Latency and dropped-frame
-budgets are wall-clock (judged at load <= 2.5); the `cpuMsPerSeek` and `cpuPctOfCore` analogues are `"kind":"cpu"`
-and judged at any load. A saved harness JSON from before w19 has none of these keys, so `--from old.json` reports
-them as MISSING.
+Ці бюджети (`bench.seekClick.*`, `scrub4k.*`, `playback.*`, `playback4k.*`, `importN.*`) були записані без
+запуску (стенд утримує спільне блокування машини). Кожен із них задано на основі показника, уже задокументованого в
+`docs/soak-report.md` / цьому файлі та зазначеного в його `note` у `perf-budgets.json`; де задокументований показник походить
+від іншого фікстурного набору, примітка містить `PROVISIONAL`, а `importN` взагалі не має базового значення для малих кліпів. Перший
+запуск `--require-wall` на машині в простої має замінити їх на 1.3-2x від виміряної медіани. Бюджети затримки та пропущених кадрів
+є бюджетами реального часу (оцінюються за навантаження <= 2.5); аналоги `cpuMsPerSeek` і `cpuPctOfCore` мають `"kind":"cpu"`
+й оцінюються за будь-якого навантаження. Збережений JSON стенда до w19 не містить жодного з цих ключів, тому `--from old.json` позначає
+їх як `MISSING`.
 
-### What was changed and measured
+### Що було змінено та виміряно
 
-All A/B numbers: `perf-ab.mjs`, A = `eb120bb4` built and copied to a scratch root, B = this branch, interleaved, median of the
-per-pair differences ("pairDiff", negative = B better), on a machine shared with five other agents (load 25-55, so CPU time is
-inflated and noisy; the same build against itself moves enter-CPU by +-30 ms, see the protocol note below). Only differences that
-kept their sign across runs are claimed.
+Усі A/B-числа: `perf-ab.mjs`, A = `eb120bb4`, зібраний і скопійований у тимчасовий корінь, B = ця гілка, із чергуванням, медіана
+попарних різниць ("pairDiff", від'ємне = B краще), на машині, спільній із п'ятьма іншими агентами (навантаження 25-55, тож час CPU
+завищений і шумний; та сама збірка проти самої себе зсуває enter-CPU на +-30 мс, див. примітку про протокол нижче). Заявляються лише ті відмінності, що
+зберегли знак між запусками.
 
-| Change | Evidence |
+| Зміна | Докази |
 |---|---|
-| `electron-updater` (+ js-yaml, fs-extra, builder-util-runtime, semver, sax) is imported after the first paint, packaged builds only (`updater.ts`, `index.ts`) | ~45 % of the main bundle's module-evaluation time in a `--cpu-prof` of `require(dist/main/index.js)` (50.7 + 36.2 ms of 105 ms inclusive). Main-process module-load CPU, 7 interleaved launches (`process.cpuUsage`): **53.4 -> 39.1 ms median (-14 ms)**, wall 55.9 -> 44.6 ms |
-| The desktop shell chunk (`DesktopApp`, `WindowControls`, icons) is `modulepreload`ed from `index.html` (`vite-plugins/desktop-preload.ts`) instead of being discovered after the 52 ms entry evaluation | Chromium trace: entry request at 202 ms, shell request at 318 ms (a whole extra fetch round before the welcome screen). Welcome screen earlier: `startupWallMs` pairDiff **-58.8 / -133.6 ms** (traceCold / traceDwell, 5 pairs, load 25-44), **-289.7 / -57.2 ms** (6 pairs, load 32-54), **-46.6 ms** on a repeat launch |
-| lucide icons are one `icons` chunk in the desktop build (`vite.config.ts`, desktop only) instead of ~20 four-hundred-byte chunks | `totalChunksCompiled` **61 -> 49** in every A/B run, renderer `startupTasks` pairDiff -49..-65, 8 of the welcome path's requests gone. The web build is unchanged (its `initialJs` bundle budget is untouched) |
-| Trace GC metric fixed (`perf-trace.mjs`) | see "Click-path GC" |
-| `traceCached` scenario (repeat launch with a primed profile) | see "V8 code cache" |
+| `electron-updater` (+ js-yaml, fs-extra, builder-util-runtime, semver, sax) імпортується після першого відмальовування, лише у запакованих збірках (`updater.ts`, `index.ts`) | ~45 % часу оцінки модулів головного бандла в `--cpu-prof` для `require(dist/main/index.js)` (50.7 + 36.2 мс із 105 мс включно). CPU завантаження модулів головного процесу, 7 запусків із чергуванням (`process.cpuUsage`): **53.4 -> 39.1 мс медіана (-14 мс)**, реальний час 55.9 -> 44.6 мс |
+| Чанк оболонки десктопу (`DesktopApp`, `WindowControls`, іконки) завантажується через `modulepreload` з `index.html` (`vite-plugins/desktop-preload.ts`) замість виявлення після 52 мс оцінки вхідного модуля | Трасування Chromium: запит входу на 202 мс, запит оболонки на 318 мс (цілий зайвий цикл запиту перед екраном привітання). Екран привітання раніше: `startupWallMs` pairDiff **-58.8 / -133.6 мс** (traceCold / traceDwell, 5 пар, навантаження 25-44), **-289.7 / -57.2 мс** (6 пар, навантаження 32-54), **-46.6 мс** при повторному запуску |
+| Іконки lucide у десктопній збірці об'єднані в один чанк `icons` (`vite.config.ts`, лише для desktop) замість ~20 чанків по 400 байтів | `totalChunksCompiled` **61 -> 49** у кожному A/B-запуску, `startupTasks` рендерера pairDiff -49..-65, 8 запитів зі шляху екрана привітання зникли. Веб-збірка не змінилася (її бюджет бандла `initialJs` не зачеплено) |
+| Виправлено метрику GC у трасуванні (`perf-trace.mjs`) | див. «GC на шляху кліку» |
+| Сценарій `traceCached` (повторний запуск із прогрітим профілем) | див. «Кеш коду V8» |
 
-Tried and not kept:
+Випробувано й не залишено:
 
-- A direct `fs.readFile` fast path in the `app://` protocol handler instead of `net.fetch(file://)`. A/B of the same build with and
-  without it (5 pairs, `perf-ab.mjs --env-a`): startup wall -8.5 ms, enter CPU -32 / +29.7 ms (opposite signs). No measurable
-  effect, so the extra code path was removed.
-- V8 heap flags for the renderer (`OPENREEL_JS_FLAGS`, appended after `--max-old-space-size`, kept as a test hook).
-  `--min-semi-space-size=16` removes the young-generation scavenges (total GC 11-17 -> 8-10 ms) but the one mark-compact in
-  the click window stays; `--initial-old-space-size=96` removes the mark-compact but adds two scavenges. At most ~5 ms inside noise
-  that is several times larger, with a memory cost, so no flag is shipped.
-- The agent/executor stack (`chat-store` -> `@openreel/agent` + `host-singleton`: 13.5 + 3.7 ms of compile plus evaluation, roughly
-  20-30 ms of CPU on the warm-up path) is still statically reachable from the editor chunk. Making it lazy is the largest purely
-  eager item left, but `ChangesPanel`, `ChatMessage` and `MobileAIResultCard` call `editingToolReadOnly` synchronously on persisted
-  chat history, which needs the tool registry, so it is a behaviour change rather than a mechanical split. Not done in this wave.
+- Прямий швидкий шлях `fs.readFile` в обробнику протоколу `app://` замість `net.fetch(file://)`. A/B тієї самої збірки з ним і
+  без нього (5 пар, `perf-ab.mjs --env-a`): реальний час старту -8.5 мс, enter CPU -32 / +29.7 мс (протилежні знаки). Відчутного
+  ефекту немає, тому зайвий шлях коду видалено.
+- Прапорці купи V8 для рендерера (`OPENREEL_JS_FLAGS`, додаються після `--max-old-space-size`, залишено як тестовий хук).
+  `--min-semi-space-size=16` прибирає збирання молодого покоління (scavenge, загальний GC 11-17 -> 8-10 мс), але єдиний mark-compact у
+  вікні кліку залишається; `--initial-old-space-size=96` прибирає mark-compact, але додає два scavenge. Щонайбільше ~5 мс у межах шуму,
+  що в кілька разів більший, із витратою пам'яті, тож жоден прапорець не постачається.
+- Стек агента/виконавця (`chat-store` -> `@openreel/agent` + `host-singleton`: 13.5 + 3.7 мс компіляції та оцінки, приблизно
+  20-30 мс CPU на шляху прогріву) усе ще статично досяжний із чанка редактора. Зробити його лінивим — найбільший суто
+  жадібний елемент, що залишився, але `ChangesPanel`, `ChatMessage` і `MobileAIResultCard` синхронно викликають `editingToolReadOnly` на збереженій
+  історії чату, якій потрібен реєстр інструментів, тож це зміна поведінки, а не механічне розділення. У цій хвилі не зроблено.
 
-### Harness race (`openreel:entry` missing in ~1/4 runs): fixed, not retried
+### Стан гонитви в тестовому стенді (`openreel:entry` відсутній у ~1/4 запусків): виправлено, без повторних спроб
 
-`contentTracing.startRecording` resolves asynchronously, but the app's `whenReady` handler created the window and called `loadURL` in
-the same tick, so on the fast build the renderer could evaluate its entry chunk before recording began. `perf-trace-preload.cjs` now
-wraps `BrowserWindow.prototype.loadURL/loadFile` to wait for the recording to be confirmed (the window is still created on time, so
-window-creation cost stays in the trace). The retry loop in `perf-ab.mjs` is gone: a run with a missing mark fails the comparison.
-0 of 100+ traced launches in this wave (A/B runs, flag experiments, repeat-launch runs) lacked the mark.
+`contentTracing.startRecording` завершується асинхронно, але обробник `whenReady` застосунку створював вікно й викликав `loadURL` у
+тому самому тіку, тож на швидкій збірці рендерер міг виконати свій вхідний чанк до початку запису. `perf-trace-preload.cjs` тепер
+обгортає `BrowserWindow.prototype.loadURL/loadFile`, щоб дочекатися підтвердження запису (вікно все одно створюється вчасно, тож
+вартість створення вікна залишається в трасуванні). Цикл повторних спроб у `perf-ab.mjs` прибрано: запуск із відсутньою міткою провалює порівняння.
+У 0 зі 100+ трасованих запусків у цій хвилі (A/B-запуски, експерименти з прапорцями, повторні запуски) мітка була відсутня.
 
-### Click-path GC (+21 ms)
+### GC на шляху кліку (+21 мс)
 
-The reported delta was a metric artifact. `enterGcCpuMs` summed every `V8.GC_*` event, but V8 emits a tree per collection
-(`MajorGC > V8.GCFinalizeMC > V8.GC_MARK_COMPACTOR > V8.GC_MC_*`), so one mark-compact was counted four to six times. On four
-recorded traces the old formula read 18-35 ms while the top-level events (`MajorGC`, `MinorGC`, `V8.GCIncrementalMarking`) read
-**7-11 ms**: one major GC ("finalize incremental marking via stack guard", 4-6 ms) plus incremental marking, because the heap crosses
-V8's initial old-space limit while the editor chunk and engines initialise. `gcCpuMs` now counts top-level events only and
-`enterMajorGcs`, `enterMinorGcs`, `totalGcCpuMs` are reported. The A/B shows no GC regression (`enterGcCpuMs` pairDiff -5.9 / -0.3 ms
-and -1.0 / -1.1 ms in the two comparisons, `totalGcCpuMs` -3 / +1.1 and -2.2 / -0.7).
+Повідомлена дельта була артефактом метрики. `enterGcCpuMs` підсумовував кожну подію `V8.GC_*`, але V8 генерує дерево на кожне збирання
+(`MajorGC > V8.GCFinalizeMC > V8.GC_MARK_COMPACTOR > V8.GC_MC_*`), тому один mark-compact рахувався від чотирьох до шести разів. На чотирьох
+записаних трасуваннях стара формула показувала 18-35 мс, тоді як події верхнього рівня (`MajorGC`, `MinorGC`, `V8.GCIncrementalMarking`) показували
+**7-11 мс**: один major GC ("finalize incremental marking via stack guard", 4-6 мс) плюс інкрементальне маркування, оскільки купа перетинає
+початковий ліміт old-space V8, поки ініціалізуються чанк редактора та рушії. `gcCpuMs` тепер рахує лише події верхнього рівня, а також
+звітуються `enterMajorGcs`, `enterMinorGcs`, `totalGcCpuMs`. A/B не показує регресії GC (`enterGcCpuMs` pairDiff -5.9 / -0.3 мс
+і -1.0 / -1.1 мс у двох порівняннях, `totalGcCpuMs` -3 / +1.1 та -2.2 / -0.7).
 
-### V8 code cache (what a returning user gets)
+### Кеш коду V8 (що отримує користувач при повторному запуску)
 
-The harness uses a throw-away profile per launch, so every `traceCold`/`traceDwell` run compiles every script from source and *produces*
-the code cache (`v8CacheOptions: "bypassHeatCheck"`, `codeCache: true` on the `app` scheme). `traceCached` fills a profile with one
-launch and measures the second launch of the same profile (3 runs, load 55-65):
+Тестовий стенд використовує одноразовий профіль на кожен запуск, тож кожен запуск `traceCold`/`traceDwell` компілює всі скрипти з вихідного коду й *створює*
+кеш коду (`v8CacheOptions: "bypassHeatCheck"`, `codeCache: true` для схеми `app`). `traceCached` заповнює профіль за один
+запуск і вимірює другий запуск із того самого профілю (3 запуски, навантаження 55-65):
 
-| renderer main thread, navigation -> editor interactive | fresh profile | repeat launch |
+| головний потік рендерера, навігація -> інтерактивність редактора | чистий профіль | повторний запуск |
 |---|---|---|
 | `totalCompileCpuMs` | 217-223 | **18.8-22.5** |
 | `startupCompileCpuMs` | 38.7-42.3 | **3.1-5.8** |
 | `totalCacheProduceCpuMs` | 72.5-74 | **0** |
 | `totalCpuMs` | 977-1041 | 697-780 |
 
-The cache already works end to end for the custom scheme: a returning user's cold start costs ~200 ms less renderer CPU than the
-harness's fresh-profile number, and that number is the worst case (first launch after install or update). `traceCached.*` budgets
-fail if the cache stops being used. Seeding a profile with a pre-built cache at install time was not attempted (entries are keyed to
-the exact Chromium/V8 build and flags).
+Кеш уже працює наскрізно для власної схеми: холодний старт користувача при повторному запуску коштує на ~200 мс CPU рендерера менше, ніж
+показник чистого профілю стенда, і цей показник є найгіршим випадком (перший запуск після встановлення чи оновлення). Бюджети `traceCached.*`
+падають, якщо кеш перестає використовуватися. Попереднє заповнення профілю готовим кешем під час встановлення не робилося (записи прив'язані до
+точної збірки Chromium/V8 та прапорців).
 
-### Honest state of the GA wall-clock gate
+### Фактичний стан перевірки GA gate за реальним часом
 
-`cold.median.editorInteractiveFromSpawnMs <= 1200` was **not judged** in this wave: every measurement was taken at load 25-60, and the
-budget tool now refuses to judge it above load 2.5. What the A/B evidence supports: the welcome screen appears roughly 50-290 ms
-earlier at load 25-55, main-process startup CPU is ~14 ms lower, and 12 fewer chunks are fetched and compiled. The 1284 ms reading
-(load 5-13) should fall, but whether it is under 1200 ms has to be read off the idle-machine procedure above.
-`traceCold.median.totalChunksCompiled` was tightened 64 -> 54 (49 measured).
+`cold.median.editorInteractiveFromSpawnMs <= 1200` **не оцінювався** в цій хвилі: усі вимірювання проводилися за навантаження 25-60, а
+інструмент бюджетування тепер відмовляється оцінювати його за навантаження вище 2.5. Що підтверджують дані A/B: екран привітання з'являється приблизно на 50-290 мс
+раніше за навантаження 25-55, CPU старту головного процесу нижчий на ~14 мс, а завантажується й компілюється на 12 чанків менше. Показник 1284 мс
+(навантаження 5-13) має знизитися, але чи є він нижчим за 1200 мс, потрібно перевіряти за описаною вище процедурою на машині в простої.
+`traceCold.median.totalChunksCompiled` було посилено з 64 -> 54 (виміряно 49).
 
-Desktop onboarding (after w18) moved `totalChunksCompiled` 46 -> 55 with no compile-time cost
-(`totalCompileCpuMs` 105 -> 102, `totalCpuMs` 470 -> 430, both at high load): six modules the editor already loaded
-(chat-store, api-endpoints, SettingsDialog, useTour, workspace-apply, ConnectSnippets) are now also imported by the
-lazy onboarding sheets, so Rollup emits them as shared chunks instead of inlining them into `EditorInterface`, and the
-onboarding host chunk is warmed at idle. The budget is 58. Each trace now records `totalChunkNames`, so the next
-chunk-count change can be attributed by diffing the lists.
+Десктопний онбординг (після w18) зсунув `totalChunksCompiled` 46 -> 55 без витрат часу компіляції
+(`totalCompileCpuMs` 105 -> 102, `totalCpuMs` 470 -> 430, обидва за високого навантаження): шість модулів, які редактор уже завантажував
+(chat-store, api-endpoints, SettingsDialog, useTour, workspace-apply, ConnectSnippets), тепер також імпортуються
+лінивими екранами онбордингу, тому Rollup виділяє їх у спільні чанки замість вбудовування в `EditorInterface`, а
+хост-чанк онбордингу прогрівається в простої. Бюджет становить 58. Тепер кожне трасування записує `totalChunkNames`, тож наступну
+зміну кількості чанків можна буде пояснити порівнянням списків.
 
-## Peak memory during 4K playback
+## Пікове споживання пам'яті під час відтворення 4K
 
-The 4K soak (`docs/soak-report.md`) peaked at 5.6 GB renderer / 6.6 GB all processes in the first minutes of 4K
-long-GOP playback. Where it went, measured with `apps/web/e2e/soak/playback-4k-memory.spec.ts` (four ten-minute
-sources, 4K H.264/HEVC plus 1080p, one of them layered over another) and macOS `footprint` on the renderer:
+Тест навантаження 4K (`docs/soak-report.md`) досягав піку 5.6 ГБ у рендерері / 6.6 ГБ у всіх процесах у перші хвилини відтворення
+4K long-GOP. На що пішла пам'ять, виміряно за допомогою `apps/web/e2e/soak/playback-4k-memory.spec.ts` (чотири десятихвилинні
+джерела, 4K H.264/HEVC плюс 1080p, одне з них накладене поверх іншого) та macOS `footprint` на рендерері:
 
-* **Whole-file audio buffers, never evicted.** Preview decoded the audio of every source on the timeline to a full
-  `AudioBuffer` (230 MB for ten minutes of stereo) and kept them all. On the web build the decode went through
-  ffmpeg.wasm, which first copies the whole *video* file (683 MB for the 4K source) into wasm memory.
-  Now: audio buffers live in a byte-budgeted LRU (`ByteBudgetCache`, sized from device memory, see below), buffers of
-  clips within 15 s of the playhead are pinned, upcoming clips are decoded ahead, nearest clips first, and the web build
-  streams the track out of the Blob with mediabunny (`decodeAudioBufferStreaming`) instead of copying the file.
-* **Source-resolution playback canvases.** The multi-layer playback path created a `CanvasSink` without a size, so every
-  pooled canvas and every captured `ImageBitmap` was 3840x2160 (33 MB) for a monitor that is at most 1920 wide.
-  Now the sink is asked for the monitor size (times the clip's own scale), 4x fewer bytes per frame.
-* **A decoder per source, opened up front.** Native single-element playback opened a `<video preload=auto>` for every
-  distinct source on the timeline before the first frame. Now only the playing clip and the next one are open; clips
-  are released as playback moves on.
-* **Caches budgeted in entries, not bytes.** The decoded frame cache, scrub cache and audio cache now share one budget
-  (`computeMediaMemoryBudget`: about 12 % of system RAM, 384 MB to 2 GB, split audio 40 / frames 35 / scrub 10 /
-  images 15). System RAM is `navigator.deviceMemory` on the web and the hardware probe (`os.totalmem`) on desktop.
+* **Повнофайлові аудіобуфери без витіснення.** Preview декодував аудіо кожного джерела на таймлайні в повний
+  `AudioBuffer` (230 МБ для десяти хвилин стерео) й тримав їх усі. У веб-збірці декодування йшло через
+  ffmpeg.wasm, який спершу копіює весь *відеофайл* (683 МБ для джерела 4K) у пам'ять wasm.
+  Тепер: аудіобуфери живуть в LRU із байтовим бюджетом (`ByteBudgetCache`, розмір визначається з пам'яті пристрою, див. нижче), буфери
+  кліпів у межах 15 с від головки відтворення закріплені (pinned), наступні кліпи декодуються наперед (найближчі першими), а веб-збірка
+  потоково читає доріжку з Blob через mediabunny (`decodeAudioBufferStreaming`) замість копіювання всього файлу.
+* **Полотна (canvas) відтворення в роздільності джерела.** Багатошаровий шлях відтворення створював `CanvasSink` без розміру, тому кожен
+  пулований canvas і кожен захоплений `ImageBitmap` мав 3840x2160 (33 МБ) для монітора шириною щонайбільше 1920.
+  Тепер у sink запитується розмір монітора (помножений на власний масштаб кліпу) — у 4x менше байтів на кадр.
+* **Окремий декодер на кожне джерело, відкритий завчасно.** Нативне одноелементне відтворення відкривало `<video preload=auto>` для кожного
+  окремого джерела на таймлайні до першого кадру. Тепер відкриті лише поточний кліп і наступний; кліпи
+  звільняються в міру просування відтворення.
+* **Кеші з бюджетом у записах, а не в байтах.** Кеш декодованих кадрів, кеш скрабінгу та аудіокеш тепер ділять спільний бюджет
+  (`computeMediaMemoryBudget`: близько 12 % системної RAM, від 384 МБ до 2 ГБ, розподіл: аудіо 40 / кадри 35 / скрабінг 10 /
+  зображення 15). Системна RAM — це `navigator.deviceMemory` у вебі та апаратна проба (`os.totalmem`) на десктопі.
 
-RSS caveat: on macOS most of a renderer's RSS during playback is "reclaimable" pages (freed decoded frames the kernel
-has not taken back yet). `footprint` reports them separately and the soak spec records both, `peakTotal` (RSS, what
-the budget row uses) and `peakInUse` (dirty minus reclaimable).
+Застереження щодо RSS: на macOS більша частина RSS рендерера під час відтворення — це сторінки, доступні для повернення ("reclaimable": звільнені декодовані кадри, які ядро
+ще не забрало назад). `footprint` звітує про них окремо, і soak-тест записує обидва значення: `peakTotal` (RSS, яке
+використовується в рядку бюджету) та `peakInUse` (брудна пам'ять мінус reclaimable).
+## Холодний старт, раунд 3 (perf/cold-start-r3)
 
-## Cold start round 3 (perf/cold-start-r3)
+Початкова точка: база `190d0da0a` (контент релізу 1.0, включно з r1 та r2), `cold.median.editorInteractiveFromSpawnMs`
+близько 1 090 мс при навантаженні 4–8.
 
-Starting point: base `190d0da0a` (1.0 release content, r1 and r2 included), `cold.median.editorInteractiveFromSpawnMs`
-about 1,090 ms at load 4-8.
+### На що зараз витрачається час
 
-### Where the time goes now
+`cold` виконує клік щойно з'являється екран привітання, але клік Playwright спрацьовує лише після того, як головний потік рендерера
+завершить прогрів, тому час від запуску процесу до інтерактивності редактора становить приблизно **завершення прогріву + 160–200 мс** (`openreel:warm-done`,
+нова мітка; `warmDoneMs` у виводі тестового стенду). Мітки рендерера, мс після початку навігації, медіана з 7 запусків:
 
-`cold` clicks the instant the welcome screen shows, but Playwright's click only lands once the renderer main thread
-has finished the warm-up, so spawn -> editor interactive is about **warm-up done + 160-200 ms** (`openreel:warm-done`,
-new mark; `warmDoneMs` in the harness output). Renderer marks, ms after navigation start, median of 7 launches:
-
-| mark | ms |
+| мітка | мс |
 |---|---|
 | `welcome-visible` | 180 |
 | `warm-start` (idle callback) | 209 |
-| `warm-editor` / `engine:modules` (editor chunk graph, 55 requests, loaded) | 394 |
-| `engine:start` (after `getPlaybackController()`) | 461 |
-| `warm-done` (video init, effects bridge) | 520 |
+| `warm-editor` / `engine:modules` (граф чанків редактора, 55 запитів, завантажено) | 394 |
+| `engine:start` (після `getPlaybackController()`) | 461 |
+| `warm-done` (ініціалізація відео, міст ефектів) | 520 |
 
-`engine:start - engine:modules` is the playback controller's `new AudioContext()`. The V8 CPU profile (`OPENREEL_PERF_TRACE_EXTRA`)
-puts a 52-89 ms **blocked** (13-20 ms CPU) main-thread task there on every cold run, the largest single block left on the
-path. The editor-enter task (click -> canvas + ruler) is one 115-125 ms task: about 60 ms React render (64 commits, the
-Preview component renders 24 times), 42 ms layout (the first layout is forced inside the timeline's
-`useLayoutEffect` that sets `scrollLeft`) and a major GC.
+`engine:start - engine:modules` — це виклик `new AudioContext()` у контролері відтворення. Профіль V8 CPU (`OPENREEL_PERF_TRACE_EXTRA`)
+показує там **блокуючу** задачу головного потоку на 52–89 мс (13–20 мс CPU) при кожному холодному запуску — найбільший окремий блок, що залишився на
+шляху. Задача входу в редактор (клік -> полотно + лінійка часу) — це одна задача на 115–125 мс: приблизно 60 мс на рендер React (64 коміти, компонент
+Preview рендериться 24 рази), 42 мс на верстку layout (перший layout примусово викликається всередині `useLayoutEffect` таймлайну,
+який задає `scrollLeft`) та мажорний GC.
 
-### What r2 left on the table
+### Що залишив після себе r2
 
-r2 warmed the audio stack with `navigator.mediaDevices.enumerateDevices()` (async, ctor 150 -> 46-70 ms). Findings this round:
+r2 прогрівав аудіостек через `navigator.mediaDevices.enumerateDevices()` (асинхронно, конструктор 150 -> 46–70 мс). Знахідки цього раунду:
 
-- `enumerateDevices()` also starts the **video capture service** (a 150-200 ms `device_monitor_mac` task in its own
-  process) and costs the editor chunk graph about 25 ms (`modules` 369 ms without it, 391 ms with it).
-- What makes the first `new AudioContext()` fast is *another* AudioContext having been built by some other renderer
-  first (output stream parameters of the default device are then cached browser-side), not a device-list walk. Bare
-  Electron, main renderer's first AudioContext, ms:
+- `enumerateDevices()` також запускає **сервіс відеозахоплення** (задача `device_monitor_mac` на 150–200 мс у власному
+  процесі) і коштує графу чанків редактора близько 25 мс (`modules` — 369 мс без нього, 391 мс з ним).
+- Швидкість першого `new AudioContext()` забезпечує те, що *інший* AudioContext уже був створений іншим рендерером
+  раніше (параметри вихідного потоку пристрою за замовчуванням тоді кешуються на стороні браузера), а не обхід списку пристроїв. Чистий
+  Electron, перший AudioContext головного рендерера, мс:
 
-| setup | first `new AudioContext()` |
+| конфігурація | перший `new AudioContext()` |
 |---|---|
-| nothing | 165-220 |
-| `new AudioContext({sinkId: {type: "none"}})` | 163-175 (no gain; `setSinkId("")` afterwards works) |
-| `enumerateDevices()` in a helper window | 155-170 |
-| another window's AudioContext, 800 ms earlier | **3.8-7** |
-| a cross-scheme hidden iframe's AudioContext (own renderer process), 900 ms earlier | **3.7-4.4** |
-| a `WebContentsView` that is never attached to a window, 800 ms earlier | **6-6.5** (main-process cost of creating it: 1 ms; a hidden `BrowserWindow` costs about 60 ms) |
+| нічого | 165–220 |
+| `new AudioContext({sinkId: {type: "none"}})` | 163–175 (без виграшу; `setSinkId("")` після цього працює) |
+| `enumerateDevices()` у допоміжному вікні | 155–170 |
+| AudioContext іншого вікна, на 800 мс раніше | **3.8–7** |
+| AudioContext прихованого iframe іншої схеми (власний процес рендерера), на 900 мс раніше | **3.7–4.4** |
+| `WebContentsView`, який ніколи не прикріплюється до вікна, на 800 мс раніше | **6–6.5** (витрати головного процесу на створення: 1 мс; приховане `BrowserWindow` коштує близько 60 мс) |
 
-In the real app the helper has far less lead time (its process boots while the main renderer boots), so a warm-up frame
-alone still left the editor's constructor at 60-66 ms: the audio **service** process was only started at about 307 ms.
+У реальному застосунку допоміжний компонент має значно менше часу на випередження (його процес запускається одночасно з запуском головного рендерера), тому самого лише
+фрейму прогріву все одно залишало конструктор редактора на рівні 60–66 мс: процес **аудіосервісу** запускався лише приблизно на 307 мс.
 
-### What shipped
+### Що реалізовано
 
-1. **A throw-away frame process pays the first-use cost.** The preload inserts a hidden, sandboxed `<iframe>` of the
-   new `openreel-warm://` scheme at `DOMContentLoaded` (about 90 ms in); the main process serves one tiny page that
-   only runs `new AudioContext()`. A different scheme is a different site, so Chromium gives it its own renderer
-   process (the harness does not see it as a window: it is a frame, not a page, which a hidden `WebContentsView`
-   would be: Playwright's `firstWindow()` returned it and broke every e2e). Only windows created by `createWindow`
-   pass `--openreel-audio-warm` (`additionalArguments`), so linked-composition windows do not pay for it. The frame
-   is removed 1.5 s after it loaded.
-2. **`--enable-features=AudioServiceLaunchOnStartup`** (`gpu/switches.ts`, merged into the single `enable-features`
-   list) starts the audio service with the app, so the frame's constructor is not waiting for the service to boot.
-   Neither half works alone (A/B below).
-3. `warmAudioDevices` / `enumerateDevices()` (r2) is removed.
-4. New marks `openreel:engine:modules`, `warm-start`, `warm-editor`, `warm-done`; `warmDoneMs` in the harness `cold` rows.
+1. **Одноразовий процес фрейму бере на себе витрати першого використання.** Preload вставляє прихований ізольований (`sandboxed`) `<iframe>`
+   нової схеми `openreel-warm://` на події `DOMContentLoaded` (приблизно на 90 мс); головний процес віддає одну крихітну сторінку, яка
+   лише виконує `new AudioContext()`. Інша схема — це інший сайт (site), тому Chromium виділяє їй власний процес
+   рендерера (тестовий стенд не бачить його як вікно: це фрейм, а не сторінка, якою був би прихований `WebContentsView` —
+   `firstWindow()` у Playwright повертав його і ламав кожен e2e-тест). Лише вікна, створені через `createWindow`,
+   передають `--openreel-audio-warm` (`additionalArguments`), тому вікна пов'язаних композицій за це не платять. Фрейм
+   видаляється через 1,5 с після завантаження.
+2. **`--enable-features=AudioServiceLaunchOnStartup`** (`gpu/switches.ts`, об'єднано в єдиний список `enable-features`)
+   запускає аудіосервіс разом із застосунком, тому конструктор фрейму не чекає на старт сервісу.
+   Жодна з половин не працює окремо (A/B нижче).
+3. `warmAudioDevices` / `enumerateDevices()` (r2) видалено.
+4. Нові мітки `openreel:engine:modules`, `warm-start`, `warm-editor`, `warm-done`; `warmDoneMs` у рядках `cold` тестового стенду.
 
-First-AudioContext block (ctor = `engine:start - engine:modules`) and warm-up end, medians of 10 interleaved launches
-(load 5-6), ms after navigation start:
+Блок першого AudioContext (ctor = `engine:start - engine:modules`) та завершення прогріву, медіани з 10 чергованих запусків
+(навантаження 5–6), мс після початку навігації:
 
-| variant | ctor | `modules` | `warm-done` |
+| варіант | ctor | `modules` | `warm-done` |
 |---|---|---|---|
-| r2 (enumerate) | 65-72 | 390 | 511-516 |
-| nothing | 158 | 368 | 580 |
-| audio service on startup only | 120 | 369 | 543 |
-| warm frame only (inserted at DOMContentLoaded) | 65 | 374-376 | 492-496 |
-| warm frame + enumerate | 63 | 403 | 522 |
-| **warm frame + service on startup (shipped)** | **25-27** | 368-373 | **454-460** |
+| r2 (enumerate) | 65–72 | 390 | 511–516 |
+| нічого | 158 | 368 | 580 |
+| лише аудіосервіс на старті | 120 | 369 | 543 |
+| лише фрейм прогріву (вставлений на DOMContentLoaded) | 65 | 374–376 | 492–496 |
+| фрейм прогріву + enumerate | 63 | 403 | 522 |
+| **фрейм прогріву + сервіс на старті (реалізовано)** | **25–27** | 368–373 | **454–460** |
 
-### Interleaved A/B on the real `cold` scenario (A = `190d0da0a`, B = this branch)
+### Черговане A/B-тестування на реальному сценарії `cold` (A = `190d0da0a`, B = ця гілка)
 
-8 alternating pairs x 2 launches per harness invocation, so 16 runs per side; load average per pair
-5.6 4.9 4.1 7.0 7.5 8.3 6.8 6.0 (the machine runs other agents' work; nothing here is an idle-machine number).
+8 пар, що чергуються, x 2 запуски на виклик тестового стенду, тобто 16 прогонів на сторону; середнє навантаження (load average) по парах:
+5.6 4.9 4.1 7.0 7.5 8.3 6.8 6.0 (машина виконує роботу інших агентів; жодне число тут не знято на простоюючій машині).
 
-| metric (median, ms) | A | B | B - A |
+| метрика (медіана, мс) | A | B | B - A |
 |---|---|---|---|
 | `editorInteractiveFromSpawnMs` | 1088 | 994 | **-94** |
 | `editorInteractiveFromSpawnMs` p25 / p75 / max | 1072 / 1112 / 1334 | 982 / 1007 / 1071 | |
-| `clickToEditorInteractiveMs` | 346 | 295 | -51 (bimodal, not reproduced: see below) |
+| `clickToEditorInteractiveMs` | 346 | 295 | -51 (бімодальна, не відтворилася: див. нижче) |
 | `editorMountedMs` | 897 | 827 | -70 |
-| `welcomeVisibleMs`, `windowShownMs` | 540, 534 | 536, 531 | -4, -3 (no first-paint cost) |
+| `welcomeVisibleMs`, `windowShownMs` | 540, 534 | 536, 531 | -4, -3 (без витрат на перше відмалювання) |
 | `clickToEditorInPageMs` | 146 | 141 | -5 |
-| `coldAfter3sDwell.editorInteractiveFromSpawnMs` | 3910 | 3898 | -12 (a user who waits has the editor warm either way) |
+| `coldAfter3sDwell.editorInteractiveFromSpawnMs` | 3910 | 3898 | -12 (користувач, який чекає, отримує вже прогрітий редактор у будь-якому разі) |
 
-Independent re-run (verify-launch3, 8 interleaved pairs x 2 launches, load 4.5-10): `editorInteractiveFromSpawnMs` median 1080 -> 1004
-(-76; p25/p75 1060/1091 -> 992/1012; 7 of 8 pair medians negative, the positive pair is a single 1318 ms B outlier). `clickToEditorInteractiveMs`
-is bimodal (about 230 when the click lands after the warm-up, 360-420 when it lands during it) and its median is decided by the mix: it
-read 248 -> 301 there (mean 305 -> 307), so the -51 above is not a reliable effect; the spawn-to-interactive number is the one to trust.
+Незалежний повторний прогін (verify-launch3, 8 чергованих пар x 2 запуски, навантаження 4.5–10): медіана `editorInteractiveFromSpawnMs` 1080 -> 1004
+(-76; p25/p75 1060/1091 -> 992/1012; 7 з 8 парних медіан від'ємні, додатна пара — це один викид B на 1318 мс). `clickToEditorInteractiveMs`
+має бімодальний розподіл (близько 230, коли клік потрапляє після прогріву, і 360–420, коли під час нього), і її медіана визначається співвідношенням режимів: там вона
+показала 248 -> 301 (середнє 305 -> 307), тож -51 вище не є надійним ефектом; довіряти слід числу від запуску до інтерактивності.
 
-The gain is for a click that lands while the warm-up is still running (the budgeted `cold` case); a human-speed click
-sees the same editor. `perf-budgets.json`: `cold.median.editorInteractiveFromSpawnMs` 1200 -> 1100.
-Chromium-trace A/B (`perf-ab.mjs`, 8 pairs, load 4.8-8.4), medians: `traceCold.editorInteractiveFromSpawnMs` 1120 -> 1028
-(pairDiff -70), `clickToEditorInteractiveMs` 364 -> 308 (-47); renderer main-thread CPU does not move (`totalCpuMs` 423.7 ->
-427.5, `startupCpuMs` 91.7 -> 93.1, `totalCompileCpuMs` 97.4 -> 96.6): the constructor's wait was blocked time, not CPU. All
-Electron processes together burn about 100 ms more CPU in `traceCold` (`procCpuTotalMs` 2433 -> 2518, pairDiff +103): the audio
-service starts at launch and the frame process runs its page. `traceDwell` rows are unchanged (enter -2.8 ms CPU).
+Виграш стосується кліку, що припадає на момент, коли прогрів ще триває (бюджетований випадок `cold`); клік зі швидкістю людини
+бачить той самий редактор. `perf-budgets.json`: `cold.median.editorInteractiveFromSpawnMs` 1200 -> 1100.
+A/B на основі трасування Chromium (`perf-ab.mjs`, 8 пар, навантаження 4.8–8.4), медіани: `traceCold.editorInteractiveFromSpawnMs` 1120 -> 1028
+(pairDiff -70), `clickToEditorInteractiveMs` 364 -> 308 (-47); CPU головного потоку рендерера не змінюється (`totalCpuMs` 423.7 ->
+427.5, `startupCpuMs` 91.7 -> 93.1, `totalCompileCpuMs` 97.4 -> 96.6): очікування конструктора було часом блокування, а не CPU. Усі
+процеси Electron разом споживають приблизно на 100 мс більше CPU у `traceCold` (`procCpuTotalMs` 2433 -> 2518, pairDiff +103): аудіосервіс
+стартує на запуску, а процес фрейму виконує свою сторінку. Рядки `traceDwell` не змінилися (вхід -2.8 мс CPU).
 
-`pnpm perf:budget -- --runs 3` on the final tree (load 5.0): all 17 CPU/memory budgets met; the wall budgets were not
-judged (load > 2.5) but `cold.median.editorInteractiveFromSpawnMs` read 1027 / 1010 / 1032 against the new 1100.
+`pnpm perf:budget -- --runs 3` на фінальному дереві (навантаження 5.0): усі 17 бюджетів CPU/пам'яті дотримано; часові (wall) бюджети не
+оцінювалися (навантаження > 2.5), але `cold.median.editorInteractiveFromSpawnMs` показав 1027 / 1010 / 1032 проти нового ліміту 1100.
 
-### Limits
+### Обмеження
 
-- macOS only was measured. On Windows the audio service is already out of process but its start and device
-  discovery cost was not measured; on Linux (PulseAudio/PipeWire) nothing was measured. The frame and the feature
-  are harmless where they do not help.
-- One more renderer process lives for about 1.5-3 s at start-up, and the audio service process now exists from
-  launch even when the editor is never opened.
-- The frame's response carries `COEP`/`CORP` headers because the app page is cross-origin isolated (a cross-origin
-  frame under `require-corp` has to opt in). Not tested without them; a failure only loses the warm-up, the editor
-  builds its own AudioContext as before.
+- Вимірювання проводилися лише на macOS. На Windows аудіосервіс уже працює в окремому процесі, але вартість його старту та виявлення
+  пристроїв не вимірювалася; на Linux (PulseAudio/PipeWire) вимірювань не проводилося. Фрейм і прапорець
+  безпечні там, де не дають виграшу.
+- Ще один процес рендерера живе близько 1,5–3 с під час старту, а процес аудіосервісу тепер існує з моменту
+  запуску, навіть якщо редактор так і не відкривається.
+- Відповідь фрейму містить заголовки `COEP`/`CORP`, оскільки сторінка застосунку має cross-origin isolation (cross-origin
+  фрейм під `require-corp` мусить явно давати згоду). Без них не тестувалося; збій лише призведе до втрати прогріву, і редактор
+  створить власний AudioContext, як і раніше.
 
-### Tried and rejected this round (all measured)
+### Спробовано та відхилено в цьому раунді (усе виміряно)
 
-- **Pre-building the master clock's AudioContext when the warm-up starts** (in the idle callback, right after the editor
-  chunk fetch is issued): the constructor blocked 252 ms at that point (the audio service was not up yet) and delayed the
-  chunk graph; `editorInteractiveFromSpawnMs` +81 (pairDiff, load 18-25, noisy but the block is in the trace).
-- **Mounting the media library, inspector and action rail after the first paint** (`useAfterFirstPaint`, desktop only):
-  `enterCpuMs` -0.7 / +5 (traceCold / traceDwell). The React profile explains it: those panels are about 10 ms of 125;
-  the editor DOM is only about 700 nodes, the cost is cold-JS execution, the forced first layout and 64 commits.
-- **`v8CacheOptions: "bypassHeatCheckAndEagerCompile"`**: repeat-launch `enterCpuMs` 133 -> 128, 128 -> 129. Lazy function
-  compilation is not what the enter task spends.
-- **Deferring `warmEncoderProbe` (4 s) and the renderer's WebCodecs hardware probe (2.5 s)**: totalCpuMs -3.7, no wall
-  change (6 pairs).
-- **`fs.readFile` + `new Response(buffer)` for built assets in the `app://` handler**: warm-done 525 -> 516 (10 launches,
-  within noise). A bare Electron micro-benchmark of the handler (56 chunk-sized fetches) completes in 35 ms with the
-  current `net.fetch` re-wrap, 17-21 ms from memory; the 55-request burst takes 130-190 ms in the real app because the
-  browser UI thread and the GPU process are busy with the first frame, not because of the handler.
-- **Starting `loadEditorModule()` from `main.tsx` instead of the idle callback**: the chunk graph then finished at the
-  same absolute time (about 400 ms) with a later welcome mark (+20); it is contention, not request latency.
-- **Prefetching the effects-bridge chunk next to the editor chunk**: warm-done 519 -> 517.
-- **`sinkId: {type: "none"}` for the first context**: constructor unchanged (163-175 ms).
-- **Hidden helper `BrowserWindow` / `WebContentsView` created by the main process**: the best bare-Electron numbers
-  (constructor 4-6 ms) but Playwright lists every WebContents as a window, so `app.firstWindow()` (about 17 test files and
-  the harness) returned the helper. A same-process frame of another scheme gives the same warm-up without a window.
+- **Попереднє створення AudioContext головного годинника на старті прогріву** (в idle callback одразу після запуску запиту
+  чанка редактора): конструктор блокувався на 252 мс у цей момент (аудіосервіс ще не піднявся) і затримував
+  граф чанків; `editorInteractiveFromSpawnMs` +81 (pairDiff, навантаження 18–25, шумно, але блок видно в трасі).
+- **Монтування бібліотеки медіа, інспектора та панелі дій після першого відмалювання** (`useAfterFirstPaint`, лише desktop):
+  `enterCpuMs` -0.7 / +5 (traceCold / traceDwell). Профіль React це пояснює: ці панелі займають близько 10 мс зі 125;
+  DOM редактора налічує лише близько 700 вузлів, основна вартість — це виконання холодного JS, примусовий перший layout і 64 коміти.
+- **`v8CacheOptions: "bypassHeatCheckAndEagerCompile"`**: повторний запуск `enterCpuMs` 133 -> 128, 128 -> 129. Лінива компіляція
+  функцій не є тим, на що витрачається задача входу.
+- **Відкладення `warmEncoderProbe` (4 с) та апаратної перевірки WebCodecs у рендерері (2,5 с)**: totalCpuMs -3.7, без змін
+  у реальному часі (6 пар).
+- **`fs.readFile` + `new Response(buffer)` для зібраних асетів в обробнику `app://`**: warm-done 525 -> 516 (10 запусків,
+  у межах похибки). Мікробенчмарк обробника на чистому Electron (56 запитів розміром з чанк) завершується за 35 мс із
+  поточним переобгортанням `net.fetch` і за 17–21 мс з пам'яті; сплеск із 55 запитів займає 130–190 мс у реальному застосунку тому, що
+  UI-потік браузера та GPU-процес зайняті першим кадром, а не через обробник.
+- **Запуск `loadEditorModule()` з `main.tsx` замість idle callback**: граф чанків тоді завершувався в той самий
+  абсолютний час (близько 400 мс) із пізнішою міткою привітання (+20); причина в конкуренції за ресурси, а не в затримці запитів.
+- **Попереднє завантаження чанка effects-bridge поруч із чанком редактора**: warm-done 519 -> 517.
+- **`sinkId: {type: "none"}` для першого контексту**: конструктор без змін (163–175 мс).
+- **Приховане допоміжне вікно `BrowserWindow` / `WebContentsView`, створене головним процесом**: найкращі показники на чистому Electron
+  (конструктор 4–6 мс), але Playwright перелічує кожен WebContents як вікно, тож `app.firstWindow()` (близько 17 тестових файлів і
+  тестовий стенд) повертав допоміжний елемент. Однопроцесний фрейм іншої схеми дає той самий прогрів без вікна.
 
-## Render cache: heavy stack, live vs rendered
+## Кеш рендерингу: важкий стек, live проти відрендереного
 
-`--only renderCache` (needs a `VITE_OPENREEL_E2E=1` build for the effect and cache hooks): a 1080p30 clip with two
-glows, a Gaussian blur, a 17^3 LUT and a grade. It plays 10 s live, runs Render In to Out over the first 12 s (frames go to
-the scratch-disk folder under the throw-away profile), then plays the same 10 s again. Two measures per pass:
+`--only renderCache` (потребує збірки `VITE_OPENREEL_E2E=1` для хуків ефектів і кешу): кліп 1080p30 із двома
+світіннями (glow), розмиттям за Гауссом, 17^3 LUT та корекцією кольору. Програється 10 с у реальному часі (live), виконується Render In to Out на перших 12 с (кадри записуються у
+теку scratch-disk під одноразовим профілем), потім ті самі 10 с програються знову. Два виміри за прохід:
 
-* `paintLog`: the editor's own log of frames painted to the Program canvas (`renderCache.getTelemetry()`), each tagged
-  `cache` or `live`; dropped = 30 fps ideal minus distinct frames painted. This adds no per-frame cost and is the result.
-* `canvasHashing`: the older pass that reads the Program canvas back every rAF. On a 1080p canvas the read-back costs more
-  than cached playback itself (rAF gaps of hundreds of ms), so it under-reports the cached path badly; it is kept for
-  comparison only (`canvasHashingNote` in the JSON).
+* `paintLog`: власний журнал редактора щодо кадрів, виведених на полотно Program (`renderCache.getTelemetry()`), кожен із тегом
+  `cache` або `live`; dropped = ідеальні 30 fps мінус кількість унікальних відмальованих кадрів. Це не додає покадрових витрат і є основним результатом.
+* `canvasHashing`: старіший прохід, що зчитує полотно Program назад на кожному rAF. На полотні 1080p зворотне зчитування коштує дорожче,
+  ніж саме кешоване відтворення (пропуски rAF у сотні мс), тому воно сильно занижує показники кешованого шляху; збережене лише для
+  порівняння (`canvasHashingNote` у JSON).
 
-Measured on an Apple Silicon Mac (12 cores) with a load average of 14 to 17 from other jobs (so absolute numbers are
-pessimistic; the harness records `load`):
+Виміряно на Apple Silicon Mac (12 ядер) при середньому навантаженні від 14 до 17 від інших задач (тому абсолютні значення
+песимістичні; тестовий стенд записує `load`):
 
-| pass | frames painted / expected | dropped | source of frames | CPU % of a core |
+| прохід | кадрів відмальовано / очікувано | пропущено | джерело кадрів | % CPU одного ядра |
 |---|---|---|---|---|
-| live compositing | 17 / 311 | 294 (94.5 %), 1.6 fps | 17 live | 119 |
-| after Render In to Out | 301 / 301 | 0 (0 %), 30 fps | 301 cache, 0 live | 91 |
+| live-композитинг | 17 / 311 | 294 (94,5 %), 1,6 fps | 17 live | 119 |
+| після Render In to Out | 301 / 301 | 0 (0 %), 30 fps | 301 cache, 0 live | 91 |
 
-Rendering 360 frames took 211 s (0.59 s per frame, the same cost as the live path), 11.5 MB on disk (about 32 KB per
-frame). The Electron e2e (`pnpm --filter @openreel/desktop test:render-cache-e2e`, 2 clips of a 720p ProRes source at a
-1080p sequence, load 10 to 12) measured: live 80 of 92 dropped, from cache in the same session 0 of 90, and from cache
-after quitting and relaunching the app, reopening the project 0 of 90, with 0 live frames. Render of 120 frames: 29 s.
+Рендеринг 360 кадрів зайняв 211 с (0,59 с на кадр — та сама вартість, що й у live-шляху), 11,5 МБ на диску (близько 32 КБ на
+кадр). Electron e2e (`pnpm --filter @openreel/desktop test:render-cache-e2e`, 2 кліпи з джерела 720p ProRes у
+секвенції 1080p, навантаження 10–12) виміряв: live — пропущено 80 з 92, з кешу в тій самій сесії — 0 з 90, і з кешу
+після виходу та повторного запуску застосунку з відкриттям проєкту — 0 з 90, з 0 live-кадрів. Рендер 120 кадрів: 29 с.
 
 
-## Clip drag frames (w22)
+## Кадри під час перетягування кліпу (w22)
 
-`dragClip120px` used to report two frames of 50 to 58 ms. A trace (`OPENREEL_PERF_TRACE_DRAG=1`, raw events with
-`OPENREEL_PERF_TRACE_DRAG_RAW=<file>`; CPU profile with `OPENREEL_PERF_PROFILE_DRAG=1` and `OPENREEL_PERF_PROFILE_DRAG_RAW=<file>`,
-resolve names with a `vite build --sourcemap`) showed store commits and an inspector mount stacked into single frames:
+`dragClip120px` раніше звітував про два кадри тривалістю від 50 до 58 мс. Трасування (`OPENREEL_PERF_TRACE_DRAG=1`, сирі події з
+`OPENREEL_PERF_TRACE_DRAG_RAW=<file>`; профіль CPU з `OPENREEL_PERF_PROFILE_DRAG=1` та `OPENREEL_PERF_PROFILE_DRAG_RAW=<file>`,
+імена розв'язуються через `vite build --sourcemap`) показало, що коміти сховища (store) і монтування інспектора накладалися в окремі кадри:
 
-* **Drop.** The queued live move and the drop's own move to the same time were two store commits, each re-rendering the timeline
-  (about 25 ms at 400 clips), in one mouseup task. A lone clip now skips the queued move, and skips the drop's move when the store
-  already has the clip there. Companions and batches keep the queued move.
-* **Activation.** The activating mousemove rendered the drag state and the first live move committed in the same frame's rAF; the
-  first move now lands a frame later. Selecting the dragged clip also mounted the whole inspector (every tab panel) in a task right
-  after; the inspector holds its selection while a clip drag is active (`timeline/clip-drag-activity.ts`, catches up 160 ms after the
-  drop) and tab panels mount on first visit.
+* **Відпускання (Drop).** Заплановане live-переміщення та власне переміщення при відпусканні на той самий час були двома комітами сховища, кожен з яких перерендерив таймлайн
+  (близько 25 мс при 400 кліпах), у межах однієї задачі mouseup. Одиночний кліп тепер пропускає заплановане переміщення, а також пропускає переміщення при відпусканні, коли в сховищі
+  кліп уже знаходиться там. Супутні кліпи та пакети (batches) зберігають заплановане переміщення.
+* **Активація.** Активуючий mousemove рендерив стан перетягування, і перше live-переміщення комітилося в rAF того самого кадру;
+  перше переміщення тепер відбувається на кадр пізніше. Виділення перетягуваного кліпу також монтувало весь інспектор (кожну панель вкладок) у задачі одразу
+  після цього; інспектор утримує своє виділення, доки триває перетягування кліпу (`timeline/clip-drag-activity.ts`, наздоганяє через 160 мс після
+  відпускання), а панелі вкладок монтуються при першому відкритті.
 
-Measured at load 4 to 13 (3 runs each): before 2/58.3, 1/58.7, 0/50 (`framesOver50ms` / `rafMaxMs`); after 0/42.6, 0/33.3, 0/33.3.
+Виміряно при навантаженні від 4 до 13 (по 3 прогони): до — 2/58.3, 1/58.7, 0/50 (`framesOver50ms` / `rafMaxMs`); після — 0/42.6, 0/33.3, 0/33.3.
 
-## Everyday-editing snappiness (perf/snappy-r20)
+## Чуйність повсякденного редагування (perf/snappy-r20)
 
-Wall-clock timings have never been judged (machine load 5-26), so this round measures what does
-not move with load: **React component renders** (counted from fibers via a DevTools-hook shim,
-`apps/web/src/test/render-hook.ts`) and **process CPU ms** (`process.cpuUsage`), on the real
-`<Timeline/>` + `<InspectorPanel/>` in jsdom with a 320-clip, 8-track, 4K-media project that has
-effects and keyframes (`apps/web/src/perf/timeline-fixture.ts`).
+Реальний час виконання ніколи не оцінювався (навантаження машини 5–26), тому цей раунд вимірює те, що не
+змінюється разом із навантаженням: **рендери компонентів React** (підраховані за файберами через прошарок DevTools-хука,
+`apps/web/src/test/render-hook.ts`) та **мс CPU процесу** (`process.cpuUsage`), на реальних
+`<Timeline/>` + `<InspectorPanel/>` у jsdom із проєктом на 320 кліпів, 8 доріжок і 4K-медіа, що містить
+ефекти та ключові кадри (`apps/web/src/perf/timeline-fixture.ts`).
 
 ```bash
 cd apps/web
-PERF_PROFILE=1 PERF_RUNS=7 PERF_PROFILE_OUT=run.json npx vitest run src/perf/interactions.test.tsx   # table of medians
-PERF_TOP=40 ...   # list the top re-rendering components per interaction
-npx vitest run src/perf                                                         # regression pins (also part of `pnpm test:run`)
+PERF_PROFILE=1 PERF_RUNS=7 PERF_PROFILE_OUT=run.json npx vitest run src/perf/interactions.test.tsx   # таблиця медіан
+PERF_TOP=40 ...   # список компонентів із найбільшою кількістю повторних рендерів на взаємодію
+npx vitest run src/perf                                                         # регресійні перевірки (також частина `pnpm test:run`)
 ```
 
-jsdom CPU is a proxy (dev React, jsdom DOM), the render counts are exact. Median of 7 runs, load average
-about 6-7 (1 min) during both sides; `base` = integration/1.1 7db61eb27, `cur` = this branch.
+CPU в jsdom є проксі-метрикою (dev React, jsdom DOM), тоді як кількість рендерів точна. Медіана з 7 прогонів, середнє навантаження
+близько 6–7 (1 хв) для обох сторін; `base` = integration/1.1 7db61eb27, `cur` = ця гілка.
 
-| interaction | CPU ms base | CPU ms cur | CPU | commits base/cur | renders base | renders cur | renders |
+| взаємодія | CPU мс base | CPU мс cur | CPU | коміти base/cur | рендери base | рендери cur | рендери |
 |---|---|---|---|---|---|---|---|
 | clipSelect | 63.7 | 63.7 | +0% | 7/7 | 1166 | 1166 | +0% |
 | clipSelectBurst | 447.1 | 428.1 | -4% | 71/71 | 12057 | 12057 | +0% |
@@ -866,50 +863,50 @@ about 6-7 (1 min) during both sides; `base` = integration/1.1 7db61eb27, `cur` =
 | undoRedoBurst | 594.5 | 127.6 | -79% | 24/24 | 38280 | 3468 | -91% |
 | import20 | 35.9 | 10.4 | -71% | 2/2 | 3175 | 265 | -92% |
 
-Interactions of the brief not in the table: *panel switch* (Radix tab remount, no change here) and a real
-*import of 20 files* (decode work, not React; `import20` only measures the library update reaching the timeline).
-Seven interactions improve by >= 30% in render count (drag, trim, ripple delete, zoom, effect slider, undo/redo,
-import), six by >= 30% CPU in jsdom (drag, trim, ripple, slider, undo/redo, import). Selecting a clip and the inspector
-tabs are unchanged (their cost is the inspector mounting).
+Взаємодії з технічного завдання, відсутні в таблиці: *перемикання панелей* (повторне монтування вкладок Radix, тут без змін) та реальний
+*імпорт 20 файлів* (робота декодування, а не React; `import20` вимірює лише надходження оновлення бібліотеки до таймлайну).
+Сім взаємодій покращуються на >= 30% за кількістю рендерів (drag, trim, ripple delete, zoom, effect slider, undo/redo,
+import), шість — на >= 30% за CPU у jsdom (drag, trim, ripple, slider, undo/redo, import). Виділення кліпу та вкладки
+інспектора без змін (їхня вартість полягає в монтуванні інспектора).
 
-### What was fixed
+### Що було виправлено
 
-- **`TransitionHandle`**: `TrackLane` re-resolves its handles on every project change, so the
-  `React.memo` never hit and every visible cut rebuilt a Radix dropdown (about 15 components each, 50+ cuts per
-  commit). It now compares by field, and the dropdown only mounts once the pointer/focus reaches the badge
-  (or a right click / Shift+F10 / press with no hover). This is most of the render count of the editing rows above.
-- **`TrackHeader`** subscribed to the whole `project`, so all headers re-rendered on every edit. The cross-track data
-  it needs (badge, bus, solo state, gaps, group candidates) is now a `useShallow` selector of primitives.
-  `Timeline.handleTrackDrop` reads tracks from a ref so its identity is stable.
-- **Action executor** (`packages/core/src/actions/stabilize-tracks.ts`): handlers rebuild every track with
-  `{...track, clips: track.clips.map(...)}`, so every track got a new identity per edit and no memo downstream could
-  hold. After each applied action (also undo/redo) unchanged tracks/clips are handed back as their previous objects.
-- **`snapshotProjectForInverse`** (a `structuredClone` of the project) is skipped for `effect/*`, `keyframe/*`,
-  `clip/trim` and `clip/trimToPlayhead`, whose inverses only read the affected clip's scalars (a held effect slider or
-  trim drag copied the whole project per step).
-- **`buildLinkIndex`** was rebuilt for every visible clip on every commit (`findLinkedPartners(clip, tracks)` without an
-  index, from `computeLaneInfos`); a lane's index is now cached per `track.clips` array and validated element by element.
+- **`TransitionHandle`**: `TrackLane` повторно формує свої маркери (handles) при кожній зміні проєкту, тому
+  `React.memo` ніколи не спрацьовував і кожен видимий стик заново будував випадаюче меню Radix (близько 15 компонентів на кожен, 50+ стиків на
+  коміт). Тепер він порівнює пропси по полях, а випадаюче меню монтується лише тоді, коли курсор або фокус досягає значка
+  (або при правому кліку / Shift+F10 / натисканні без наведення). Це становить більшу частину кількості рендерів у рядках редагування вище.
+- **`TrackHeader`** був підписаний на весь `project`, тому всі заголовки перерендерилися при кожному редагуванні. Міждоріжкові дані,
+  які йому потрібні (значок, шина, стан solo, проміжки, кандидати на групування), тепер отримуються через селектор `useShallow` із примітивів.
+  `Timeline.handleTrackDrop` читає доріжки з ref, щоб його ідентичність залишалася стабільною.
+- **Виконавець дій** (`packages/core/src/actions/stabilize-tracks.ts`): обробники перебудовують кожну доріжку через
+  `{...track, clips: track.clips.map(...)}`, через що кожна доріжка отримувала нову ідентичність при кожному редагуванні й жоден memo нижче за деревом не міг
+  утриматися. Після кожної застосованої дії (а також undo/redo) незмінені доріжки та кліпи повертаються як їхні попередні об'єкти.
+- **`snapshotProjectForInverse`** (`structuredClone` усього проєкту) пропускається для `effect/*`, `keyframe/*`,
+  `clip/trim` та `clip/trimToPlayhead`, чиї зворотні дії читають лише скалярні поля ураженого кліпу (утримуваний повзунок ефекту або
+  перетягування підрізання копіювали весь проєкт на кожному кроці).
+- **`buildLinkIndex`** перебудовувався для кожного видимого кліпу на кожному коміті (`findLinkedPartners(clip, tracks)` без
+  індексу, з `computeLaneInfos`); індекс доріжки (lane) тепер кешується по масиву `track.clips` і валідується поелементно.
 
-### Regression pins
+### Регресійні перевірки
 
-`apps/web/src/perf/timeline-render-counts.test.tsx` fails on the old code and passes now: selecting a clip renders
-<= 2 clips and no transition handles; a playhead move renders only `Playhead`; an effect slider step / trim step renders
-<= 2 clips and <= 1 header; undo/redo, and a 20-item import, render 0-4 clips and no headers/handles; untouched tracks
-and clips keep their identity. `packages/core/src/actions/stabilize-tracks.test.ts` covers the identity reuse.
+`apps/web/src/perf/timeline-render-counts.test.tsx` падає на старому коді й проходить зараз: виділення кліпу рендерить
+<= 2 кліпів і жодного маркера переходу; переміщення голівки відтворення (playhead) рендерить лише `Playhead`; крок повзунка ефекту / крок підрізання рендерить
+<= 2 кліпів і <= 1 заголовка; undo/redo та імпорт 20 елементів рендерить 0–4 кліпів і жодних заголовків/маркерів; незачеплені доріжки
+та кліпи зберігають свою ідентичність. `packages/core/src/actions/stabilize-tracks.test.ts` покриває повторне використання ідентичності.
 
-### Real app (Electron) counters
+### Лічильники реального застосунку (Electron)
 
-`perf-harness.mjs` now records, next to the existing timings, CDP `Performance.getMetrics` deltas (informational, not budgeted):
-`bench.selectClipCpu` (per click) and `bench.dragClip120px.cpu`: `mainThreadTaskMs`, `scriptMs`, `layoutMs`,
-`styleRecalcMs`, `layoutCount`, `styleRecalcCount`, `nodesAdded`, `jsHeapDeltaKB`. Interleaved base/cur, 5 runs each,
-`--only bench` on the 400-clip project (no inspector open), median:
+`perf-harness.mjs` тепер записує поруч з наявними таймінгами дельти CDP `Performance.getMetrics` (інформаційні, без бюджетів):
+`bench.selectClipCpu` (на клік) та `bench.dragClip120px.cpu`: `mainThreadTaskMs`, `scriptMs`, `layoutMs`,
+`styleRecalcMs`, `layoutCount`, `styleRecalcCount`, `nodesAdded`, `jsHeapDeltaKB`. Черговані base/cur, по 5 прогонів кожен,
+`--only bench` на проєкті з 400 кліпами (без відкритого інспектора), медіана:
 
-| metric | base | cur |
+| метрика | base | cur |
 |---|---|---|
-| drag 120 px, main-thread task ms | 790 | 668 (-15%) |
-| drag 120 px, script ms | 369 | 274 (-26%) |
-| drag 120 px, layouts / style recalcs | 14 / 223 | 14 / 217 |
-| select clip, task ms per click | 99.7 | 102 (unchanged) |
+| перетягування 120 px, задачі головного потоку, мс | 790 | 668 (-15%) |
+| перетягування 120 px, скрипт, мс | 369 | 274 (-26%) |
+| перетягування 120 px, layouts / перерахунки стилів | 14 / 223 | 14 / 217 |
+| виділення кліпу, мс задач на клік | 99.7 | 102 (без змін) |
 
-Wall-clock budgets were not judged (load 6-12 > 2.5); the CPU/memory budgets of `perf:budget` all passed
+Часові (wall-clock) бюджети не оцінювалися (навантаження 6–12 > 2.5); усі бюджети CPU/пам'яті з `perf:budget` пройдено
 (`totalChunksCompiled` 54 / 58, `totalCompileCpuMs` 100.1 / 110, `startupCpuMs` 102.6 / 200, `totalCpuMs` 436.9 / 540).

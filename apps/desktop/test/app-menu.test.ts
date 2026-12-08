@@ -25,7 +25,7 @@ function walk(nodes: Node[], out: Node[] = []): Node[] {
   return out;
 }
 
-beforeAll(() => loadDictionary("zh-CN"));
+beforeAll(() => Promise.all([loadDictionary("uk"), loadDictionary("zh-CN")]));
 
 describe("application menu Help items", () => {
   for (const platform of ["darwin", "win32", "linux"]) {
@@ -52,6 +52,15 @@ describe("application menu Help items", () => {
     const file = template.find((m) => m.label === "文件")!;
     expect(file.submenu!.map((i) => i.label)).toEqual(
       expect.arrayContaining(["新建项目", "打开…", "导出…"]),
+    );
+  });
+
+  it("builds the application menu in Ukrainian", () => {
+    const template = buildMenuTemplate("linux", "uk");
+    expect(template.map((m) => m.label)).toEqual(["Файл", "Редагувати", "Ефекти", "Вигляд", "Вікно", "Довідка"]);
+    const file = template.find((m) => m.label === "Файл")!;
+    expect(file.submenu!.map((i) => i.label)).toEqual(
+      expect.arrayContaining(["Новий проєкт", "Відкрити…", "Експорт…"]),
     );
   });
 });

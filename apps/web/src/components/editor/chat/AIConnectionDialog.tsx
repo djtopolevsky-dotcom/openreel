@@ -40,6 +40,13 @@ import {
   makeDirectBYOKClient,
   validateAIEndpoint,
 } from "../../../services/agent/direct-llm-transport";
+import {
+  DEEPSEEK_ANTHROPIC_BASE_URL,
+  DEEPSEEK_DEFAULT_MODEL,
+  DEEPSEEK_MODELS,
+  DEEPSEEK_OPENAI_BASE_URL,
+  isDeepSeekEndpoint,
+} from "../../../services/ai-models";
 import { useT } from "@openreel/i18n/react";
 
 const providers = [
@@ -68,6 +75,16 @@ const providers = [
     provider: "compatible",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     model: "",
+  },
+  {
+    id: "deepseek",
+    name: "DeepSeek",
+    subtitle: "DeepSeek V4 models",
+    monogram: "D",
+    color: "#4D6BFE",
+    provider: "compatible",
+    baseUrl: DEEPSEEK_OPENAI_BASE_URL,
+    model: DEEPSEEK_DEFAULT_MODEL,
   },
   {
     id: "openrouter",
@@ -119,8 +136,10 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
   });
   const [selected, setSelected] = useState(
     () =>
-      providers.find((p) => "baseUrl" in p && p.baseUrl === connection.baseUrl)
-        ?.id ?? connection.provider,
+      (isDeepSeekEndpoint(connection.baseUrl)
+        ? "deepseek"
+        : providers.find((p) => "baseUrl" in p && p.baseUrl === connection.baseUrl)
+            ?.id) ?? connection.provider,
   );
   const [reveal, setReveal] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -147,7 +166,7 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
     validateAIEndpoint(draft.baseUrl);
     if (!draft.model.trim())
       throw new Error("Enter a model ID that supports tool use.");
-    if (draft.provider !== "compatible" && !draft.apiKey.trim())
+    if ((draft.provider !== "compatible" || selected === "deepseek") && !draft.apiKey.trim())
       throw new Error("Enter your provider API key.");
   };
   const test = async () => {
@@ -234,7 +253,7 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
             </span>
             <span>
               <strong>{p.name}</strong>
-              <small>{p.subtitle}</small>
+              <small>{t(p.subtitle)}</small>
             </span>
           </Button>
         ))}
@@ -312,10 +331,27 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="start" aria-label={t("Choose AI editing model")} className="workspace-ai-model-menu">
-                {draft.provider !== "compatible" && <Button variant="ghost" className="w-full justify-start"
-                  onClick={() => { update({ model: AI_PROVIDER_DEFAULTS[draft.provider].model }); setModelOpen(false); }}>
-                  {aiModelLabel(draft.provider, AI_PROVIDER_DEFAULTS[draft.provider].model)}
-                </Button>}
+                {selected === "deepseek"
+                  ? DEEPSEEK_MODELS.map((m) => (
+                      <Button
+                        key={m.id}
+                        variant="ghost"
+                        className="w-full justify-between gap-2"
+                        onClick={() => {
+                          update({ model: m.id });
+                          setModelOpen(false);
+                        }}
+                      >
+                        <span>{m.label}</span>
+                        <span className="text-[11px] text-fg-muted font-mono">{m.id}</span>
+                      </Button>
+                    ))
+                  : draft.provider !== "compatible" && (
+                      <Button variant="ghost" className="w-full justify-start"
+                        onClick={() => { update({ model: AI_PROVIDER_DEFAULTS[draft.provider].model }); setModelOpen(false); }}>
+                        {aiModelLabel(draft.provider, AI_PROVIDER_DEFAULTS[draft.provider].model)}
+                      </Button>
+                    )}
                 <label>{t("Model ID")}<Input aria-label={t("AI model ID")} value={draft.model} onChange={e => update({ model: e.target.value })}
                   placeholder={t("Tool-capable model ID")} spellCheck={false} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); setModelOpen(false); } }} /></label>
                 <Button variant="secondary" onClick={() => setModelOpen(false)}>{t("Done")}</Button>
@@ -340,7 +376,33 @@ function ConnectionForm({ onClose }: { onClose: () => void }) {
             {t("Remember on this device (system keychain)")}
           </label>
         )}
-        {draft.provider === "compatible" && (
+        {selected === "deepseek" && (
+          <label>
+            {t("API format")}
+            <Select
+              value={draft.provider === "anthropic" ? "anthropic" : "openai"}
+              onValueChange={(value) => {
+                if (value === "anthropic") {
+                  update({ provider: "anthropic", baseUrl: DEEPSEEK_ANTHROPIC_BASE_URL });
+                } else {
+                  update({ provider: "compatible", baseUrl: DEEPSEEK_OPENAI_BASE_URL });
+                }
+              }}
+            >
+              <SelectTrigger
+                aria-label={t("API format")}
+                icon={<span className="workspace-ai-caret" aria-hidden="true">▾</span>}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="openai">{t("OpenAI format")}</SelectItem>
+                <SelectItem value="anthropic">{t("Anthropic format")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </label>
+        )}
+        {(draft.provider === "compatible" || selected === "deepseek") && (
           <label>
             {t("Base URL")}
             <Input

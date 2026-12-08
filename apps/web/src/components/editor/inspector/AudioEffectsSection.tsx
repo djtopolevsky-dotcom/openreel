@@ -34,7 +34,7 @@ const SubSection: React.FC<{
       }`)}
     >
       <div className="flex items-center gap-2 p-2 bg-bg-2">
-        <Button variant="ghost" size="icon-sm" onClick={() => setIsOpen(!isOpen)} type="button" aria-label={`${isOpen ? "Collapse" : "Expand"} ${title}`} title={`${isOpen ? "Collapse" : "Expand"} ${title}`} className="justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg flex-1 flex items-center gap-1">
+        <Button variant="ghost" size="icon-sm" onClick={() => setIsOpen(!isOpen)} type="button" aria-label={isOpen ? t("Collapse {title}", { title }) : t("Expand {title}", { title })} title={isOpen ? t("Collapse {title}", { title }) : t("Expand {title}", { title })} className="justify-center rounded-[7px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-7 w-7 bg-transparent text-fg-muted hover:bg-bg-2 hover:text-fg flex-1 flex items-center gap-1">
           {<ChevronDown
               size={12}
               className={`transition-transform ${

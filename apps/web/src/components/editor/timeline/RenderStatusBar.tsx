@@ -91,7 +91,7 @@ export const RenderStatusBar = React.memo(function RenderStatusBar({
             data-level={level}
             data-start={segment.start.toFixed(3)}
             data-end={segment.end.toFixed(3)}
-            title={`${LEVEL_LABEL[level]}${segment.reasons.length ? ` (${segment.reasons.join(", ")})` : ""}`}
+            title={`${t(LEVEL_LABEL[level])}${segment.reasons.length ? ` (${segment.reasons.join(", ")})` : ""}`}
             style={style}
           />
         );

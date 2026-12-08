@@ -160,3 +160,17 @@ describe("ConnectModel Get a key", () => {
     expect(open).toHaveBeenCalledWith("https://console.anthropic.com/settings/keys", "_blank", "noopener,noreferrer");
   });
 });
+
+describe("ConnectModel DeepSeek", () => {
+  it("offers DeepSeek with deepseek-flash, deepseek-v4-pro and https://api.deepseek.com", () => {
+    renderModel();
+    fireEvent.click(screen.getByRole("radio", { name: /DeepSeek/ }));
+    expect(screen.getByLabelText("Endpoint URL")).toHaveValue("https://api.deepseek.com");
+    const model = screen.getByRole("combobox", { name: "Model" });
+    expect(model).toHaveValue("deepseek-flash");
+    expect(Array.from((model as HTMLSelectElement).options).map((o) => o.value)).toEqual([
+      "deepseek-flash",
+      "deepseek-v4-pro",
+    ]);
+  });
+});

@@ -1,5 +1,6 @@
 import { memo, useMemo } from "react";
 import { resolveClipMarkers, type Clip, type MediaItem } from "@openreel/core";
+import { useT } from "@openreel/i18n/react";
 
 interface ClipMarkerFlagsProps {
   clip: Clip;
@@ -13,6 +14,7 @@ interface ClipMarkerFlagsProps {
  * markers (from the Source monitor) are drawn solid, clip markers with a lighter outline.
  */
 function ClipMarkerFlagsImpl({ clip, media, pixelsPerSecond }: ClipMarkerFlagsProps) {
+  const t = useT();
   const resolved = useMemo(() => resolveClipMarkers(clip, media), [clip, media]);
   if (resolved.length === 0) return null;
   return (
@@ -26,7 +28,7 @@ function ClipMarkerFlagsImpl({ clip, media, pixelsPerSecond }: ClipMarkerFlagsPr
             data-testid="clip-marker-flag"
             data-scope={r.scope}
             data-marker-id={r.marker.id}
-            title={`${r.scope === "master" ? "Master clip marker" : "Clip marker"}: ${r.marker.label}`}
+            title={`${r.scope === "master" ? t("Master clip marker") : t("Clip marker")}: ${r.marker.label}`}
             className="absolute bottom-0"
             style={{ left: x, width: w > 4 ? w : undefined }}
           >

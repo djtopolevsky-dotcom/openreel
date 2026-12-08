@@ -1,65 +1,27 @@
-# Export queue, preview reuse and mixdown cache
+# Черга експорту, повторне використання прев’ю та кеш аудіозведення
 
-## Export queue
+## Черга експорту
 
-Export dialog > **Add to queue** (next to Export Video) adds a job; the header
-queue button (list icon, with a live count) opens a non-modal panel. Jobs run
-one at a time after **Start queue**; **Pause queue** lets a running job finish
-and then stops. Each row shows output name, sequence, preset, range, status,
-progress, ETA and elapsed time, with cancel, retry (failed / cancelled /
-interrupted), reorder (queued jobs), remove, and download (web) or reveal in
-folder (desktop). Agent tools: `queue_export`, `list_export_jobs`,
-`cancel_export_job`.
+Діалог експорту > **Додати до черги** (поруч з «Експортувати відео») додає завдання; кнопка черги в заголовку (іконка списку з лічильником у реальному часі) відкриває немодальну панель. Завдання виконуються по одному після натискання **Запустити чергу**; **Призупинити чергу** дозволяє поточному завданню завершитися, а потім зупиняє виконання. Кожен рядок показує назву вихідного файлу, послідовність, пресет, діапазон, статус, прогрес, орієнтовний час завершення (ETA) та витрачений час, а також дії: скасувати, повторити (для статусів failed / cancelled / interrupted), змінити порядок (для завдань у черзі), видалити й завантажити (веб) або показати в папці (десктоп). Інструменти агента: `queue_export`, `list_export_jobs`, `cancel_export_job`.
 
-### Snapshot semantics
+### Семантика знімків стану
 
-Enqueueing deep-copies the project (media blobs are shared, not duplicated) and
-persists the copy in IndexedDB. A queued job renders that snapshot: later edits,
-or switching to another project, do not change it. To export the new state, add
-a new job.
+Додавання в чергу створює глибоку копію проєкту (медіа-блоби спільні, а не дублюються) та зберігає цю копію в IndexedDB. Завдання в черзі рендерить саме цей знімок: подальші правки або перемикання на інший проєкт на нього не впливають. Щоб експортувати новий стан, додайте нове завдання.
 
-The editor edits the project object in place, so a reference is not a snapshot;
-the copy is what makes this work.
+Редактор змінює об’єкт проєкту безпосередньо на місці, тому звичайне посилання не є знімком; саме копіювання забезпечує таку поведінку.
 
-Limit: video effects, transitions and text/shape/SVG/sticker overlays are
-rendered through engines that follow the *live* project. When the snapshot
-differs visually from the live project as a job starts, those engines are
-pointed at the snapshot for the job and restored afterwards. An effect or
-overlay edit made *during* that run can still show up in its remaining frames.
+Обмеження: відеоефекти, переходи та накладання тексту, фігур, SVG і стікерів рендеряться через рушії, які стежать за *живим* проєктом. Якщо на момент запуску завдання знімок візуально відрізняється від живого проєкту, ці рушії на час виконання завдання перемикаються на знімок, а після завершення повертаються назад. Зміна ефекту або накладання, зроблена *під час* цього запуску, все одно може проявитися в решті його кадрів.
 
-### Persistence
+### Збереження стану
 
-The queue state, snapshots and finished browser files (OPFS) survive a reload.
-A job that was running comes back `interrupted` and the queue comes back paused;
-Retry re-runs it from its persisted snapshot. Desktop outputs are written to the
-app's persisted export folder and revealed with the OS file manager.
+Стан черги, знімки та готові браузерні файли (OPFS) зберігаються після перезавантаження. Завдання, яке виконувалося, повертається зі статусом `interrupted`, а черга — у стані паузи; дія «Повторити» перезапускає його зі збереженого знімка. У десктопній версії вихідні файли записуються до збереженої папки експорту застосунку та відкриваються у файловому менеджері ОС.
 
-## Use previews (render-cache reuse)
+## Використання прев’ю (повторне використання кешу рендерингу)
 
-"Use previews" (default on) lets an export take frames from the Render In to Out
-cache instead of re-rendering them, when the cache holds frames at exactly the
-export size and frame rate, on the frame grid, for time ranges where the
-snapshot renders identically to the project the cache follows
-(`planInvalidation`), with no upscaling. Cached frames pass through the cache's
-lossy intra codec, so output is **not bit-exact** with a fresh render (measured
-about 50 dB PSNR per frame, visually lossless; see the e2e log). The setting
-applies to queued and direct exports.
+Параметр «Використовувати прев’ю» (увімкнено за замовчуванням) дозволяє експорту брати кадри з кешу рендерингу «від входу до виходу» (Render In to Out) замість їх повторного рендерингу, якщо кеш містить кадри точно за розміром і частотою кадрів експорту, на кадровій сітці, для часових діапазонів, де знімок рендериться ідентично проєкту, за яким стежить кеш (`planInvalidation`), і без масштабування догори. Кешовані кадри проходять через внутрішньокадровий (intra) кодек кешу зі стисненням із втратами, тому вихідний файл **не є побітово ідентичним** свіжому рендеру (за вимірюваннями близько 50 дБ PSNR на кадр, візуально без втрат; див. журнал e2e-тестів). Це налаштування застосовується до експорту в черзі та прямого експорту.
 
-Render files survive restarts (see docs/render-cache.md), so a range rendered in an earlier session can feed an
-export once the project is reopened and its files are verified. With the "Full resolution" preview setting the cache
-frames are sequence-sized, which is what lets 4K exports match; with the default browser cap of 1920 wide they only
-match exports at or below that size.
+Файли рендеру зберігаються між перезапусками (див. docs/render-cache.md), тож діапазон, відрендерений у попередній сесії, може використовуватися для експорту одразу після повторного відкриття проєкту та перевірки його файлів. З налаштуванням прев’ю «Повна роздільна здатність» кадри кешу мають розмір послідовності, що дозволяє їм збігатися з 4K-експортом; при стандартному браузерному обмеженні ширини у 1920 пікселів вони підходять лише для експорту такого самого або меншого розміру.
 
-## Audio mixdown cache
+## Кеш аудіозведення
 
-`MixdownCache` (packages/core/src/audio/mixdown-cache.ts) caches the offline
-master mix per window, keyed by an exact fingerprint of everything that can
-change the window's sound: sample rate and channels, master rack, track
-mute/solo/hidden/rack/transitions, every clip that can reach the window (media
-and trim, volume, fades, automation, speed, audio effects, ...) and the source
-media identity. Windows an edit cannot reach keep their cache entry; with
-tail-producing effects or racks, earlier clips count too (the renderer pre-rolls
-effect history). Visual-only edits (transform, colour, masks) do not invalidate.
-Hashes are never memoised by object identity because the project is edited in
-place. Used by exports (including the two-pass loudness target), "Analyze
-timeline" and clip loudness measurement.
+`MixdownCache` (packages/core/src/audio/mixdown-cache.ts) кешує офлайнове зведення майстер-шини по часових вікнах із ключем на основі точного відбитка всього, що може змінити звучання вікна: частота дискретизації та канали, майстер-рек, стани mute/solo/hidden/рек/переходи доріжки, кожен кліп, що може досягати вікна (медіа та обрізка, гучність, фейди, автоматизація, швидкість, аудіоефекти тощо), а також ідентичність вихідного медіа. Вікна, до яких редагування не дістає, зберігають свій запис у кеші; за наявності ефектів або реків із «хвостом» враховуються й попередні кліпи (рендерер попередньо прораховує історію ефектів). Суто візуальні правки (трансформація, колір, маски) не інвалідують кеш. Хеші ніколи не мемоізуються за ідентичністю об’єкта, оскільки проєкт редагується на місці. Використовується під час експорту (включно з двопрохідним вирівнюванням цільової гучності), для «Аналізувати таймлайн» та вимірювання гучності кліпів.

@@ -29,6 +29,24 @@ export const LEGACY_ANTHROPIC_MODEL_IDS: readonly string[] = ["claude-sonnet-4-5
 export const ANTHROPIC_DEFAULT_MODEL = "claude-sonnet-5-5";
 export const OPENAI_DEFAULT_MODEL = "gpt-4o";
 
+export const DEEPSEEK_OPENAI_BASE_URL = "https://api.deepseek.com";
+export const DEEPSEEK_ANTHROPIC_BASE_URL = "https://api.deepseek.com/anthropic";
+export const DEEPSEEK_DEFAULT_MODEL = "deepseek-flash";
+
+export const DEEPSEEK_MODELS: readonly AIModelOption[] = [
+  { id: "deepseek-flash", label: "DeepSeek-V4.1-Flash-1017", recommended: true },
+  { id: "deepseek-v4-pro", label: "DeepSeek-V4-Pro-0813" },
+];
+
+export function isDeepSeekEndpoint(baseUrl: string): boolean {
+  try {
+    const url = new URL(baseUrl.trim());
+    return url.hostname === "api.deepseek.com";
+  } catch {
+    return false;
+  }
+}
+
 export const AI_PROVIDER_DEFAULTS: Record<AIProviderKind, { baseUrl: string; model: string }> = {
   openai: { baseUrl: "https://api.openai.com/v1", model: OPENAI_DEFAULT_MODEL },
   anthropic: { baseUrl: "https://api.anthropic.com/v1", model: ANTHROPIC_DEFAULT_MODEL },
@@ -59,6 +77,7 @@ export type AIProviderChoiceId =
   | "anthropic"
   | "openai"
   | "google"
+  | "deepseek"
   | "openrouter"
   | "custom";
 
@@ -123,6 +142,18 @@ export const AI_PROVIDER_CHOICES: readonly AIProviderChoice[] = [
     models: [],
   },
   {
+    id: "deepseek",
+    name: "DeepSeek",
+    subtitle: "DeepSeek V4 models",
+    provider: "compatible",
+    baseUrl: DEEPSEEK_OPENAI_BASE_URL,
+    model: DEEPSEEK_DEFAULT_MODEL,
+    keyRequired: true,
+    keyUrl: "https://platform.deepseek.com/api_keys",
+    models: DEEPSEEK_MODELS,
+    editableBaseUrl: true,
+  },
+  {
     id: "openrouter",
     name: "OpenRouter",
     subtitle: "Any model, one key",
@@ -154,9 +185,15 @@ export function providerChoice(id: AIProviderChoiceId): AIProviderChoice {
 export function knownModelLabel(provider: AIProviderKind, id: string): string | null {
   const model = id.trim();
   if (provider === "anthropic") {
+    const deepseekHit = DEEPSEEK_MODELS.find((m) => m.id === model);
+    if (deepseekHit) return deepseekHit.label;
     const hit = ANTHROPIC_MODELS.find((m) => m.id === model);
     if (hit) return hit.label.replace(/ 5\.5$/, "");
     if (LEGACY_ANTHROPIC_MODEL_IDS.includes(model)) return "Claude Sonnet";
+  }
+  if (provider === "compatible") {
+    const deepseekHit = DEEPSEEK_MODELS.find((m) => m.id === model);
+    if (deepseekHit) return deepseekHit.label;
   }
   if (provider === "openai" && model === OPENAI_DEFAULT_MODEL) return "GPT-4o";
   return null;

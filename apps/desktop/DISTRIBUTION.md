@@ -1,117 +1,117 @@
-# OpenReel Desktop — Distribution Guide
+# OpenReel Desktop — Посібник із розповсюдження
 
-How to build, sign, notarize, and ship the desktop app for **macOS, Windows, and Linux**.
+Як збирати, підписувати, нотаризувати та постачати десктопний застосунок для **macOS, Windows і Linux**.
 
-Packaging is `electron-builder` (config: `apps/desktop/electron-builder.yml`). The renderer is the `apps/web` build, bundled into the app and served over a hardened `app://` protocol. Native export/transcode use a bundled `ffmpeg` binary per platform.
+Пакування виконується за допомогою `electron-builder` (конфігурація: `apps/desktop/electron-builder.yml`). Рендерер — це збірка `apps/web`, вбудована в застосунок і доступна через захищений протокол `app://`. Для нативного експорту й транскодування використовується вбудований бінарний файл `ffmpeg` для кожної платформи.
 
 ---
 
-## 1. Build commands
+## 1. Команди збірки
 
 ```bash
-# from apps/desktop
-pnpm build            # builds renderer (apps/web) + main/preload (tsup)
-pnpm pack             # electron-builder --dir : unpacked .app, NO signing/notarization (local testing)
-pnpm dist             # full installers (dmg/zip, nsis, AppImage/deb) WITH signing + notarization
+# із директорії apps/desktop
+pnpm build            # збирає рендерер (apps/web) + main/preload (tsup)
+pnpm pack             # electron-builder --dir : розпакований .app, БЕЗ підпису/нотаризації (локальне тестування)
+pnpm dist             # повні інсталятори (dmg/zip, nsis, AppImage/deb) З підписом і нотаризацією
 ```
 
-`pnpm pack` is for local smoke-testing; it produces an ad-hoc-signed app that only runs on your machine. `pnpm dist` produces the real, distributable artifacts and requires the credentials below.
+`pnpm pack` призначена для локального smoke-тестування; вона створює застосунок з ad-hoc-підписом, який запускається лише на вашій машині. `pnpm dist` створює справжні артефакти для розповсюдження та вимагає наведених нижче облікових даних.
 
 ---
 
-## 2. ffmpeg binaries (automated)
+## 2. Бінарні файли ffmpeg (автоматично)
 
-The app spawns a bundled `ffmpeg` from `resources/bin/<platform>-<arch>/ffmpeg[.exe]` (resolver: `apps/desktop/src/main/sidecar/ffmpeg-path.ts`). Binaries are **gitignored** and fetched on demand:
+Застосунок запускає вбудований `ffmpeg` із `resources/bin/<platform>-<arch>/ffmpeg[.exe]` (резолвер: `apps/desktop/src/main/sidecar/ffmpeg-path.ts`). Бінарні файли **ігноруються Git** і завантажуються за потреби:
 
 ```bash
-pnpm --filter @openreel/desktop fetch:ffmpeg          # host platform's slots
-node apps/desktop/scripts/fetch-ffmpeg.mjs --all       # every slot
+pnpm --filter @openreel/desktop fetch:ffmpeg          # слоти для хост-платформи
+node apps/desktop/scripts/fetch-ffmpeg.mjs --all       # усі слоти
 ```
 
-`fetch-ffmpeg.mjs` downloads the pinned, **statically-linked** GPL builds (OSXExperts 7.1 from the OpenReel mirror for Apple silicon, `eugeneware/ffmpeg-static` release `b6.1.1` for the other targets), verifies each against a hardcoded SHA256, writes them into `resources/bin/<slot>/`, and refreshes `MANIFEST.json`. It is wired into `pnpm pack`/`pnpm dist` and the release CI. The macOS host fetches **both** `darwin-arm64` and `darwin-x64` because the mac runner builds both arches. These builds link only system frameworks (VideoToolbox/AudioToolbox/AVFoundation) and include `libx264`/`libx265`/`prores`/AAC — verified self-contained (`otool -L` shows no `/opt/homebrew`).
+`fetch-ffmpeg.mjs` завантажує зафіксовані **статично злінковані** GPL-збірки (OSXExperts 7.1 із дзеркала OpenReel для Apple Silicon, реліз `b6.1.1` із `eugeneware/ffmpeg-static` для інших цільових платформ), перевіряє кожен файл за жорстко заданим SHA256, записує їх у `resources/bin/<slot>/` та оновлює `MANIFEST.json`. Скрипт інтегровано в `pnpm pack`/`pnpm dist` і релізний CI. Хост macOS завантажує **обидва** варіанти — `darwin-arm64` і `darwin-x64`, оскільки mac-раннер збирає обидві архітектури. Ці збірки лінкуються лише із системними фреймворками (VideoToolbox/AudioToolbox/AVFoundation) та містять `libx264`/`libx265`/`prores`/AAC — автономність перевірено (`otool -L` не показує `/opt/homebrew`).
 
-**Licensing:** these are **GPL** builds (x264/x265). ffmpeg is invoked as a separate process (not linked), so this is GPL-compatible; ship attribution per `LICENSES/FFMPEG.md` (a product/legal decision to finalize).
+**Ліцензування:** це **GPL**-збірки (x264/x265). ffmpeg викликається як окремий процес (не лінкується), тому це сумісно з GPL; додавайте атрибуцію згідно з `LICENSES/FFMPEG.md` (продуктово-юридичне рішення, яке потрібно фіналізувати).
 
-> The macOS bundled ffmpeg is **signed** as part of the app bundle when a Developer ID identity is configured (electron-builder signs bundled binaries automatically).
+> Вбудований у macOS ffmpeg **підписується** як частина бандла застосунку, коли налаштовано ідентифікатор Developer ID (electron-builder підписує вбудовані бінарні файли автоматично).
 
 ---
 
-## 3. macOS signing + notarization
+## 3. Підписання та нотаризація для macOS
 
-**Signing identity** — configured in `electron-builder.yml` as
+**Ідентифікатор підпису (Signing identity)** — налаштований в `electron-builder.yml` як
 `Developer ID Application: Augustus Otu (864H636QW4)` (Team ID **864H636QW4**),
-which is present in this machine's keychain. For CI, install the same Developer ID
-cert via `CSC_LINK` (base64/path to a `.p12`) + `CSC_KEY_PASSWORD`.
+який є у зв'язці ключів цієї машини. Для CI встановіть той самий сертифікат Developer ID
+через `CSC_LINK` (base64 або шлях до `.p12`) + `CSC_KEY_PASSWORD`.
 
-**Notarization** — `mac.notarize.teamId: 864H636QW4` is set; `notarytool` is
-installed (Xcode). Provide credentials ONE of two ways:
+**Нотаризація** — задано `mac.notarize.teamId: 864H636QW4`; `notarytool`
+встановлено (Xcode). Надайте облікові дані ОДНИМ із двох способів:
 
 ```bash
-# Option A: saved keychain profile (simplest locally) — run once:
+# Варіант A: збережений профіль у зв'язці ключів (найпростіше локально) — виконати один раз:
 xcrun notarytool store-credentials openreel-notary \
   --apple-id "you@example.com" --team-id 864H636QW4 \
-  --password "abcd-efgh-ijkl-mnop"        # app-specific password (appleid.apple.com)
+  --password "abcd-efgh-ijkl-mnop"        # пароль застосунку (appleid.apple.com)
 export APPLE_KEYCHAIN_PROFILE=openreel-notary
 
-# Option B: env (CI) — Apple ID:
+# Варіант B: змінні середовища (CI) — Apple ID:
 export APPLE_ID="you@example.com"
 export APPLE_APP_SPECIFIC_PASSWORD="abcd-efgh-ijkl-mnop"
 export APPLE_TEAM_ID="864H636QW4"
 
-# Option B': env (CI) — App Store Connect API key (preferred for CI):
+# Варіант B': змінні середовища (CI) — ключ App Store Connect API (рекомендовано для CI):
 export APPLE_API_KEY="/path/to/AuthKey_XXXX.p8"
 export APPLE_API_KEY_ID="XXXXXXXXXX"
 export APPLE_API_ISSUER="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 ```
 
-Then `pnpm dist` signs with the Developer ID, staples the notarization ticket, and produces a Gatekeeper-passing dmg/zip. Without credentials, `pnpm dist` fails on the notarize step (use `pnpm pack` for unsigned local builds).
+Після цього `pnpm dist` підписує збірку за допомогою Developer ID, прикріплює (staples) тікет нотаризації та створює dmg/zip, що проходить перевірку Gatekeeper. Без облікових даних `pnpm dist` завершується помилкою на кроці нотаризації (для непідписаних локальних збірок використовуйте `pnpm pack`).
 
 ---
 
-## 4. Windows signing
+## 4. Підписання для Windows
 
-Provide an OV/EV Authenticode certificate via env (used by electron-builder for the NSIS installer):
+Надайте сертифікат OV/EV Authenticode через змінні середовища (використовується electron-builder для інсталятора NSIS):
 
 ```bash
-export CSC_LINK="/path/to/win-cert.pfx"   # or base64 of the .pfx
+export CSC_LINK="/path/to/win-cert.pfx"   # або base64-кодування файлу .pfx
 export CSC_KEY_PASSWORD="…"
 ```
 
-In the release CI these come from the `WIN_CSC_LINK` / `WIN_CSC_KEY_PASSWORD` secrets. (Without them, the Windows installer is unsigned and triggers SmartScreen warnings — acceptable for internal testing only; the release workflow still builds it.)
+У релізному CI ці значення беруться із секретів `WIN_CSC_LINK` / `WIN_CSC_KEY_PASSWORD`. (Без них інсталятор Windows буде непідписаним і викликатиме попередження SmartScreen — це прийнятно лише для внутрішнього тестування; релізний workflow усе одно його збирає.)
 
 ---
 
-## 5. Downloads and updates
+## 5. Завантаження та оновлення
 
-While we restore the OpenReel domain, use the [Cloudflare website](https://open-reel.niiyeboah1996.workers.dev/) and the [latest public desktop release](https://github.com/Augani/openreel-video/releases/latest). The release includes Apple Silicon and Intel DMGs, a Windows x64 installer, and Linux x64 AppImage and Debian packages. Update from an older build that still checks the former domain by installing a current release manually once.
+Поки ми відновлюємо домен OpenReel, використовуйте [вебсайт на Cloudflare](https://open-reel.niiyeboah1996.workers.dev/) та [останній публічний десктопний реліз](https://github.com/Augani/openreel-video/releases/latest). Реліз містить DMG-образи для Apple Silicon і Intel, інсталятор Windows x64, а також пакети AppImage і Debian для Linux x64. Щоб оновитися зі старішої збірки, яка досі перевіряє попередній домен, встановіть актуальний реліз вручну один раз.
 
-Desktop 1.2.2 and later use the generic electron-updater feed at `https://github.com/Augani/openreel-video/releases/latest/download`. Publish the platform manifests, macOS update ZIPs and blockmaps alongside the installers. The app checks for a newer version on launch, then offers **Download** and **Restart & Install**. The unsaved-changes guard runs before the restart. macOS updates require a signed build. Linux in-app updates use the AppImage.
+Desktop 1.2.2 і новіші версії використовують універсальний фід electron-updater за адресою `https://github.com/Augani/openreel-video/releases/latest/download`. Публікуйте маніфести платформ, ZIP-архіви оновлень для macOS і blockmap-файли разом з інсталяторами. Застосунок перевіряє наявність новішої версії під час запуску, після чого пропонує **Download** і **Restart & Install**. Перед перезапуском спрацьовує захист від втрати незбережених змін. Оновлення для macOS вимагають підписаної збірки. Внутрішні оновлення в Linux використовують AppImage.
 
-## 6. Publishing a release
+## 6. Публікація релізу
 
-1. Bump the version in `apps/desktop/package.json`, commit it, and push the matching `vX.Y.Z` tag to the public repository.
-2. The [release workflow](../../.github/workflows/release.yml) builds the platform installers and stages the available assets in a draft GitHub release. With R2 credentials configured, it also maintains the optional mirror.
-3. When macOS signing credentials are held locally, build and notarize both Mac architectures, then add their DMGs, update ZIPs, blockmaps and combined `latest-mac.yml` to the draft. Check Gatekeeper acceptance and verify each update manifest against the files in the draft.
-4. Publish the completed release as the latest desktop release. The [website download endpoint](https://open-reel.niiyeboah1996.workers.dev/api/downloads) reads the public release and supplies the download buttons. Keep standalone Android and dependency releases outside the latest desktop feed.
+1. Підвищте версію в `apps/desktop/package.json`, закоммітьте зміни та відправте відповідний тег `vX.Y.Z` у публічний репозиторій.
+2. [Релізний workflow](../../.github/workflows/release.yml) збирає інсталятори для платформ і завантажує доступні ресурси в чернетку GitHub-релізу. Якщо налаштовано облікові дані R2, він також підтримує необов'язкове дзеркало.
+3. Коли облікові дані для підпису macOS зберігаються локально, зберіть і нотаризуйте обидві архітектури Mac, а потім додайте їхні DMG-образи, ZIP-архіви оновлень, blockmap-файли та об'єднаний `latest-mac.yml` до чернетки. Перевірте проходження Gatekeeper і звірте кожен маніфест оновлень із файлами в чернетці.
+4. Опублікуйте завершений реліз як останній десктопний реліз (latest). [Ендпоінт завантаження на вебсайті](https://open-reel.niiyeboah1996.workers.dev/api/downloads) зчитує публічний реліз і формує кнопки завантаження. Зберігайте окремі релізи Android і залежностей поза фідом останнього десктопного релізу.
 
-The workflow reads the following optional credentials from GitHub Actions secrets.
+Workflow зчитує такі необов'язкові облікові дані із секретів GitHub Actions.
 
-| Credentials | Purpose |
+| Облікові дані | Призначення |
 |---|---|
-| `MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD` | Apple Developer ID signing identity |
-| `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` | Apple notarization |
-| `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD` | Windows Authenticode signing |
-| `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Optional R2 mirror and manifest |
+| `MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD` | Ідентифікатор підпису Apple Developer ID |
+| `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` | Нотаризація Apple |
+| `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD` | Підпис Windows Authenticode |
+| `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Необов'язкове дзеркало R2 та маніфест |
 
 ---
 
-## 7. App identity
+## 7. Ідентичність застосунку
 
-- Product name: **OpenReel** · appId: `video.openreel.desktop` · version: `apps/desktop/package.json`.
-- Note: the GPU bundle id referenced in `src/main/index.ts` (`com.openreel.video`) differs from `video.openreel.desktop` — reconcile if a single identity is desired.
+- Назва продукту: **OpenReel** · appId: `video.openreel.desktop` · версія: `apps/desktop/package.json`.
+- Примітка: ідентифікатор GPU-бандла, зазначений у `src/main/index.ts` (`com.openreel.video`), відрізняється від `video.openreel.desktop` — узгодьте їх, якщо потрібен єдиний ідентифікатор.
 
-## What we (the product owner) must provide
-1. ~~ffmpeg binaries / GPL attribution / auto-update~~ — **done** (§2, §5).
-2. **macOS signing**: `MAC_CSC_LINK` / `MAC_CSC_KEY_PASSWORD` + `APPLE_ID` / `APPLE_APP_SPECIFIC_PASSWORD` / `APPLE_TEAM_ID` (§3, §6) — required for mac auto-update to install.
-3. **Windows signing**: `WIN_CSC_LINK` / `WIN_CSC_KEY_PASSWORD`, or accept unsigned Windows (§4).
-4. Fill in the real support / source-offer contact in `LICENSES/FFMPEG.md`.
+## Що ми (власник продукту) маємо надати
+1. ~~Бінарні файли ffmpeg / атрибуція GPL / автооновлення~~ — **виконано** (§2, §5).
+2. **Підпис macOS**: `MAC_CSC_LINK` / `MAC_CSC_KEY_PASSWORD` + `APPLE_ID` / `APPLE_APP_SPECIFIC_PASSWORD` / `APPLE_TEAM_ID` (§3, §6) — потрібно для встановлення автооновлень на macOS.
+3. **Підпис Windows**: `WIN_CSC_LINK` / `WIN_CSC_KEY_PASSWORD`, або прийняти непідписану збірку для Windows (§4).
+4. Заповніть реальні контакти підтримки / пропозиції вихідного коду в `LICENSES/FFMPEG.md`.

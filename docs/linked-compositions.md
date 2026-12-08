@@ -1,59 +1,59 @@
-# Linked compositions (Dynamic Link style)
+# Зв'язані композиції (у стилі Dynamic Link)
 
-OpenReel cannot link to After Effects. Linked compositions give the same workflow inside OpenReel: a clip on the timeline references a **live composition** that you edit in its own window, and the timeline updates the moment you edit it, with no render and no re-import.
+OpenReel не підтримує пряме зв'язування з After Effects. Зв'язані композиції забезпечують такий самий робочий процес усередині OpenReel: кліп на таймлайні посилається на **живу композицію**, яку ви редагуєте у власному вікні, а таймлайн оновлюється миттєво під час редагування — без рендерингу та повторного імпорту.
 
-## What a linked composition is
+## Що таке зв'язана композиція
 
-A composition is a graphic document: a stack of text, shape, SVG and image layers (the Essential Graphics template format) plus the controls you chose to expose. It is the master. Every timeline instance of it mirrors the master, so editing the composition changes every instance.
+Композиція — це графічний документ: стек текстових, фігурних, SVG- та графічних шарів (формат шаблону Essential Graphics), а також елементи керування, які ви вирішили вивести назовні. Вона є майстром (master). Кожен її екземпляр на таймлайні дзеркально відображає майстер, тому редагування композиції змінює кожен екземпляр.
 
-Investigated and rejected as the basis:
+Досліджено та відхилено як основу:
 
-- **Motion compositions** (`Project.motionCompositions`, `motion/`): a full After Effects style document, but this build ships no editor window for it, so there is nothing to edit it "live" in.
-- **Nested sequences** (`timeline/sequences.ts`): already live, but they hold video and audio clips and are edited in the timeline, not a graphics window. They stay the right tool for grouping footage.
-- **Essential Graphics instances** (`graphic-templates/`): a single instance owns its template. Linked compositions add the shared master on top of this, so they reuse its expansion, controls, protected intro/outro and interchange behaviour.
+- **Motion-композиції** (`Project.motionCompositions`, `motion/`): повноцінний документ у стилі After Effects, але ця збірка не містить вікна редактора для нього, тож його ніде редагувати «наживо».
+- **Вкладені секвенції** (`timeline/sequences.ts`): уже є живими, але вони містять відео- та аудіокліпи й редагуються на таймлайні, а не у вікні графіки. Вони залишаються правильним інструментом для групування відеоматеріалу.
+- **Екземпляри Essential Graphics** (`graphic-templates/`): окремий екземпляр володіє власним шаблоном. Зв'язані композиції додають поверх цього спільний майстер, тому вони повторно використовують його розгортання, елементи керування, захищені інтро/аутро та поведінку обміну даними (interchange).
 
-Data model (`packages/core/src/linked-comps/`):
+Модель даних (`packages/core/src/linked-comps/`):
 
-- `Project.linkedCompositions[]`: the masters (`id`, `name`, `template`, `revision`).
-- A timeline instance is a `GraphicInstance` with `linkedCompositionId`, its own start, length, control values and `paramKeyframes`. Its `template` is kept equal to the master by `editLinkedComposition`.
-- An instance expands into ordinary text, shape and SVG clips with the same `expandGraphicInstance` as every graphic. The preview, the exporter, the render cache and smart render only ever see those clips, which is why preview and export agree.
+- `Project.linkedCompositions[]`: майстри (`id`, `name`, `template`, `revision`).
+- Екземпляр на таймлайні — це `GraphicInstance` з полем `linkedCompositionId`, власним початком, тривалістю, значеннями елементів керування та `paramKeyframes`. Його `template` підтримується ідентичним майстру за допомогою `editLinkedComposition`.
+- Екземпляр розгортається у звичайні текстові, фігурні та SVG-кліпи за допомогою тієї самої функції `expandGraphicInstance`, що й будь-яка інша графіка. Попередній перегляд, експортер, кеш рендерингу та розумний рендер (smart render) бачать лише ці кліпи, завдяки чому попередній перегляд та експорт збігаються.
 
-## Using it
+## Використання
 
-| Action | Where | Shortcut |
+| Дія | Де знаходиться | Гаряча клавіша |
 | --- | --- | --- |
-| Replace with Linked Composition | Clip menu; right-click a text, shape, SVG clip or a graphic bar | Cmd/Ctrl+Alt+L |
-| Open Linked Composition | Clip menu; double-click the graphic bar; right-click it; Inspector "Open composition" | Cmd/Ctrl+Alt+O |
-| Render and Replace | Clip menu; right-click the bar; Inspector | Cmd/Ctrl+Alt+Shift+R |
-| Restore Unrendered | Clip menu; right-click the rendered clip; Inspector | Cmd/Ctrl+Alt+Shift+U |
+| Замінити на зв'язану композицію (Replace with Linked Composition) | Меню Clip; контекстне меню текстового, фігурного, SVG-кліпу або графічної смуги | Cmd/Ctrl+Alt+L |
+| Відкрити зв'язану композицію (Open Linked Composition) | Меню Clip; подвійний клік по графічній смузі; контекстне меню; «Open composition» в Inspector | Cmd/Ctrl+Alt+O |
+| Рендерити і замінити (Render and Replace) | Меню Clip; контекстне меню смуги; Inspector | Cmd/Ctrl+Alt+Shift+R |
+| Відновити невідрендерену (Restore Unrendered) | Меню Clip; контекстне меню відрендереного кліпу; Inspector | Cmd/Ctrl+Alt+Shift+U |
 
-**Replace with Linked Composition.** Select text, shape or SVG clips (or one existing graphic). They move into a new composition and are replaced by one live instance spanning them; their keyframes, text animations and text and colour controls are carried over. Video, image and audio clips cannot become composition layers (a composition is a graphics document): the command says so and points to Nest. In a mixed selection the graphics are replaced and the rest stay where they were, with a notice.
+**Замінити на зв'язану композицію (Replace with Linked Composition).** Виберіть текстові, фігурні або SVG-кліпи (або одну наявну графіку). Вони перемістяться в нову композицію та будуть замінені одним живим екземпляром на весь їхній проміжок; їхні ключові кадри, текстові анімації, а також елементи керування текстом і кольором переносяться. Відео-, графічні (image) та аудіокліпи не можуть стати шарами композиції (композиція — це графічний документ): команда повідомляє про це й вказує на Nest. У змішаному виділенні графічні елементи замінюються, а решта залишаються на своїх місцях із відповідним сповіщенням.
 
-**Editing.** The composition window shows the master with the Essential Graphics editor: layers, alignment, pinning, responsive design, and "Expose as control". Each change is sent to the editor window, applied to the project as one undoable step, and shown on the timeline immediately. Undo in the editor window also undoes it, and the composition window follows. Editing the master from Essential Graphics > Edit on a linked graphic does the same.
+**Редагування.** У вікні композиції відображається майстер із редактором Essential Graphics: шари, вирівнювання, закріплення (pinning), адаптивний дизайн і «Expose as control». Кожна зміна надсилається до вікна редактора, застосовується до проєкту як один крок із можливістю скасування та миттєво відображається на таймлайні. Скасування (Undo) у вікні редактора також скасовує цю дію, а вікно композиції синхронно оновлюється. Редагування майстра через Essential Graphics > Edit на зв'язаній графіці працює так само.
 
-- **Web:** the window is a pop-up of the same app (`#/composition/<id>`) talking to the editor over a `BroadcastChannel`. Allow pop-ups for the site.
-- **Desktop:** a second Electron window. The main process opens it and relays validated messages between the two windows over IPC (`linkedComp` in the preload bridge), so edits reach the editor window's stores through the same bridge as the other desktop features. Closing the editor window closes its composition windows.
+- **Веб:** вікно є спливним вікном того самого застосунку (`#/composition/<id>`), яке спілкується з редактором через `BroadcastChannel`. Дозвольте спливні вікна для сайту.
+- **Десктоп:** друге вікно Electron. Головний процес відкриває його та ретранслює валідовані повідомлення між двома вікнами через IPC (`linkedComp` у preload-мості), тож редагування потрапляють до сховищ (stores) вікна редактора через той самий міст, що й інші десктопні функції. Закриття вікна редактора закриває всі його вікна композицій.
 
-A change made in the window on an outdated revision (you edited the same composition in the editor at the same time) is refused and the window shows the editor's current version with a notice. Controls you did not customise on an instance follow a changed default in the master; controls you did customise keep their value.
+Зміна, зроблена у вікні на застарілій ревізії (якщо ви одночасно редагували ту саму композицію в редакторі), відхиляється, і вікно показує поточну версію з редактора разом зі сповіщенням. Елементи керування, які ви не змінювали в екземплярі, наслідують змінене значення за замовчуванням у майстрі; елементи керування, які ви налаштували вручну, зберігають своє значення.
 
-**Master properties.** Controls exposed in the composition appear on every instance in the Inspector. Number controls for opacity, rotation and X/Y position (the "Opacity", "Rotation", "X position", "Y position" expose buttons) can be keyframed on the instance: the diamond adds or removes a keyframe at the playhead, editing an animated control keys the playhead time, and "n keys x" stops animating. Keyframes are in seconds from the instance start, use the editor's easings, and become ordinary clip keyframes on the layer.
+**Властивості майстра (Master properties).** Елементи керування, виведені в композиції, з'являються на кожному екземплярі в Inspector. Числові елементи керування для непрозорості, обертання та позиції X/Y (кнопки виведення «Opacity», «Rotation», «X position», «Y position») можна анімувати за ключовими кадрами в екземплярі: ромбик додає або видаляє ключовий кадр у позиції індикатора відтворення (playhead), редагування анімованого елемента керування створює ключ на поточному часі playhead, а «n keys x» зупиняє анімацію. Ключові кадри задаються в секундах від початку екземпляра, використовують функції плавності (easings) редактора й перетворюються на звичайні ключові кадри кліпу на шарі.
 
-**Render and Replace.** Renders the composition's layers (alone) over the instance's span with the normal exporter, imports the file into the project, and swaps the live layers for that one media clip. Restore Unrendered removes the clip and brings the live layers back where the clip now is (move or trim the clip and the layers follow). If you edit the composition after rendering, the rendered clip is marked out of date. Desktop renders ProRes 4444 with alpha; the browser renders opaque H.264.
+**Рендерити і замінити (Render and Replace).** Рендерить шари композиції (окремо) на проміжку екземпляра за допомогою звичайного експортера, імпортує файл у проєкт і замінює живі шари цим одним медіакліпом. Команда Restore Unrendered видаляє кліп і повертає живі шари туди, де зараз перебуває кліп (якщо перемістити або обрізати кліп, шари перемістяться чи обріжуться відповідно). Якщо ви редагуєте композицію після рендерингу, відрендерений кліп позначається як застарілий. Десктопна версія рендерить у ProRes 4444 з альфа-каналом; браузер рендерить непрозорий H.264.
 
-Every operation above is exactly one undo step. (Importing the rendered file into the media library is not part of history, like any import; the swap is.)
+Кожна з перелічених вище операцій становить рівно один крок скасування. (Імпорт відрендереного файлу до медіабібліотеки не є частиною історії, як і будь-який інший імпорт; натомість сама заміна — є.)
 
-## Interchange (XML, FCPXML, EDL, OTIO, AAF)
+## Обмін даними (XML, FCPXML, EDL, OTIO, AAF)
 
-None of these formats carries graphics, so a linked composition is flattened on export and the export report says so, once per composition rather than once per layer:
+Жоден із цих форматів не підтримує графіку, тому під час експорту зв'язана композиція зводиться (flattened), і звіт про експорт повідомляє про це один раз на композицію, а не на кожен шар:
 
-- **Rendered** composition: exported as its rendered media clip (reported as "approximated: flattened to its rendered clip", and "out of date" if edited after rendering).
-- **Live** composition: cannot be flattened without a render, so it is left out and reported as dropped with the instruction to Render and Replace first. Export does not render it for you.
+- **Відрендерена** композиція: експортується як її відрендерений медіакліп (у звіті позначається як «approximated: flattened to its rendered clip» і «out of date», якщо її редагували після рендерингу).
+- **Жива** композиція: не може бути зведена без рендерингу, тому пропускається й позначається у звіті як виключена (dropped) із рекомендацією спершу виконати Render and Replace. Експорт не виконує рендеринг автоматично.
 
-## Verification
+## Перевірка
 
-- `packages/core/src/linked-comps/*.test.ts`: creation, Replace, master edits, control follow/keep, keyframes (interpolated values compared numerically against the clip keyframes and the expected values), preview == export (a live-edited project against a fresh expansion of its saved document at sampled times), Render and Replace / Restore round trip, interchange report, and one undo step per operation through the real action executor.
-- `apps/web/src/services/linked-comp.test.ts`: the commands in the project store, the window host (edit, stale revision, invalid template, undo reaching the window) and the message protocol.
-- `apps/desktop/test/linked-comp-hub.test.ts`: IPC contract and relay rules.
-- `apps/web/e2e/linked-compositions.spec.ts`: the user flow in Chrome.
+- `packages/core/src/linked-comps/*.test.ts`: створення, Replace, редагування майстра, наслідування/збереження елементів керування, ключові кадри (інтерпольовані значення числово порівнюються з ключовими кадрами кліпу та очікуваними значеннями), preview == export (проєкт із редагуванням «наживо» порівнюється зі свіжим розгортанням збереженого документа у вибіркових точках часу), цикл Render and Replace / Restore, звіт обміну даними та один крок скасування на операцію через реальний виконавець дій.
+- `apps/web/src/services/linked-comp.test.ts`: команди у сховищі проєкту, хост вікна (редагування, застаріла ревізія, недійсний шаблон, досягнення команди скасування у вікні) та протокол повідомлень.
+- `apps/desktop/test/linked-comp-hub.test.ts`: контракт IPC і правила ретрансляції.
+- `apps/web/e2e/linked-compositions.spec.ts`: користувацький сценарій у Chrome.
 
-See [known-limitations.md](known-limitations.md) for what is not covered.
+Див. [known-limitations.md](known-limitations.md), щоб дізнатися, що не охоплено.

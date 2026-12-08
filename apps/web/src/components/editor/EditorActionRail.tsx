@@ -27,6 +27,7 @@ import {
   useEditorWorkspaceStore,
   type AssetSection,
 } from "../../stores/editor-workspace-store";
+import { LiquidSurface } from "../ui/LiquidSurface";
 import { useT } from "@openreel/i18n/react";
 
 const tools = [
@@ -78,35 +79,37 @@ export function EditorActionRail() {
   );
   return (
     <TooltipProvider delayDuration={350}>
-      <nav
-        data-tour="toolbar"
-        aria-label={t("Editor tools")}
-        className="workspace-rail"
-      >
-        <div className="workspace-rail-scroll" data-testid="workspace-rail-scroll">
-        {railButton(
-          "AI Editor chat",
-          chatVisible,
-          () =>
-            useUIStore.getState().setPanelVisible("agentChat", !chatVisible),
-          <MessageSquare />,
-        )}
-        {tools.map(([value, label, Icon]) =>
-          railButton(
-            label,
-            !chatVisible && section === value,
-            () => choose(value),
-            <Icon />,
-          ),
-        )}
-        </div>
-        {railButton(
-          "Project settings",
-          !chatVisible && section === "settings",
-          () => choose("settings"),
-          <SlidersHorizontal />,
-        )}
-      </nav>
+      <LiquidSurface className="workspace-rail-shell h-full shrink-0" borderRadius={12}>
+        <nav
+          data-tour="toolbar"
+          aria-label={t("Editor tools")}
+          className="workspace-rail"
+        >
+          <div className="workspace-rail-scroll" data-testid="workspace-rail-scroll">
+          {railButton(
+            "AI Editor chat",
+            chatVisible,
+            () =>
+              useUIStore.getState().setPanelVisible("agentChat", !chatVisible),
+            <MessageSquare />,
+          )}
+          {tools.map(([value, label, Icon]) =>
+            railButton(
+              label,
+              !chatVisible && section === value,
+              () => choose(value),
+              <Icon />,
+            ),
+          )}
+          </div>
+          {railButton(
+            "Project settings",
+            !chatVisible && section === "settings",
+            () => choose("settings"),
+            <SlidersHorizontal />,
+          )}
+        </nav>
+      </LiquidSurface>
     </TooltipProvider>
   );
 }

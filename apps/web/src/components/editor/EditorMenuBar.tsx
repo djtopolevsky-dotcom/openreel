@@ -68,8 +68,11 @@ import { exportTimelineInterchange, openTimelineImport, useInterchangeExportPick
 import { useWorkspaceLayoutStore, layoutsEqual } from "../../stores/workspace-layout-store";
 import { getQuickExportPresets, type QuickExportPresetId } from "../../services/quick-export-presets";
 import { translateNow } from "@openreel/i18n/translate";
+import { HELP_RECIPES } from "./help-recipes";
 
 const AboutDialog = lazy(() => import("./AboutDialog").then((m) => ({ default: m.AboutDialog })));
+const MenuReferenceDialog = lazy(() => import("./MenuReferenceDialog").then((m) => ({ default: m.MenuReferenceDialog })));
+const HelpRecipesDialog = lazy(() => import("./HelpRecipesDialog").then((m) => ({ default: m.HelpRecipesDialog })));
 
 type MenuAction = { label: string; action: () => void; shortcut?: string; description?: string; disabled?: boolean };
 type Entry = MenuAction | { label: string; children: MenuAction[]; disabled?: boolean; heading?: string } | null;
@@ -87,6 +90,8 @@ export function EditorMenuBar({
   const includeMarkers = useInterchangeExportPickerStore((s) => s.includeMarkers);
   const [compactPath, setCompactPath] = useState<string[]>([]);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [menuRefOpen, setMenuRefOpen] = useState(false);
+  const [activeRecipeId, setActiveRecipeId] = useState<string | null>(null);
   const compactContent = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (compactContent.current?.dataset.state === "open") {
@@ -395,6 +400,19 @@ export function EditorMenuBar({
         action: command("view.showShortcuts"),
         shortcut: "?",
       },
+      {
+        label: t("Menu reference"),
+        action: () => setMenuRefOpen(true),
+      },
+      {
+        label: t("Recipes"),
+        heading: t("Workflow guides"),
+        children: HELP_RECIPES.map((recipe) => ({
+          label: recipe.labelKey ? t(recipe.labelKey) : recipe.title,
+          description: recipe.descriptionKey ? t(recipe.descriptionKey) : recipe.summary,
+          action: () => setActiveRecipeId(recipe.id),
+        })),
+      },
       { label: t("Editor tour"), action: launchEditorTour },
       { label: t("Animation & effects tour"), action: launchMoGraphTour },
       // The lessons sheet is hosted by the desktop shell only; the web build has no host for it.
@@ -513,6 +531,22 @@ export function EditorMenuBar({
       {aboutOpen && (
         <Suspense fallback={null}>
           <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
+        </Suspense>
+      )}
+      {menuRefOpen && (
+        <Suspense fallback={null}>
+          <MenuReferenceDialog open={menuRefOpen} onOpenChange={setMenuRefOpen} />
+        </Suspense>
+      )}
+      {activeRecipeId !== null && (
+        <Suspense fallback={null}>
+          <HelpRecipesDialog
+            open={activeRecipeId !== null}
+            initialRecipeId={activeRecipeId}
+            onOpenChange={(open) => {
+              if (!open) setActiveRecipeId(null);
+            }}
+          />
         </Suspense>
       )}
     </>

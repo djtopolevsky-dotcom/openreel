@@ -450,7 +450,7 @@ export const GraphicTemplateEditor: React.FC<{
               variant="outline"
               className="h-6 w-6"
               aria-label={t(action.label)}
-              title={`${action.label} (${valid.length > 1 ? "to selection" : "to frame"})`}
+              title={`${t(action.label)} (${valid.length > 1 ? t("to selection") : t("to frame")})`}
               disabled={valid.length === 0}
               onClick={() => edit("Align layers", (t) => alignLayers(t, valid, action.mode, valid.length > 1 ? "selection" : "frame"))}
             >

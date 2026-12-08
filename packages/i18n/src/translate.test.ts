@@ -3,7 +3,7 @@ import { initLanguage } from "./index";
 import { loadDictionary, translate, translateNow } from "./translate";
 
 beforeAll(async () => {
-  await Promise.all((["zh-CN", "vi", "tr", "fr", "cs"] as const).map(loadDictionary));
+  await Promise.all((["uk", "zh-CN", "vi", "tr", "fr", "cs"] as const).map(loadDictionary));
 });
 
 describe("translate", () => {
@@ -18,6 +18,7 @@ describe("translate", () => {
   });
 
   it.each([
+    ["uk", "Скасувати", "Перезаписати"],
     ["fr", "Annuler", "Écraser"],
     ["cs", "Zpět", "Přepsat"],
     ["tr", "Geri al", "Üzerine yaz"],
@@ -61,6 +62,11 @@ describe("translate", () => {
 describe("translateNow", () => {
   it("translates with the current locale for non-React callers", () => {
     initLanguage({ storage: null, systemLanguages: ["en-US"] });
+    expect(translateNow("Cancel")).toBe("Скасувати");
+    initLanguage({
+      storage: { getItem: () => "en", setItem: () => {} },
+      systemLanguages: ["en-US"],
+    });
     expect(translateNow("Cancel")).toBe("Cancel");
     initLanguage({
       storage: { getItem: () => "zh-CN", setItem: () => {} },

@@ -1,5 +1,5 @@
 import { type AIProvider } from "../../../stores/ai-connection-store";
-import { knownModelLabel } from "../../../services/ai-models";
+import { isDeepSeekEndpoint, knownModelLabel } from "../../../services/ai-models";
 
 /** Display names never replace the provider's actual model ID. */
 export function aiModelLabel(provider: AIProvider, model: string): string {
@@ -8,6 +8,7 @@ export function aiModelLabel(provider: AIProvider, model: string): string {
 }
 
 export function aiProviderLabel(provider: AIProvider, baseUrl: string): string {
+  if (isDeepSeekEndpoint(baseUrl)) return "DeepSeek";
   if (provider === "anthropic") return "Anthropic";
   if (provider === "openai") return "OpenAI";
   try {

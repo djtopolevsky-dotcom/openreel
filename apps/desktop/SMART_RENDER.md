@@ -1,85 +1,44 @@
-# Native smart render (desktop)
+# Нативний smart-рендеринг (desktop)
 
-Exports that run on the ffmpeg sidecar (`encodeMode: "smallest"`, 10-bit / non-4:2:0, AV1 and ProRes always do) stream-copy
-the untouched, GOP-aligned spans of the sources and re-encode only what was touched. The planner is the same pure code the
-browser uses (`packages/core/src/export/smart-render.ts`, `engine: "native"`); the muxer is `src/main/sidecar/smart-export.ts`.
+Експорти, що виконуються через sidecar ffmpeg (`encodeMode: "smallest"`, 10-біт / не-4:2:0, AV1 та ProRes виконуються там завжди), копіюють потоки (stream-copy) незмінених, вирівняних за GOP інтервалів вихідних файлів і перекодовують лише змінені ділянки. Планувальник — це той самий чистий код, який використовується в браузері (`packages/core/src/export/smart-render.ts`, `engine: "native"`); муксер — `src/main/sidecar/smart-export.ts`.
 
-## What gets copied
+## Що копіюється
 
-| Source | Copied when |
+| Джерело | Умова копіювання |
 | --- | --- |
-| H.264 | export codec H.264, MP4/MOV, same size and frame rate, 8-bit 4:2:0 Baseline/Main/High, closed GOPs, constant frame rate, not rotated, not full range, BT.709/BT.601/untagged colour |
-| HEVC | export codec H.265 (`hvc1`), Main 8-bit 4:2:0, same rules |
-| ProRes | export codec ProRes into MOV, source ProRes 422 (Proxy / LT / Standard / HQ) whose profile equals the export profile, 4:2:2 10-bit, SDR. All-intra: every frame is a cut point, so the copy runs right up to the edit (no GOP rounding). The renderer scans the packet index (Mediabunny lists ProRes packets and names the profile from the sample-entry fourcc). ProRes 4444 / 4444 XQ sources are declined (the encoder writes 4:2:2) |
+| H.264 | кодек експорту H.264, MP4/MOV, ті самі розмір і частота кадрів, 8-біт 4:2:0 Baseline/Main/High, закриті GOP, постійна частота кадрів, без повороту, не повний діапазон, колір BT.709/BT.601 або без тегів |
+| HEVC | кодек експорту H.265 (`hvc1`), Main 8-біт 4:2:0, ті самі правила |
+| ProRes | кодек експорту ProRes у MOV, джерело ProRes 422 (Proxy / LT / Standard / HQ), профіль якого збігається з профілем експорту, 4:2:2 10-біт, SDR. All-intra: кожен кадр є точкою розрізу, тому копіювання триває безпосередньо до місця правки (без округлення до GOP). Рендерер сканує індекс пакетів (Mediabunny формує список пакетів ProRes і визначає профіль за fourcc у sample-entry). Джерела ProRes 4444 / 4444 XQ відхиляються (енкодер записує 4:2:2) |
 
-Never copied: any clip with effects, colour grading, transform/crop/opacity, blend mode, keyframes, speed/reverse/ramps/freeze,
-stabilisation, chroma key, masks, particles, transitions, nested sequences, or with text/shape/sticker/adjustment/motion items
-or captions over it. Frames under those are re-rendered, and so are the partial GOPs on either side. Proxies are never read: the
-plan and the copy use the full-resolution item. Multicam cuts are ordinary clips; a cut inside a GOP re-encodes that GOP.
+Ніколи не копіюються: будь-який кліп з ефектами, кольорокорекцією, трансформацією/обрізанням/прозорістю, режимом накладання, ключовими кадрами, зміною швидкості / реверсом / рампами / стоп-кадром, стабілізацією, хромакеєм, масками, частинками, переходами, вкладеними секвенціями, або з текстом/фігурами/стікерами/коригувальними шарами/елементами руху чи субтитрами поверх нього. Кадри під цими елементами перерендеровуються, як і неповні GOP з обох боків. Проксі ніколи не читаються: план і копіювання використовують повнорозмірний медіаелемент. Камери мультикаму є звичайними кліпами; розріз усередині GOP призводить до перекодування цього GOP.
 
-## Smart cut and merged razor cuts
+## Smart cut та об'єднані прямі розрізи
 
-* **Partial GOP before an edit (H.264 / HEVC).** A copy used to stop at the last key frame before an edit and re-encode the
-  rest of that GOP. Now `prepareSmartRender` asks ffmpeg for the picture types of that GOP (`probeGopTypes`: decode from the
-  key frame, `showinfo`, display order) and `cleanTailFrames` / `extendCopyTails` (core, pure) lengthen the copy to the last
-  anchor (I or P) frame before the edit. Cutting a GOP after an anchor is clean: every B-frame before an anchor references only
-  that anchor or earlier frames, so the kept frames are a prefix in both display and decode order and `-frames:v N` copies exactly
-  them. Only the frames after that anchor (at most the B-frames before the edit, plus nothing after it) are re-encoded.
-  The head side of an edit cannot be cut mid-GOP (the copy would start on a frame without its references), so a copy still
-  starts at the first key frame after the edit and the frames in between are re-encoded.
-* **Razor cuts that change nothing.** Two untouched clips on one track that play the same source back to back (same
-  timeline-to-source offset) are merged by the planner into one copy, so a cut in the middle of a GOP no longer re-encodes that
-  GOP. A ripple delete (different offset) or a transition at the cut is not merged.
-* **Report.** `SmartRenderReport` and the queue job carry `copiedSeconds` / `encodedSeconds`; the queue row reads
-  `Smart render: 83% copied (99.6 s copied, 20.4 s re-encoded)`. The export dialog has a "Smart render when possible" switch
-  (on by default, remembered per browser/profile); off sends `smartRender: false`.
-* **Audio** is copied where it can be exact (see "Audio copy" below) and otherwise rendered from the mixdown and encoded once in the
-  final pass (the video never waits for it and is never re-encoded because of it).
-* **Multichannel audio and channel maps.** Because smart render only ever copies picture, a clip's channel map, audio stream
-  (`audioTrackIndex`) or source-patch slot cannot change the video plan and cannot be lost by a copy. The audio plan agrees: a clip with a
-  channel map, an alternate stream or an import channel preset is "touched", so any project with channel-patched sound clips is rendered by
-  the same mixdown as a full re-encode (it is copied only when one untouched clip is the source's first stream). The plan does not decline for them. The sound clips of a video source placed on audio
-  tracks (multichannel patching, an audio-only patch) are fully transparent; they are ignored as picture, so they neither cover
-  nor block the clip that really shows the frames. Verified in Electron (`node scripts/export-check.mjs --only smart-multichannel`):
-  a 4-channel H.264/PCM MOV added with Add to timeline (picture + four mono channel clips), two channels deleted, an effect on
-  the middle; smart and full export both carry exactly the two kept tones in every window, the smart export copies the untouched GOPs.
+* **Неповний GOP перед правкою (H.264 / HEVC).** Раніше копіювання зупинялося на останньому ключовому кадрі перед правкою, а решта цього GOP перекодовувалася. Тепер `prepareSmartRender` запитує в ffmpeg типи кадрів цього GOP (`probeGopTypes`: декодування від ключового кадру, `showinfo`, порядок відображення), а `cleanTailFrames` / `extendCopyTails` (у core, чисті функції) подовжують копіювання до останнього опорного (I або P) кадру перед правкою. Обрізання GOP після опорного кадру є чистим: кожен B-кадр перед опорним посилається лише на цей опорний або більш ранні кадри, тому збережені кадри утворюють префікс як у порядку відображення, так і в порядку декодування, і `-frames:v N` копіює рівно їх. Перекодовуються лише кадри після цього опорного кадру (щонайбільше B-кадри до правки й нічого після неї). Початкову сторону правки не можна обрізати посередині GOP (копіювання почалося б із кадру без його опорних кадрів), тому копіювання все одно починається з першого ключового кадру після правки, а кадри між ними перекодовуються.
+* **Прямі розрізи (razor cuts), які нічого не змінюють.** Два незмінені кліпи на одній доріжці, що послідовно відтворюють одне й те саме джерело (однакове зміщення таймлайну відносно джерела), об'єднуються планувальником в одне копіювання, тож розріз посередині GOP більше не перекодовує цей GOP. Видалення зі зсувом (інше зміщення) або перехід на місці розрізу не об'єднуються.
+* **Звіт.** `SmartRenderReport` і завдання черги містять `copiedSeconds` / `encodedSeconds`; рядок черги показує `Smart render: 83% copied (99.6 s copied, 20.4 s re-encoded)`. Діалог експорту має перемикач «Smart render when possible» (увімкнено за замовчуванням, запам'ятовується для кожного браузера/профілю); у вимкненому стані передає `smartRender: false`.
+* **Аудіо** копіюється там, де воно може бути побітово точним (див. «Копіювання аудіо» нижче), а в інших випадках рендериться з міксдауну й кодується один раз на фінальному проході (відео ніколи не чекає на нього й ніколи не перекодовується через нього).
+* **Багатоканальне аудіо та мапи каналів.** Оскільки smart-рендеринг копіює виключно зображення, мапа каналів кліпу, аудіопотік (`audioTrackIndex`) або слот маршрутизації джерела не можуть змінити план відео й не можуть бути втрачені під час копіювання. Аудіоплан це узгоджує: кліп із мапою каналів, альтернативним потоком або пресетом каналів імпорту вважається «зміненим», тому будь-який проєкт зі звуковими кліпами з перепризначеними каналами рендериться тим самим міксдауном, що й при повному перекодуванні (копіювання відбувається лише тоді, коли один незмінений кліп є першим потоком джерела). План через них не відхиляється. Звукові кліпи відеоджерела, розміщені на аудіодоріжках (багатоканальна маршрутизація, маршрутизація лише аудіо), є повністю прозорими; вони ігноруються як зображення, тому ані перекривають, ані блокують кліп, що реально показує кадри. Перевірено в Electron (`node scripts/export-check.mjs --only smart-multichannel`): 4-канальний H.264/PCM MOV, доданий через «Add to timeline» (зображення + чотири моно-кліпи каналів), два канали видалено, ефект посередині; і smart-, і повний експорт містять рівно два збережені тони в кожному вікні, а smart-експорт копіює незмінені GOP.
 
-## Audio copy
+## Копіювання аудіо
 
-The audio plan (`packages/core/src/export/smart-render-audio.ts`, pure) runs after the video plan, only when the native smart render is
-active. It copies where the mixer leaves the source alone and decides everything else is rendered:
+Аудіоплан (`packages/core/src/export/smart-render-audio.ts`, чиста логіка) виконується після відеоплану лише тоді, коли активний нативний smart-рендеринг. Він копіює там, де мікшер не змінює джерело, і позначає все інше як таке, що рендериться:
 
-| Export audio | Copied when |
+| Аудіо експорту | Умова копіювання |
 | --- | --- |
-| AAC (H.264 / HEVC into MP4 / MOV) | one untouched AAC-LC source (1024-sample frames) is the audio of the **whole** export, same sample rate, stereo, source bitrate not above the export's, and both cut points sit on the source's own frame grid |
-| PCM (ProRes MOV masters, 24-bit) | any span where one untouched 16- or 24-bit PCM source (WAV, MOV `lpcm`) plays alone; the other spans come from the rendered mixdown |
+| AAC (H.264 / HEVC у MP4 / MOV) | одне незмінене джерело AAC-LC (кадри по 1024 семпли) є аудіо **всього** експорту, та сама частота дискретизації, стерео, бітрейт джерела не вищий за бітрейт експорту, і обидві точки розрізу лежать на власній сітці кадрів джерела |
+| PCM (майстри ProRes MOV, 24-біт) | будь-який інтервал, де одне незмінене 16- або 24-бітне джерело PCM (WAV, MOV `lpcm`) відтворюється самостійно; інші інтервали беруться з відрендереного міксдауну |
 
-"Untouched" is a whitelist: clip volume 1, no fade, effects, audio keyframes or automation, speed 1 and not reversed, no channel
-mapping or ducking, no transition, normal track (no rack, plug-ins, sends, bus output, automation, solo), no master rack, no buses, no
-nested sequence, no loudness target, no Dolby audio, no other audible clip over the span. The clip must start on a whole sample and the
-source must start at time 0. Anything the mixer gains later is therefore rendered, not copied.
+«Незмінений» визначається за білим списком: гучність кліпу 1, без затухань (fade), ефектів, ключових кадрів чи автоматизації аудіо, швидкість 1 і без реверсу, без мапінгу каналів або приглушення (ducking), без переходів, звичайна доріжка (без река, плагінів, посилів, виходу на шину, автоматизації, solo), без майстер-река, без шин, без вкладеної секвенції, без цільової гучності, без аудіо Dolby, без жодного іншого чутного кліпу на цьому інтервалі. Кліп має починатися на цілому семплі, а джерело має починатися в момент часу 0. Відповідно, усе, що згодом отримує підсилення чи обробку в мікшері, рендериться, а не копіюється.
 
-* **AAC mechanics** (`src/main/sidecar/smart-audio.ts`). A copy that starts at the source's first sample is its own packet sequence,
-  edit-list delay included. A copy that starts later needs the packet before the cut as decoder pre-roll (an AAC frame overlaps the
-  previous one): the output carries that frame as 1024 samples of encoder delay, which the MP4 muxer writes into the edit list. The
-  movie timescale is the sample rate so the edit list is exact to the sample. A cut must start on a frame of the source's own grid
-  (packet `i` starts at `i * 1024 - encoderDelay`, so a source with Apple's 2112 samples of delay has a different grid) and end on one,
-  because ffmpeg and most decoders ignore a trim inside the last frame; any other cut is re-encoded. AAC is never joined with rendered
-  AAC (the seam would not be seamless), so it is copied for the whole export or not at all.
-* **Proof before use.** `begin` (right after the job starts, before any frame is encoded) writes the AAC packets and, for a cut inside
-  the stream, decodes the copy and the same window of the source and compares them. A stream whose decoder carries state beyond the previous
-  frame (noise substitution, prediction) fails the comparison and the audio is rendered instead. A copy from the first sample cannot differ.
-* **PCM mechanics.** Each copied span is extracted by sample count (`atrim=start_sample`, not a time seek, whose rounding differs between
-  ffmpeg versions) to raw 24-bit; 16-bit sources are exactly their samples shifted into the top of the word, the same conversion the full render
-  applies to its 16-bit mixdown. The final track is the spans in order, copied ones from those files and rendered ones from the mixdown WAV.
-  The mixdown skips the 15-second chunks that lie entirely inside copied spans.
-* **Report.** `stats.smartRender.audio` and the queue job carry `audioCopiedSeconds` / `audioEncodedSeconds` and the mode
-  (`whole`, `spans`, `none`) with the reasons; the queue row adds `audio 8.0 s copied, 0.0 s encoded`.
-* ProRes smart exports now write 24-bit PCM audio like the normal ProRes export (they used to get AAC).
-* Not copied: mono sources or exports, 5.1, a different sample rate (a copy cannot resample), HE-AAC, MP3, Opus, float or 32-bit PCM, an
-  audio stream that does not start at the file start, and source files whose audio the planner cannot probe.
+* **Механіка AAC** (`src/main/sidecar/smart-audio.ts`). Копіювання, що починається з першого семпла джерела, — це його власна послідовність пакетів разом із затримкою в edit list. Копіювання, що починається пізніше, потребує пакета перед розрізом як pre-roll для декодера (кадр AAC перекривається з попереднім): вихідний файл містить цей кадр як 1024 семпли затримки енкодера, яку муксер MP4 записує в edit list. Шкала часу (timescale) фільму дорівнює частоті дискретизації, щоб edit list був точним до семпла. Розріз має починатися на кадрі власної сітки джерела (пакет `i` починається з `i * 1024 - encoderDelay`, тож джерело із затримкою Apple у 2112 семплів має іншу сітку) і закінчуватися на межі кадру, оскільки ffmpeg та більшість декодерів ігнорують обрізання всередині останнього кадру; будь-який інший розріз перекодовується. AAC ніколи не зшивається з відрендереним AAC (стик не був би безшовним), тому він копіюється або для всього експорту, або не копіюється взагалі.
+* **Перевірка перед використанням.** `begin` (одразу після запуску завдання, до кодування будь-якого кадру) записує пакети AAC і для розрізу всередині потоку декодує копію та те саме вікно джерела й порівнює їх. Потік, декодер якого зберігає стан поза межами попереднього кадру (підстановка шуму, передбачення), не проходить порівняння, і натомість аудіо рендериться. Копіювання від першого семпла не може відрізнятися.
+* **Механіка PCM.** Кожен скопійований інтервал витягується за кількістю семплів (`atrim=start_sample`, а не через пошук за часом, округлення якого відрізняється між версіями ffmpeg) у сирий 24-бітний формат; 16-бітні джерела — це точно ті самі семпли, зсунуті у старшу частину слова, тобто та сама конвертація, яку повний рендеринг застосовує до свого 16-бітного міксдауну. Фінальна доріжка складається з інтервалів по порядку: скопійованих із цих файлів та відрендерених із WAV-міксдауну. Міксдаун пропускає 15-секундні фрагменти, що повністю лежать усередині скопійованих інтервалів.
+* **Звіт.** `stats.smartRender.audio` та завдання черги містять `audioCopiedSeconds` / `audioEncodedSeconds` і режим (`whole`, `spans`, `none`) із причинами; рядок черги додає `audio 8.0 s copied, 0.0 s encoded`.
+* Smart-експорти ProRes тепер записують 24-бітне PCM-аудіо, як і звичайний експорт ProRes (раніше вони отримували AAC).
+* Не копіюються: моно-джерела або моно-експорти, 5.1, інша частота дискретизації (копіювання не може виконувати ресемплінг), HE-AAC, MP3, Opus, float або 32-бітний PCM, аудіопотік, який не починається на початку файлу, а також вихідні файли, аудіо яких планувальник не може проаналізувати.
 
-## Pipeline
+## Конвеєр
 
 ```
 renderer                         main (ffmpeg sidecar)
@@ -90,67 +49,39 @@ frames (RGBA) between endRun --> ffmpeg rawvideo -> libx264/x265/VideoToolbox (s
 finish   ----------------------> ffmpeg -i video.ts -i audio.wav -c:v copy -c:a aac -video_track_timescale N out.mp4
 ```
 
-* Every run is MPEG-TS with `-output_ts_offset` pinning its first frame to the output frame grid (exact rationals: 29.97 is
-  30000/1001), so a byte-wise append is a valid, gap-free, duplicate-free concatenation. TS carries SPS/PPS in-band at every
-  key frame, so runs whose parameter sets differ from the camera's join without a decoder reset problem.
-* The re-encoded runs convert RGB to YUV with the source's matrix (BT.709 for untagged HD) in limited range and carry the
-  source's colour tags, so a copy/encode boundary does not shift colour.
-* Audio is copied (AAC packets, PCM spans) or re-rendered from the mixdown and encoded once in the final pass; see "Audio copy".
-* If the sources cannot be matched (10-bit, 4:2:2, full range, HDR, different colour tags between sources, a file ffmpeg cannot
-  read) the plan is declined and the export is a normal full re-encode; the reason is in the job's smart-render report
-  (`Smart render: 0% copied (reason)`), the export queue row and `list_export_jobs`.
-* ProRes cannot ride in MPEG-TS, so a ProRes job writes one MOV per run (`<tmp>.run<N>.mov`; copy runs are `-c copy` with
-  `-ss` half a frame past the wanted frame and `-avoid_negative_ts make_zero`, re-encoded runs use the export's ProRes
-  encoder and profile) and the final pass joins them with the concat demuxer (`-f concat -c:v copy`) next to the audio.
-* Sources are read in place when they came from a picked or dropped file (`webUtils.getPathForFile`); an in-memory Blob is
-  copied once to an app temp file for the export and deleted after. A file that no longer matches the imported Blob is
-  staged instead (see below).
+* Кожен прогін (run) — це MPEG-TS із `-output_ts_offset`, що прив'язує його перший кадр до сітки кадрів виходу (точні раціональні дроби: 29.97 — це 30000/1001), тому побайтове дописування утворює коректну конкатенацію без розривів і дублікатів. TS передає SPS/PPS у потоці на кожному ключовому кадрі, тому прогони, набори параметрів яких відрізняються від камерних, з'єднуються без проблем скидання декодера.
+* Перекодовані прогони конвертують RGB у YUV із матрицею джерела (BT.709 для HD без тегів) в обмеженому діапазоні та зберігають колірні теги джерела, щоб межа між копіюванням і кодуванням не зміщувала колір.
+* Аудіо копіюється (пакети AAC, інтервали PCM) або перерендеровується з міксдауну й кодується один раз на фінальному проході; див. «Копіювання аудіо».
+* Якщо джерела неможливо узгодити (10-біт, 4:2:2, повний діапазон, HDR, різні колірні теги між джерелами, файл, який ffmpeg не може прочитати), план відхиляється, і експорт виконується як звичайне повне перекодування; причина вказується у звіті smart-рендерингу завдання (`Smart render: 0% copied (reason)`), у рядку черги експорту та в `list_export_jobs`.
+* ProRes не може транспортуватися в MPEG-TS, тому завдання ProRes записує один MOV на кожен прогін (`<tmp>.run<N>.mov`; прогони копіювання використовують `-c copy` із `-ss` на пів кадру далі за потрібний кадр та `-avoid_negative_ts make_zero`, а перекодовані прогони використовують енкодер і профіль ProRes експорту), і фінальний прохід з'єднує їх через демуксер concat (`-f concat -c:v copy`) поруч з аудіо.
+* Джерела читаються напряму з місця розташування, якщо вони походять із вибраного або перетягнутого файлу (`webUtils.getPathForFile`); `Blob` у пам'яті копіюється один раз у тимчасовий файл застосунку на час експорту й видаляється після нього. Файл, який більше не відповідає імпортованому `Blob`, натомість підготовлюється (staged) окремо (див. нижче).
 
-## Changed-source guard
+## Захист від змінених джерел
 
-The plan is made from the Blob the project imported; ffmpeg copies from the file on disk. Every copy run is checked
-(`src/main/sidecar/source-guard.ts`, fingerprint rule in `packages/core/src/export/source-fingerprint.ts`):
+План формується за `Blob`, який імпортував проєкт; ffmpeg копіює з файлу на диску. Кожен прогін копіювання перевіряється (`src/main/sidecar/source-guard.ts`, правило відбитка в `packages/core/src/export/source-fingerprint.ts`):
 
-1. size equals the Blob's size,
-2. modification time equals the File's `lastModified` (2 s tolerance; not checked for a temp copy of an in-memory Blob),
-3. SHA-256 of the first and last 64 KiB equals the Blob's (whole file when it is under 128 KiB),
-4. a key frame really sits at the copy start (`ffmpeg -skip_frame nokey -ss <start> -vf showinfo`, one decoded frame), so a
-   file with a different GOP structure or key frame index cannot be cut at the plan's times.
+1. розмір дорівнює розміру `Blob`,
+2. час модифікації дорівнює `lastModified` об'єкта `File` (допуск 2 с; не перевіряється для тимчасової копії `Blob` із пам'яті),
+3. SHA-256 перших і останніх 64 КіБ дорівнює хешу `Blob` (усього файлу, якщо він менший за 128 КіБ),
+4. ключовий кадр справді розташований на початку копіювання (`ffmpeg -skip_frame nokey -ss <start> -vf showinfo`, один декодований кадр), тож файл з іншою структурою GOP або індексом ключових кадрів не може бути розрізаний за часовими мітками плану.
 
-Any miss throws `SOURCE_CHANGED: <path>: <reason>`; the renderer then stages a temp copy of the Blob and retries once. A
-change in the unsampled middle of the file with identical size, mtime and key frame index is not detected (it would need a
-full read of the source, which defeats the point of a stream copy).
+Будь-яка невідповідність викидає `SOURCE_CHANGED: <path>: <reason>`; після цього рендерер створює тимчасову копію `Blob` і повторює спробу один раз. Зміна в невибраній середині файлу за ідентичних розміру, mtime та індексу ключових кадрів не виявляється (для цього знадобилося б повне читання джерела, що зводить нанівець сенс потокового копіювання).
 
-## Output tags
+## Теги вихідного файлу
 
-HEVC is always written as `hvc1` (`-tag:v hvc1` on the final pass, also when every run is a stream copy of an `hev1`
-source) so QuickTime/Safari play it; `export-check --only smart-hevc` and `smart-render-sources.integration.test.ts` assert
-`codec_tag_string == hvc1` for MP4 and MOV.
+HEVC завжди записується як `hvc1` (`-tag:v hvc1` на фінальному проході, навіть коли кожен прогін є потоковою копією джерела `hev1`), щоб QuickTime/Safari могли його відтворювати; `export-check --only smart-hevc` та `smart-render-sources.integration.test.ts` перевіряють `codec_tag_string == hvc1` для MP4 та MOV.
 
-## Declined sources (reported, never silent)
+## Відхилені джерела (повідомляються, ніколи мовчки)
 
-10-bit, 4:2:2 / 4:4:4, HDR (PQ / HLG), BT.2020 and full-range sources are not copied. The export is a normal full re-encode
-and the report (`Smart render: 0% copied`, the export queue row, `list_export_jobs`) names the format, e.g.
-`clip.mov: source is 10-bit (HEVC Main 10); smart render copies 8-bit 4:2:0 SDR sources only`. The planner reads the
-profile from the stream (Main 10, High 10, High 4:2:2, range extensions) and the colour tags it can see; the ffmpeg probe
-at export time (`nativeProbeMismatch`) catches what only the SPS says: pixel format (`10-bit 4:2:2`), PQ/HLG transfer.
+Джерела 10-біт, 4:2:2 / 4:4:4, HDR (PQ / HLG), BT.2020 та повного діапазону не копіюються. Експорт виконується як звичайне повне перекодування, а звіт (`Smart render: 0% copied`, рядок черги експорту, `list_export_jobs`) називає формат, наприклад:
+`clip.mov: source is 10-bit (HEVC Main 10); smart render copies 8-bit 4:2:0 SDR sources only`. Планувальник зчитує профіль із потоку (Main 10, High 10, High 4:2:2, range extensions) і видимі колірні теги; проба ffmpeg під час експорту (`nativeProbeMismatch`) виявляє те, що вказано лише в SPS: формат пікселів (`10-bit 4:2:2`), передаточну характеристику PQ/HLG.
 
-## Checking it
+## Перевірка
 
-* `pnpm --filter @openreel/desktop test:run` (`smart-export.integration.test.ts` runs the whole join on real ffmpeg for BT.709,
-  BT.601 and HEVC sources).
-* `smart-render-sources.integration.test.ts` (real ffmpeg): ProRes join with `prores_ks` and VideoToolbox, copy-only ProRes
-  is the source's packets, the guard (mtime, tail hash, truncation, wrong key frame), hvc1 on a copied `hev1` stream,
-  10-bit / 4:2:2 / HDR probe messages. `packages/core/src/export/smart-render-real-sources.test.ts` scans and plans real files.
-* `node scripts/export-check.mjs --only smart,smart-hevc,smart-prores,smart-decline` in real Electron: exports a lightly edited timeline with and without
-  smart render and asserts frame count, first pts, frame spacing, strictly increasing DTS, key frames at the run starts, decode
-  and seek decodes, bit-exact copied frames and PSNR of re-encoded frames against the full re-encode.
-* CI: `.github/workflows/desktop-readiness.yml`, job `suites` (macOS), runs all of the above plus the Electron and ingest
-  suites; it sets `OPENREEL_REQUIRE_SIDECAR=1` so a missing sidecar fails instead of skipping the real-ffmpeg tests.
-* `smart-render-audio.integration.test.ts` (real ffmpeg): AAC whole copy and mid-stream copy with pre-roll are bit-identical to the source
-  decode and as long as a full render, with the same stream start and packet times; a 2112-sample encoder delay; a noise-substitution stream
-  declined mid-stream; PCM spans joined with a rendered mixdown are bit-identical to the full render of the same mixdown and a 24-bit source
-  keeps its 24 bits. `packages/core/src/export/smart-render-audio.test.ts` covers the planner.
-* `node scripts/export-check.mjs --only smart-timing --minutes 10` times a 10-minute 1280x720 timeline.
-* `node scripts/export-check.mjs --only smart-4k` times a 2-minute 3840x2160 H.264 timeline (three razor cuts, one effect) with and
-  without smart render and runs the frame-accuracy assertions on the result; `smart-render-tail.integration.test.ts` checks the partial-GOP copy.
+* `pnpm --filter @openreel/desktop test:run` (`smart-export.integration.test.ts` запускає повне зшивання на реальному ffmpeg для джерел BT.709, BT.601 та HEVC).
+* `smart-render-sources.integration.test.ts` (реальний ffmpeg): зшивання ProRes із `prores_ks` і VideoToolbox, ProRes лише з копіюванням зберігає пакети джерела, захист джерел (mtime, хеш хвоста, обрізання, хибний ключовий кадр), `hvc1` на скопійованому потоці `hev1`, повідомлення проби 10-біт / 4:2:2 / HDR. `packages/core/src/export/smart-render-real-sources.test.ts` сканує та планує реальні файли.
+* `node scripts/export-check.mjs --only smart,smart-hevc,smart-prores,smart-decline` у реальному Electron: експортує злегка відредагований таймлайн зі smart-рендерингом і без нього та перевіряє кількість кадрів, перший pts, інтервали між кадрами, строго зростаючий DTS, ключові кадри на початку прогонів, декодування й декодування при перемотуванні (seek), побітову точність скопійованих кадрів і PSNR перекодованих кадрів відносно повного перекодування.
+* CI: `.github/workflows/desktop-readiness.yml`, завдання `suites` (macOS), запускає все перелічене вище, а також набори тестів Electron та ingest; встановлює `OPENREEL_REQUIRE_SIDECAR=1`, щоб відсутній sidecar спричиняв збій замість пропуску тестів із реальним ffmpeg.
+* `smart-render-audio.integration.test.ts` (реальний ffmpeg): повне копіювання AAC та копіювання всередині потоку з pre-roll є побітово ідентичними декодуванню джерела й мають таку саму тривалість, як повний рендеринг, із тим самим початком потоку та часом пакетів; затримка енкодера у 2112 семплів; відхилення потоку з підстановкою шуму всередині потоку; інтервали PCM, з'єднані з відрендереним міксдауном, є побітово ідентичними повному рендерингу того самого міксдауну, а 24-бітне джерело зберігає свої 24 біти. `packages/core/src/export/smart-render-audio.test.ts` покриває планувальник.
+* `node scripts/export-check.mjs --only smart-timing --minutes 10` заміряє час для 10-хвилинного таймлайну 1280x720.
+* `node scripts/export-check.mjs --only smart-4k` заміряє час для 2-хвилинного таймлайну H.264 3840x2160 (три прямі розрізи, один ефект) зі smart-рендерингом і без нього та запускає перевірки покадрової точності результату; `smart-render-tail.integration.test.ts` перевіряє копіювання неповних GOP.

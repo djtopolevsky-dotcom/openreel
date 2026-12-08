@@ -1,9 +1,11 @@
 import { languageStore, type Locale } from "./index";
+import { ukCore } from "./uk-core";
 import { zhCNCore } from "./zh-CN-core";
 
 type Dictionary = Record<string, string>;
 const PLACEHOLDER = /\{(\w+)\}/g;
 const loaders: Record<Exclude<Locale, "en">, () => Promise<Dictionary>> = {
+  uk: async () => (await import("./uk")).uk,
   "zh-CN": async () => (await import("./zh-CN")).zhCN,
   cs: async () => (await import("./cs.json")).default,
   fr: async () => (await import("./fr.json")).default,
@@ -13,7 +15,7 @@ const loaders: Record<Exclude<Locale, "en">, () => Promise<Dictionary>> = {
 const cached = new Map<Locale, Dictionary>();
 const pending = new Map<Locale, Promise<void>>();
 
-export async function loadDictionary(locale: Locale = "zh-CN"): Promise<void> {
+export async function loadDictionary(locale: Locale = "uk"): Promise<void> {
   if (locale === "en" || cached.has(locale)) return;
   let request = pending.get(locale);
   if (!request) {
@@ -47,7 +49,7 @@ export function translate(
   source: string,
   vars?: Record<string, string | number>,
 ): string {
-  const dictionary = cached.get(locale) ?? (locale === "zh-CN" ? zhCNCore : undefined);
+  const dictionary = cached.get(locale) ?? (locale === "uk" ? ukCore : locale === "zh-CN" ? zhCNCore : undefined);
   const template = dictionary && Object.prototype.hasOwnProperty.call(dictionary, source)
     ? dictionary[source] : source;
   if (!vars) return template;

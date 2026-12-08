@@ -1,4 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 
+const { initLanguage } = await import("@openreel/i18n");
 const { loadDictionary } = await import("@openreel/i18n/translate");
-await Promise.all((["zh-CN", "vi", "tr", "fr", "cs"] as const).map(loadDictionary));
+await Promise.all((["uk", "zh-CN", "vi", "tr", "fr", "cs"] as const).map(loadDictionary));
+initLanguage({ storage: null, forcedLocale: "en" });

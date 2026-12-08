@@ -1,73 +1,73 @@
-# Real-time collaboration
+# Спільна робота в реальному часі
 
-Several people edit one OpenReel project at the same time. Open **File > Collaborate…** (shift-cmd-J; the toolbar button next to Share shows the connection state). Start a session to get an *editor* link and a *view-only* link; send either to a teammate, who pastes it into the same dialog or opens it. Joining replaces the project they have open (it is saved first). Media files are never uploaded: each person relinks their own copy of the footage (media arrive as placeholders carrying name, size and modified time, the same hints the project already uses for relinking).
+Кілька людей редагують один проєкт OpenReel одночасно. Відкрийте **File > Collaborate…** (shift-cmd-J; кнопка на панелі інструментів поруч із Share показує стан з'єднання). Почніть сеанс, щоб отримати посилання *для редактора* (*editor*) та *лише для перегляду* (*view-only*); надішліть будь-яке з них колезі, який вставить його в це саме діалогове вікно або просто відкриє. Приєднання замінює відкритий у нього проєкт (перед цим він зберігається). Медіафайли ніколи не завантажуються на сервер: кожен учасник повторно прив'язує власну копію вихідних матеріалів (медіа надходять як заповнювачі з назвою, розміром та часом зміни — тими самими підказками, які проєкт уже використовує для повторного прив'язування).
 
-## How it works
+## Як це працює
 
-The unit of sync is the core undoable **action**. Every local edit, undo and redo is published as an *op* (one or more actions). A Durable Object per project room puts all ops into one total order; every client applies that same sequence through the same `ActionExecutor`, so all copies converge.
+Одиницею синхронізації є базова **дія** (**action**), яку можна скасувати. Кожне локальне редагування, скасування (undo) та повторне виконання (redo) публікується як *операція* (*op*, одна або кілька дій). Durable Object для кожної кімнати проєкту впорядковує всі операції в єдину загальну послідовність; кожен клієнт застосовує цю саму послідовність через той самий `ActionExecutor`, тому всі копії сходяться до однакового стану.
 
 ```
  editor ──op──▶ ProjectRoom (Durable Object, RoomCore) ──sequenced op──▶ every editor/viewer
 ```
 
-| Piece | Where | Role |
+| Компонент | Розташування | Роль |
 | --- | --- | --- |
-| `RoomCore` | `packages/collab/src/room-core.ts` | Pure sequencing, conflict check, soft locks, presence, snapshot + log retention. |
-| `CollabEngine` | `packages/collab/src/client-engine.ts` | Client protocol: pending ops, base/live copies, rebase, reconnect. |
-| `computeTouches` | `packages/collab/src/touches.ts` | Which entities an op writes (conflict keys) and which bin/sequence it edits (lock keys). |
-| `ProjectRoom` | `apps/cloud/src/collab/room-do.ts` | Durable Object: hibernatable WebSockets, invite-key check, storage. |
-| Routes | `apps/cloud/src/collab/routes.ts` | `POST /v1/collab/rooms`, `GET /v1/collab/rooms/:id/ws`. |
-| Session + host | `apps/web/src/services/collab/` | Socket, reconnect, presence feed; applies remote actions to the project store. |
-| UI | `CollaborationDialog`, `CollaboratorAvatars`, `timeline/RemotePresence` | Dialog, avatars, remote playheads and selections. |
+| `RoomCore` | `packages/collab/src/room-core.ts` | Чисте впорядкування, перевірка конфліктів, м'які блокування, присутність (presence), збереження знімків та журналу операцій. |
+| `CollabEngine` | `packages/collab/src/client-engine.ts` | Клієнтський протокол: операції в очікуванні, базова та актуальна (base/live) копії, перебазування (rebase), повторне підключення. |
+| `computeTouches` | `packages/collab/src/touches.ts` | Визначає, які сутності змінює операція (ключі конфліктів) та який бін або секвенцію вона редагує (ключі блокування). |
+| `ProjectRoom` | `apps/cloud/src/collab/room-do.ts` | Durable Object: WebSocket-з'єднання з підтримкою гібернації, перевірка ключів запрошення, сховище. |
+| Маршрути | `apps/cloud/src/collab/routes.ts` | `POST /v1/collab/rooms`, `GET /v1/collab/rooms/:id/ws`. |
+| Сеанс + хост | `apps/web/src/services/collab/` | Сокет, повторне підключення, потік даних присутності; застосовує віддалені дії до сховища проєкту. |
+| Інтерфейс (UI) | `CollaborationDialog`, `CollaboratorAvatars`, `timeline/RemotePresence` | Діалогове вікно, аватари, віддалені індикатори відтворення (playheads) та виділення. |
 
-`ActionExecutor` gained `applyRemote()` (apply a sequenced action with no history entry) and `ActionHistory` gained `subscribeApplied()` / `discard()`. Ids the executor generates (new tracks, split halves, markers, effects, subtitles, transitions) are derived from the action id, so every machine creates identical entities.
+`ActionExecutor` отримав метод `applyRemote()` (застосування впорядкованої дії без запису в історію), а `ActionHistory` — методи `subscribeApplied()` / `discard()`. Ідентифікатори, які генерує виконавець (нові доріжки, частини розрізаних кліпів, маркери, ефекти, субтитри, переходи), формуються з ідентифікатора дії, тому кожна машина створює ідентичні сутності.
 
-### Undo
+### Скасування (Undo)
 
-Remote actions never enter your undo stack, and your undo never undoes someone else's work: undo applies *your* inverse action, which is published as a new op like any edit. If a collaborator has since changed the same item, that op is rejected like any other conflicting edit: you get a notice and the change is rolled back on screen (the history entry itself is not restored, so a following redo may report nothing to do).
+Віддалені дії ніколи не потрапляють до вашого стеку скасувань, і ваше скасування ніколи не скасовує чужу роботу: undo застосовує *вашу* зворотну дію, яка публікується як нова операція, так само як будь-яке інше редагування. Якщо співавтор за цей час змінив той самий елемент, цю операцію буде відхилено, як і будь-яку іншу конфліктну зміну: ви отримаєте сповіщення, а зміна відкотиться на екрані (сам запис в історії не відновлюється, тож наступне повторення дії (redo) може повідомити, що немає чого повторювати).
 
-### Conflicts: rebase or reject
+### Конфлікти: перебазування або відхилення
 
-Each client keeps two copies: **base** (the server-confirmed state) and the **live** project you see (base plus your unconfirmed edits). When a remote op arrives while you have unconfirmed edits, base advances and live is rebuilt as *base + your pending edits replayed* ("rebase"). Every client runs the same ordered sequence against the same state, so results are identical.
+Кожен клієнт зберігає дві копії: **base** (підтверджений сервером стан) та **live** — проєкт, який ви бачите (base плюс ваші непідтверджені редагування). Коли надходить віддалена операція, поки у вас є непідтверджені редагування, стан base оновлюється, а live перебудовується як *base + повторне застосування ваших операцій в очікуванні* («перебазування», rebase). Кожен клієнт виконує ту саму впорядковану послідовність над тим самим станом, тому результати ідентичні.
 
-The room decides which concurrent edits may enter the sequence. An op carries `baseSeq` (the last sequence its author had seen) and the entity keys it writes. The room **rejects** it if any op sequenced after `baseSeq` by *someone else* writes an overlapping key:
+Кімната вирішує, які одночасні редагування можуть потрапити до послідовності. Операція містить `baseSeq` (останній порядковий номер, який бачив її автор) і ключі сутностей, у які вона здійснює запис. Кімната **відхиляє** її, якщо будь-яка операція, впорядкована після `baseSeq` *іншим учасником*, записує в ключ, що перетинається:
 
-- Editing a clip also writes that clip's **track**, because overlap and ripple outcomes depend on order. Two people cannot concurrently change clips on the *same track*; different tracks proceed in parallel.
-- Media and bin edits write the media item (and bin tree if replaced).
-- Project-wide replacements (`project/applyEditSnapshot`, `project/create`) conflict with everything concurrent.
-- Edits that touch nothing shared (adding a marker, adding a track) never conflict.
+- Редагування кліпу також виконує запис у **доріжку** цього кліпу, оскільки результати накладання та зсуву (ripple) залежать від порядку. Двоє людей не можуть одночасно змінювати кліпи на *одній і тій самій доріжці*; зміни на різних доріжках виконуються паралельно.
+- Редагування медіа та бінів записують у медіаелемент (а також у дерево бінів, якщо воно замінюється).
+- Заміни на рівні всього проєкту (`project/applyEditSnapshot`, `project/create`) конфліктують з усіма одночасними змінами.
+- Редагування, які не зачіпають нічого спільного (додавання маркера, додавання доріжки), ніколи не конфліктують.
 
-A rejected op is removed from your live project, dropped from your undo stack, and you get a notice. If a *sequenced* op later stops applying on your copy (for example its target was deleted by an earlier op), it is a deterministic no-op on every machine and the author is told.
+Відхилена операція видаляється з вашого поточного (live) проєкту, вилучається зі стеку скасувань, і ви отримуєте сповіщення. Якщо *впорядкована* операція згодом перестає застосовуватися до вашої копії (наприклад, її цільовий об'єкт було видалено попередньою операцією), вона стає детермінованою порожньою операцією (no-op) на кожній машині, а автор отримує відповідне повідомлення.
 
-### Offline
+### Автономний режим (Offline)
 
-Edits made while disconnected are kept as pending ops and shown as "waiting to sync". On reconnect the client asks for what it missed (log tail since its last sequence, or a snapshot) and resends pending ops with their *original* `baseSeq`. They are merged if nothing conflicts and rejected with a notice if they do. Ops are idempotent by id, so an op whose acknowledgement was lost is never applied twice. If the room has compacted its history past your last sync (it keeps about the last 500 ops), the offline edits are rejected as **stale** and you receive the current shared project.
+Редагування, зроблені під час відключення, зберігаються як операції в очікуванні та відображаються зі статусом «waiting to sync» («очікує синхронізації»). Після повторного підключення клієнт запитує те, що пропустив (хвіст журналу з моменту його останнього порядкового номера або знімок стану), і повторно надсилає операції в очікуванні з їхнім *початковим* `baseSeq`. Вони об'єднуються, якщо немає конфліктів, або відхиляються зі сповіщенням у разі конфлікту. Операції ідемпотентні за своїм id, тому операція, підтвердження якої було втрачено, ніколи не застосовується двічі. Якщо кімната вже стиснула свою історію далі за вашу останню синхронізацію (вона зберігає приблизно останні 500 операцій), офлайн-редагування відхиляються як **застарілі** (**stale**), і ви отримуєте поточний спільний проєкт.
 
-### Soft locks
+### М'які блокування
 
-A person can lock a **bin** or the **active sequence** (dialog > Soft locks). While locked, other editors' ops that edit it are rejected with "locked by NAME"; the holder keeps editing. Locks are *soft*: anyone can **take over**, locks expire after two idle minutes, and they survive a 20 second disconnect. Viewers cannot lock.
+Учасник може заблокувати **бін** або **активну секвенцію** (діалогове вікно > Soft locks). Поки об'єкт заблоковано, операції інших редакторів, які його змінюють, відхиляються з повідомленням «locked by NAME»; власник блокування продовжує редагування. Блокування є *м'якими*: будь-хто може **перехопити керування** (**take over**), блокування автоматично знімаються через дві хвилини простою та зберігаються при розриві з'єднання тривалістю до 20 секунд. Глядачі не можуть встановлювати блокування.
 
-### Presence
+### Присутність (Presence)
 
-Each client publishes its playhead, selection and active sequence (throttled to 10 per second). Collaborators appear as avatars in the toolbar, as coloured playheads with name flags on the timeline, and as a coloured ring on clips they have selected.
+Кожен клієнт публікує позицію індикатора відтворення (playhead), виділення та активну секвенцію (із частотою, обмеженою до 10 разів на секунду). Співавтори відображаються у вигляді аватарів на панелі інструментів, кольорових індикаторів відтворення з мітками імен на таймлайні та кольорової рамки навколо вибраних ними кліпів.
 
-### Resync and storage
+### Повторна синхронізація та сховище
 
-The room stores a snapshot plus an op log in Durable Object storage after every change, so an evicted object resumes exactly. Past 1,000 ops the room asks a client for a snapshot of its confirmed state and trims the log. A sequence gap on the client triggers a resync from its last confirmed sequence.
+Кімната зберігає знімок стану та журнал операцій у сховищі Durable Object після кожної зміни, тож вивантажений із пам'яті об'єкт відновлює роботу з точністю до стану. Після досягнення 1 000 операцій кімната запитує в клієнта знімок його підтвердженого стану та обрізає журнал. Розрив у послідовності на боці клієнта запускає повторну синхронізацію з його останнього підтвердженого порядкового номера.
 
-## Security model
+## Модель безпеки
 
-- A room is a **capability**. `POST /v1/collab/rooms` (requires an identity, rate limited to 20 per hour) returns a room id and two random 192-bit keys, one for editors and one for view-only guests. Only SHA-256 hashes are stored. Anyone holding a key can join with that role; there are no accounts inside a room.
-- Keys travel in the invite link's **fragment** (`#/editor?collab=…&ck=…`), which browsers never send to servers, and in the first WebSocket message, never in a URL or query string. The app removes the fragment from the address bar when it opens.
-- Roles are enforced **on the server**: a view-only key cannot send ops, locks or snapshots whatever a modified client does. The viewer's own editor is also made read-only.
-- The WebSocket handshake rejects browser origins outside the API's allow-list (cross-site socket hijacking); non-browser clients have no `Origin`. The user id forwarded to the room comes from the API's own auth, never from a client-supplied header.
-- **The server does not validate actions.** It sequences and routes them. Any editor can send any action, and `touches` are declared by the author, so an editor can bypass conflict checks or lock checks for their own ops. Editor invites should go only to people you trust with the project.
-- The auth in `apps/cloud` is still the existing dev shim (`Authorization: Bearer <id>`); swap `getIdentity` for real verification before relying on identities. The shared transport must be `wss://` (the production API is).
-- Message size is capped at 8 MB (the initial project upload is the largest message). A single edit larger than about 900 KB (for example a whole-project replacement) is rejected as `invalid`, because each op is one storage value.
-- An invite link may name another server (`cs=`). The confirmation names that server, and a joiner never uploads the project they have open: only the person who started a session can seed an empty room, so a hostile server cannot ask a joiner for their project.
-- A client id cannot be taken over by a member with a different role, so a viewer cannot evict or impersonate an editor. Editors still trust each other completely.
-- Hibernation: each socket's attachment carries its member (id, role, name, colour), so a woken Durable Object re-registers surviving sockets instead of answering "send hello first". Verified with a fake `DurableObjectState`, not on workerd.
+- Кімната є **об'єктом доступу за ключем (capability)**. Запит `POST /v1/collab/rooms` (вимагає ідентифікації, з обмеженням частоти до 20 запитів на годину) повертає ідентифікатор кімнати та два випадкові 192-бітні ключі — один для редакторів і один для гостей лише з правом перегляду. Зберігаються лише їхні SHA-256 хеші. Будь-хто, хто має ключ, може приєднатися з відповідною роллю; усередині кімнати облікових записів немає.
+- Ключі передаються у **фрагменті** посилання-запрошення (`#/editor?collab=…&ck=…`), який браузери ніколи не надсилають на сервери, а також у першому повідомленні WebSocket — і ніколи в URL або рядку запиту. Застосунок видаляє фрагмент з адресного рядка одразу після відкриття.
+- Ролі примусово контролюються **на сервері**: ключ лише для перегляду не може надсилати операції, блокування чи знімки стану, хоч би що робив модифікований клієнт. Редактор самого глядача також переводиться в режим лише для читання.
+- Під час встановлення WebSocket-з'єднання відхиляються браузерні джерела (origins), що не входять до списку дозволених в API (захист від міжсайтового перехоплення сокетів); небраузерні клієнти не передають заголовок `Origin`. Ідентифікатор користувача, що передається до кімнати, береться з власної системи автентифікації API, а не із заголовка, наданого клієнтом.
+- **Сервер не валідує дії.** Він лише впорядковує та маршрутизує їх. Будь-який редактор може надіслати будь-яку дію, а поле `touches` оголошується самим автором, тому редактор може обійти перевірку конфліктів або блокувань для власних операцій. Запрошення з правами редактора слід надсилати лише тим людям, яким ви довіряєте цей проєкт.
+- Автентифікація в `apps/cloud` досі використовує наявну заглушку для розробки (`Authorization: Bearer <id>`); замініть `getIdentity` на справжню перевірку, перш ніж покладатися на ідентифікатори користувачів. Спільний транспорт обов'язково має використовувати `wss://` (як і працює продакшн-API).
+- Розмір повідомлення обмежено до 8 MB (початкове завантаження проєкту є найбільшим повідомленням). Окрема операція редагування розміром понад ~900 KB (наприклад, повна заміна проєкту) відхиляється зі статусом `invalid`, оскільки кожна операція зберігається як одне значення у сховищі.
+- Посилання-запрошення може вказувати інший сервер (`cs=`). У вікні підтвердження відображається назва цього сервера, і учасник, який приєднується, ніколи не завантажує свій відкритий проєкт: заповнити порожню кімнату може лише той, хто розпочав сеанс, тож зловмисний сервер не зможе вимагати проєкт в учасника, що приєднується.
+- Ідентифікатор клієнта не може бути перехоплений учасником з іншою роллю, тому глядач не може витіснити редактора або видавати себе за нього. Водночас редактори все одно повністю довіряють одне одному.
+- Гібернація: вкладення (attachment) кожного сокета містить дані його учасника (id, role, name, colour), тому пробуджений Durable Object повторно реєструє вцілілі сокети замість відповіді «send hello first». Перевірено за допомогою імітації `DurableObjectState`, а не безпосередньо на workerd.
 
-## Not deployed
+## Ще не розгорнуто
 
-Nothing here has been deployed. `apps/cloud/wrangler.jsonc` declares the `COLLAB_ROOMS` Durable Object (SQLite-backed `ProjectRoom`) and a `v1-collab-rooms` migration, which take effect on the next `pnpm deploy`.
+Нічого з описаного вище ще не розгорнуто. Файл `apps/cloud/wrangler.jsonc` оголошує Durable Object `COLLAB_ROOMS` (`ProjectRoom` на базі SQLite) та міграцію `v1-collab-rooms`, які набудуть чинності під час наступного запуску `pnpm deploy`.

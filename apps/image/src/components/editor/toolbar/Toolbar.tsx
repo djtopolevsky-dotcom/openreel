@@ -180,7 +180,7 @@ function ToolGroupButton({
             ? 'bg-primary text-primary-foreground shadow-sm'
             : 'text-muted-foreground hover:text-foreground hover:bg-accent'
         }`}
-        title={`${currentTool.label}${currentTool.shortcut ? ` (${currentTool.shortcut})` : ''}`}
+        title={`${t(currentTool.label)}${currentTool.shortcut ? ` (${currentTool.shortcut})` : ''}`}
       >
         <Icon size={18} />
       </button>
@@ -200,7 +200,7 @@ function ToolGroupButton({
             ? 'bg-primary text-primary-foreground shadow-sm'
             : 'text-muted-foreground hover:text-foreground hover:bg-accent'
         }`}
-        title={(currentTool.shortcut ? t("{label} ({shortcut}) - Right-click for more", { label: currentTool.label, shortcut: String(currentTool.shortcut) }) : t("{label} - Right-click for more", { label: currentTool.label }))}
+        title={(currentTool.shortcut ? t("{label} ({shortcut}) - Right-click for more", { label: t(currentTool.label), shortcut: String(currentTool.shortcut) }) : t("{label} - Right-click for more", { label: t(currentTool.label) }))}
       >
         <Icon size={18} />
         <span

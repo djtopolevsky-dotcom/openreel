@@ -100,6 +100,13 @@
 .editor-resizer:hover {
   background: var(--accent);
 }
+.workspace-rail-shell {
+  height: 100%;
+  flex-shrink: 0;
+}
+.workspace-rail-shell[data-liquid-glass]:not([data-liquid-glass="off"]) .workspace-rail {
+  background: transparent;
+}
 .workspace-rail {
   width: 53px;
   height: 100%;
@@ -251,6 +258,12 @@
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
+}
+.workspace-mode[data-liquid-glass]:not([data-liquid-glass="off"]) {
+  background: transparent;
+}
+[data-liquid-glass]:not([data-liquid-glass="off"]) .app-toast {
+  background: transparent;
 }
 .workspace-mode {
   display: flex;
@@ -3271,7 +3284,13 @@ button.workspace-track-badge:hover {
     justify-content: space-between;
     gap: 5px;
   }
-  .workspace-mode {
+  .workspace-mode[data-liquid-glass]:not([data-liquid-glass="off"]) {
+  background: transparent;
+}
+[data-liquid-glass]:not([data-liquid-glass="off"]) .app-toast {
+  background: transparent;
+}
+.workspace-mode {
     padding: 2px;
     gap: 0;
   }

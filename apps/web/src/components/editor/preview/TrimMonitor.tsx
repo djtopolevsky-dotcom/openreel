@@ -136,16 +136,16 @@ const TrimMonitorView: React.FC = () => {
               role="radio"
               aria-checked={mode === m}
               data-testid={`trim-monitor-mode-${m}`}
-              title={MODE_HINTS[m]}
+              title={t(MODE_HINTS[m])}
               className={`${buttonClass} ${mode === m ? "!border-amber-300 !bg-amber-400/30" : ""}`}
               onClick={() => report(setTrimMonitorMode(m))}
             >
-              {TRIM_MONITOR_MODE_LABELS[m]}
+              {t(TRIM_MONITOR_MODE_LABELS[m])}
             </button>
           ))}
         </div>
         {mode === "slip" || mode === "slide" ? (
-          <div className="flex items-center gap-1" role="radiogroup" aria-label={t("{value} target", { value: TRIM_MONITOR_MODE_LABELS[mode] })}>
+          <div className="flex items-center gap-1" role="radiogroup" aria-label={t("{value} target", { value: t(TRIM_MONITOR_MODE_LABELS[mode]) })}>
             {(["outgoing", "incoming"] as const).map((s) => (
               <button
                 key={s}

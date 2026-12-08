@@ -6,6 +6,7 @@ import { useAIConnectionStore } from "../../stores/ai-connection-store";
 import { useEditorWorkspaceStore } from "../../stores/editor-workspace-store";
 import { DesktopExportButton } from "../../desktop/editor/DesktopExportButton";
 import { WindowControls } from "../../desktop/shell/WindowControls";
+import { LiquidSurface } from "../ui/LiquidSurface";
 import { Button as ShadcnButton, Input } from "@openreel/ui";
 import { EditorHeaderIcon } from "./EditorHeaderIcon";
 import { EditorExportControl } from "./EditorExportControl";
@@ -316,10 +317,12 @@ export const Toolbar: React.FC = () => {
         <WorkspaceSaveStatus />
       </div>
       <div className="workspace-actions">
-        <div role="group" aria-label={t("Editing mode")} className="workspace-mode">
-          <ShadcnButton variant="ghost" aria-pressed={!aiMode} onClick={() => useUIStore.getState().setPanelVisible("agentChat", false)}>{t("Manual")}</ShadcnButton>
-          <ShadcnButton variant="ghost" aria-pressed={aiMode} onClick={() => { const c = useAIConnectionStore.getState(); if (!c.model.trim() || (!c.apiKey && c.provider !== "compatible")) useEditorWorkspaceStore.getState().setAIConnectionOpen(true); else useUIStore.getState().setPanelVisible("agentChat", true); }}><EditorHeaderIcon kind="ai" /> {t("AI assist")}</ShadcnButton>
-        </div>
+        <LiquidSurface role="group" aria-label={t("Editing mode")} className="workspace-mode" borderRadius={10} liquidPress>
+          <div className="workspace-mode-inner flex items-center gap-[2px]">
+            <ShadcnButton variant="ghost" aria-pressed={!aiMode} onClick={() => useUIStore.getState().setPanelVisible("agentChat", false)}>{t("Manual")}</ShadcnButton>
+            <ShadcnButton variant="ghost" aria-pressed={aiMode} onClick={() => { const c = useAIConnectionStore.getState(); if (!c.model.trim() || (!c.apiKey && c.provider !== "compatible")) useEditorWorkspaceStore.getState().setAIConnectionOpen(true); else useUIStore.getState().setPanelVisible("agentChat", true); }}><EditorHeaderIcon kind="ai" /> {t("AI assist")}</ShadcnButton>
+          </div>
+        </LiquidSurface>
         <div className="workspace-history">
           <ShadcnButton variant="ghost" size="icon" aria-label={t("Undo")} onClick={() => void useProjectStore.getState().undo()}><EditorHeaderIcon kind="undo" /></ShadcnButton>
           <ShadcnButton variant="ghost" size="icon" aria-label={t("Redo")} onClick={() => void useProjectStore.getState().redo()}><EditorHeaderIcon kind="redo" /></ShadcnButton>

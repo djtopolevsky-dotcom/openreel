@@ -1,66 +1,48 @@
-# Motion Creator rigging pipeline
+# Конвеєр ригінгу Motion Creator
 
-OpenReel needs a real DCC-backed pipeline for high quality 3D character work.
-Static GLB placement is enough for props and environments, but a waving
-astronaut, walk cycle, hand pose, or camera-aware character performance needs
-armatures, animation clips, inverse kinematics, and retargeting.
+OpenReel потребує повноцінного конвеєра на базі DCC-інструментів для якісної роботи з 3D-персонажами. Статичного розміщення GLB достатньо для реквізиту та оточення, але астронавт, що махає рукою, цикл ходьби, поза кисті або гра персонажа з урахуванням положення камери вимагають арматур (скелетів), анімаційних кліпів, інверсної кінематики та ретаргетингу.
 
-## Current implementation
+## Поточна реалізація
 
-- Desktop main process probes Blender as the rigging backend.
-- Probe order is environment override, bundled resource, then common system
-  installs.
-- Renderer exposes `window.openreel.rigging.probeBackend()`.
-- Agents can call the read-only MCP tool `probe_rigging_backend`.
-- Agents can call the read-only MCP tool `inspect_3d_model` to report GLB/glTF
-  meshes, materials, textures, animation clips, armature/bones, bounds,
-  warnings, and suggested next tools before editing or rigging a model.
-- Agents can call the MCP tool `rig_humanoid_model` to run Blender headlessly,
-  import a GLB/glTF model, preserve or create a humanoid armature scaffold,
-  attempt automatic mesh weights, and export a rigged GLB.
-- Motion Creator can play GLB/glTF animation clips on `scene3d` model objects
-  via the MCP `set_model_animation` tool and the `MotionObject3D.animation`
-  timeline binding.
-- Animated/skinned model instances are cloned with independent skeleton state.
-- Packaged builds have a stable optional resource slot at
-  `resources/rigging/blender/<platform>-<arch>/`.
+- Головний процес десктопного застосунку перевіряє наявність Blender як бекенду ригінгу.
+- Порядок пошуку: перевизначення через змінну середовища, вбудований ресурс, потім стандартні системні шляхи встановлення.
+- Процес рендерингу надає `window.openreel.rigging.probeBackend()`.
+- Агенти можуть викликати MCP-інструмент лише для читання `probe_rigging_backend`.
+- Агенти можуть викликати MCP-інструмент лише для читання `inspect_3d_model`, щоб отримати звіт про меші GLB/glTF, матеріали, текстури, анімаційні кліпи, арматуру/кістки, межі (bounds), попередження та рекомендовані наступні інструменти перед редагуванням або ригінгом моделі.
+- Агенти можуть викликати MCP-інструмент `rig_humanoid_model` для запуску Blender у headless-режимі, імпорту моделі GLB/glTF, збереження або створення заготовки гуманоїдної арматури, спроби автоматичного призначення ваг меша та експорту ригнутого GLB.
+- Motion Creator може відтворювати анімаційні кліпи GLB/glTF на об'єктах моделей `scene3d` за допомогою MCP-інструмента `set_model_animation` та прив'язки до таймлайну `MotionObject3D.animation`.
+- Екземпляри анімованих/скінованих моделей клонуються з незалежним станом скелета.
+- Зібрані пакети мають стабільний опціональний слот ресурсів за шляхом `resources/rigging/blender/<platform>-<arch>/`.
 
-## Backend contract
+## Контракт бекенду
 
-Blender is the first backend because it can run headlessly, execute Python jobs,
-import/export GLB/glTF, create or edit armatures, bake animations, and perform
-cleanup without forcing the user into a manual Blender session.
+Blender став першим бекендом, оскільки він може працювати в headless-режимі, виконувати Python-завдання, імпортувати/експортувати GLB/glTF, створювати або редагувати арматури, запікати анімації та виконувати очищення сцени без потреби залучати користувача до ручної сесії в Blender.
 
-Backend jobs should be deterministic files-in/files-out tasks:
+Завдання бекенду мають бути детермінованими операціями формату files-in/files-out:
 
-1. Import the source GLB/glTF into a temporary Blender scene.
-2. Normalize units, transforms, pivots, materials, and texture paths.
-3. Inspect meshes, skeletons, bones, vertex groups, and animation clips.
-4. Create or repair an armature when the asset has no usable rig.
-5. Retarget motion clips onto the armature.
-6. Bake IK/procedural edits into animation clips.
-7. Export a runtime-ready GLB.
-8. Validate the exported GLB before Motion Creator imports it.
+1. Імпортувати вихідний файл GLB/glTF у тимчасову сцену Blender.
+2. Нормалізувати одиниці виміру, трансформації, опорні точки (півоти), матеріали та шляхи до текстур.
+3. Перевірити меші, скелети, кістки, групи вершин та анімаційні кліпи.
+4. Створити або виправити арматуру, якщо асет не має придатного ригу.
+5. Зробити ретаргетинг кліпів руху на арматуру.
+6. Запекти редагування IK/процедурних параметрів в анімаційні кліпи.
+7. Експортувати готовий до використання в рантаймі GLB.
+8. Провалідувати експортований GLB перед його імпортом у Motion Creator.
 
-## MCP tools still needed
+## MCP-інструменти, які ще потрібно реалізувати
 
-- `retarget_animation_clip`: apply a source motion clip to a target rig.
-- `set_bone_pose`: keyframe direct bone transforms for short edits.
-- `set_ik_target`: keyframe hands, feet, head, and look-at controls.
-- `optimize_3d_model`: prune, dedupe, compress, and resize textures.
-- `export_rigged_model`: persist the final GLB as a reusable project asset.
+- `retarget_animation_clip`: застосувати вихідний кліп руху до цільового ригу.
+- `set_bone_pose`: створити ключові кадри для прямих трансформацій кісток під час коротких редагувань.
+- `set_ik_target`: створити ключові кадри для кистей, стоп, голови та контролерів погляду (look-at).
+- `optimize_3d_model`: видалити зайві дані, усунути дублікати, стиснути та змінити розмір текстур.
+- `export_rigged_model`: зберегти фінальний GLB як багаторазовий асет проєкту.
 
-## Runtime work still needed
+## Роботи над рантаймом, які ще потрібно виконати
 
-- Blendable multi-clip animation layers and cross-fades.
-- Inspector UI for model hierarchy, animation clips, bones, IK handles, and
-  material slots.
-- Render tests that compare first/middle/last animation frames and reject static
-  character output when animation was requested.
+- Шари анімації з можливістю змішування кількох кліпів та плавними переходами (кросфейдами).
+- Інтерфейс інспектора для ієрархії моделі, анімаційних кліпів, кісток, маніпуляторів IK та слотів матеріалів.
+- Тести рендерингу, які порівнюють перший/середній/останній кадри анімації та відхиляють статичний результат персонажа, коли запитувалася анімація.
 
-## Practical artist flow
+## Практичний робочий процес художника
 
-Agents and professionals should be able to import a character, inspect whether
-it is rigged, rig it if needed, apply a waving/idle/walk/performance clip, then
-edit camera and lighting directly in Motion Creator. Blender handles the heavy
-asset surgery; Motion Creator owns scene layout, timing, preview, and export.
+Агенти та фахівці повинні мати змогу імпортувати персонажа, перевірити, чи є в нього риг, виконати ригінг за потреби, застосувати кліп махання/очікування/ходьби/акторської гри, а потім безпосередньо редагувати камеру та освітлення в Motion Creator. Blender бере на себе складну технічну обробку асетів; Motion Creator відповідає за компонування сцени, таймінг, попередній перегляд та експорт.

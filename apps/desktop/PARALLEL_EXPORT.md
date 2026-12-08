@@ -1,31 +1,31 @@
-# Parallel segment export (desktop)
+# Паралельний сегментний експорт (десктоп)
 
-A long export is cut at frame boundaries into segments, hidden worker windows render the segments at the same time through
-the ordinary native encode path (`ExportJob` on the ffmpeg sidecar), and the pieces are stream-copied together with one
-audio track. It runs from the export queue; the editor window renders nothing, so it stays free for editing while a job runs.
+Довгий експорт розрізається за межами кадрів на сегменти, приховані вікна-воркери одночасно рендерять ці сегменти через
+стандартний нативний шлях кодування (`ExportJob` у sidecar-процесі ffmpeg), а отримані фрагменти об'єднуються методом stream-copy разом з однією
+аудіодоріжкою. Він запускається з черги експорту; вікно редактора нічого не рендерить, тому залишається вільним для редагування під час виконання завдання.
 
-| Piece | Where |
+| Компонент | Розташування |
 | --- | --- |
-| Plan (pure): clip-edge cut points, no cut inside a render-history effect, worker count from cores and memory | `packages/core/src/export/segment-plan.ts` |
-| One frame window of the export (`segmentWindow`: video frames `[start, end)` at absolute times, or audio only) | `ExportEngine.exportVideo` |
-| Orchestrator in the editor window; falls back to the serial export when the plan does not apply | `apps/web/src/services/export-queue/parallel-segment-export.ts` |
-| Hidden worker windows (`#/export-segment-worker/<session>/<video|audio>`), project read from the queue snapshot in IndexedDB | `apps/web/src/services/export-queue/segment-worker.ts`, `apps/desktop/src/main/ipc/segment-export.ts` |
-| Segment encode (`-an`, MPEG-TS / MOV, closed GOP, timestamps on the frame grid) and the join | `sidecar/segment-args.ts`, `sidecar/segment-session.ts` |
+| План (чиста функція): точки розрізу по краях кліпів, без розрізів усередині ефектів з історією рендерингу, кількість воркерів на основі ядер та пам'яті | `packages/core/src/export/segment-plan.ts` |
+| Одне кадрове вікно експорту (`segmentWindow`: відеокадри `[start, end)` за абсолютним часом або лише аудіо) | `ExportEngine.exportVideo` |
+| Оркестратор у вікні редактора; перемикається на послідовний експорт, якщо план не застосовний | `apps/web/src/services/export-queue/parallel-segment-export.ts` |
+| Приховані вікна-воркери (`#/export-segment-worker/<session>/<video|audio>`), проєкт зчитується зі знімка черги в IndexedDB | `apps/web/src/services/export-queue/segment-worker.ts`, `apps/desktop/src/main/ipc/segment-export.ts` |
+| Кодування сегментів (`-an`, MPEG-TS / MOV, закритий GOP, часові мітки на сітці кадрів) та об'єднання | `sidecar/segment-args.ts`, `sidecar/segment-session.ts` |
 
-## When it applies
+## Коли застосовується
 
-H.264 / H.265 (MP4, MOV) and ProRes 422 (MOV), native (ffmpeg) encode, at least 12 s, no preview-cache frames, smart render
-off or not applicable, no two-pass, HDR / 10-bit, alpha, broadcast, embedded captions or AI upscaling. Anything else exports as
-one stream exactly as before. `parallelSegments: "off"` turns it off. The memory governor and RAM cap the worker count (at most
-4, at most 2 on a hardware encoder); with no room for one worker the export stays one stream.
+H.264 / H.265 (MP4, MOV) та ProRes 422 (MOV), нативне кодування (ffmpeg), тривалість щонайменше 12 с, без кадрів кешу попереднього перегляду, smart render
+вимкнений або незастосовний, без двопрохідного кодування, HDR / 10-bit, альфа-каналу, broadcast-режиму, вбудованих субтитрів чи ШІ-апскейлінгу. Усі інші випадки експортуються в
+один потік, точно як раніше. `parallelSegments: "off"` вимикає цю функцію. Регулятор пам'яті та обсяг ОЗП обмежують кількість воркерів (щонайбільше
+4, і щонайбільше 2 при використанні апаратного енкодера); якщо не вистачає ресурсів навіть для одного воркера, експорт виконується в один потік.
 
-## What is guaranteed
+## Що гарантується
 
-* Boundaries depend only on the project and the settings, never on the machine, so running the plan one segment at a time
-  gives the same file as running it on 4 workers.
-* Every segment is checked to hold exactly its frames (ffmpeg's frame count against the plan) and the plan is checked to tile the
-  export with no gap or overlap; the join refuses otherwise.
-* The audio is rendered once for the whole timeline and muxed once: there is no seam.
-* ProRes (intra-only) is byte-identical to the single-stream export. H.264 / H.265 segments restart the encoder at every
-  boundary, so decoded frames equal the single-stream encode only up to rate-control state (about 48 dB PSNR on a noisy test
-  pattern; the frame count, timing and every cut are exact).
+* Межі сегментів залежать лише від проєкту та налаштувань і не залежать від машини, тому виконання плану по одному сегменту за раз
+  дає той самий файл, що й виконання на 4 воркерах.
+* Кожен сегмент перевіряється на наявність точно відповідних йому кадрів (кількість кадрів за даними ffmpeg звіряється з планом), а план перевіряється на повне покриття
+  експорту без прогалин і перекриттів; інакше об'єднання відхиляється.
+* Аудіо рендериться один раз для всього таймлайну та мультиплексується один раз: жодних стиків немає.
+* ProRes (intra-only) є побайтово ідентичним однопотоковому експорту. Сегменти H.264 / H.265 перезапускають енкодер на кожній
+  межі, тому декодовані кадри збігаються з однопотоковим кодуванням з точністю до стану керування бітрейтом (rate-control, близько 48 дБ PSNR на зашумленому тестовому
+  шаблоні; кількість кадрів, таймінг і кожен розріз є точними).

@@ -7,6 +7,8 @@ import { readLanguageState, writeLanguagePreference } from "../src/main/language
 describe("language-state", () => {
   it("round-trips the preference and resolves it", () => {
     const file = join(mkdtempSync(join(tmpdir(), "openreel-language-")), "language.json");
+    expect(readLanguageState(file, ["zh-CN"])).toEqual({ preference: "uk", locale: "uk" });
+    writeLanguagePreference(file, "system");
     expect(readLanguageState(file, ["zh-CN"])).toEqual({ preference: "system", locale: "zh-CN" });
     writeLanguagePreference(file, "en");
     expect(readLanguageState(file, ["zh-CN"])).toEqual({ preference: "en", locale: "en" });

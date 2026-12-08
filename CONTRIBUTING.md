@@ -1,83 +1,83 @@
-# Contributing to OpenReel
+# Внесок у розвиток OpenReel
 
-Thank you for your interest in contributing to OpenReel! This document provides guidelines and instructions for contributing.
+Дякуємо за ваш інтерес до розвитку OpenReel! Цей документ містить рекомендації та інструкції щодо участі в розробці проєкту.
 
-## Table of Contents
-- [Code of Conduct](#code-of-conduct)
-- [Getting Started](#getting-started)
-- [Development Setup](#development-setup)
-- [Project Structure](#project-structure)
-- [Coding Standards](#coding-standards)
-- [Making Changes](#making-changes)
-- [Testing](#testing)
-- [Submitting Changes](#submitting-changes)
+## Зміст
+- [Кодекс поведінки](#кодекс-поведінки)
+- [Початок роботи](#початок-роботи)
+- [Налаштування середовища розробки](#налаштування-середовища-розробки)
+- [Структура проєкту](#структура-проєкту)
+- [Стандарти кодування](#стандарти-кодування)
+- [Внесення змін](#внесення-змін)
+- [Тестування](#тестування)
+- [Подання змін](#подання-змін)
 
-## Code of Conduct
+## Кодекс поведінки
 
-Be respectful, constructive, and professional. We're building something great together!
+Будьте шанобливими, конструктивними та професійними. Ми разом створюємо щось чудове!
 
-## Getting Started
+## Початок роботи
 
-### Prerequisites
-- Node.js 18 or higher
-- pnpm (recommended) or npm
+### Передумови
+- Node.js 18 або новішої версії
+- `pnpm` (рекомендовано) або `npm`
 - Git
-- Modern browser with WebCodecs support (Chrome 94+, Edge 94+)
+- Сучасний браузер із підтримкою WebCodecs (Chrome 94+, Edge 94+)
 
-### Development Setup
+### Налаштування середовища розробки
 
 ```bash
-# 1. Fork and clone the repository
+# 1. Зробіть форк і клонуйте репозиторій
 git clone https://github.com/Augani/openreel-video.git
 cd openreel-video
 
-# 2. Install dependencies
+# 2. Встановіть залежності
 pnpm install
 
-# 3. Start development server
+# 3. Запустіть сервер розробки
 pnpm dev
 
-# 4. Open browser to http://localhost:5173
+# 4. Відкрийте браузер за адресою http://localhost:5173
 ```
 
-## Project Structure
+## Структура проєкту
 
 ```
 openreel/
 ├── apps/
-│   └── web/               # Main web application
-│       ├── public/        # Static assets
+│   └── web/               # Основний вебзастосунок
+│       ├── public/        # Статичні ресурси
 │       └── src/
-│           ├── components/  # React components
-│           ├── stores/      # State management (Zustand)
-│           ├── bridges/     # Core engine bridges
-│           └── services/    # Business logic
+│           ├── components/  # React-компоненти
+│           ├── stores/      # Керування станом (Zustand)
+│           ├── bridges/     # Мости до основного рушія
+│           └── services/    # Бізнес-логіка
 ├── packages/
-│   └── core/              # Shared core logic
+│   └── core/              # Спільна базова логіка
 │       ├── src/
-│       │   ├── actions/     # Action system
-│       │   ├── video/       # Video processing
-│       │   ├── audio/       # Audio processing
-│       │   ├── graphics/    # Graphics & SVG
-│       │   ├── text/        # Text & titles
-│       │   └── export/      # Export engine
-│       └── types/         # TypeScript types
+│       │   ├── actions/     # Система дій
+│       │   ├── video/       # Обробка відео
+│       │   ├── audio/       # Обробка аудіо
+│       │   ├── graphics/    # Графіка та SVG
+│       │   ├── text/        # Текст і титри
+│       │   └── export/      # Рушій експорту
+│       └── types/         # Типи TypeScript
 ```
 
-## Coding Standards
+## Стандарти кодування
 
 ### TypeScript
 
-- **Strict mode**: Always use TypeScript strict mode
-- **Types**: Prefer interfaces over types for object shapes
-- **No `any`**: Avoid `any` - use `unknown` or proper types
-- **Naming**:
-  - Components: `PascalCase` (e.g., `Timeline`, `Preview`)
-  - Functions: `camelCase` (e.g., `handleClick`, `processVideo`)
-  - Constants: `UPPER_SNAKE_CASE` (e.g., `MAX_DURATION`)
-  - Files: `kebab-case.tsx` or `PascalCase.tsx` for components
+- **Строгий режим (Strict mode)**: Завжди використовуйте строгий режим TypeScript
+- **Типи**: Надавайте перевагу `interface` над `type` для опису форми об'єктів
+- **Без `any`**: Уникайте `any` — використовуйте `unknown` або належні типи
+- **Іменування**:
+  - Компоненти: `PascalCase` (наприклад, `Timeline`, `Preview`)
+  - Функції: `camelCase` (наприклад, `handleClick`, `processVideo`)
+  - Константи: `UPPER_SNAKE_CASE` (наприклад, `MAX_DURATION`)
+  - Файли: `kebab-case.tsx` або `PascalCase.tsx` для компонентів
 
-### Code Style
+### Стиль коду
 
 ```typescript
 // ✅ Good
@@ -106,7 +106,7 @@ function processClip(clip: any) {
 }
 ```
 
-### React Components
+### React-компоненти
 
 ```typescript
 // ✅ Good
@@ -130,12 +130,12 @@ export const Timeline: React.FC<TimelineProps> = ({ tracks, onClipSelect }) => {
 };
 ```
 
-### Comments
+### Коментарі
 
-- **Do**: Comment complex algorithms and business logic
-- **Don't**: Comment obvious code
-- **Do**: Add JSDoc for public APIs
-- **Don't**: Leave TODO comments without issues
+- **Робіть**: Коментуйте складні алгоритми та бізнес-логіку
+- **Не робіть**: Не коментуйте очевидний код
+- **Робіть**: Додавайте JSDoc для публічних API
+- **Не робіть**: Не залишайте коментарі `TODO` без відповідних issue
 
 ```typescript
 // ✅ Good - Explains WHY
@@ -158,31 +158,31 @@ export function applyFilter(clipId: string, filter: Filter): Clip {
 }
 ```
 
-## Making Changes
+## Внесення змін
 
-### 1. Create a Branch
+### 1. Створіть гілку
 
 ```bash
-# Feature branch
+# Гілка для нової функції
 git checkout -b feat/add-transition-effects
 
-# Bug fix branch
+# Гілка для виправлення помилки
 git checkout -b fix/timeline-scroll-bug
 
-# Documentation
+# Документація
 git checkout -b docs/update-contributing-guide
 ```
 
-### 2. Make Your Changes
+### 2. Внесіть зміни
 
-- Write clean, self-documenting code
-- Follow the existing code style
-- Keep commits focused and atomic
-- Write meaningful commit messages
+- Пишіть чистий, самодокументований код
+- Дотримуйтеся наявного стилю коду
+- Робіть коміти сфокусованими й атомарними
+- Пишіть змістовні повідомлення до комітів
 
-### 3. Commit Messages
+### 3. Повідомлення до комітів
 
-Follow conventional commits:
+Дотримуйтеся стандарту Conventional Commits:
 
 ```
 feat: add crossfade transition effect
@@ -193,32 +193,32 @@ test: add tests for audio mixer
 perf: optimize waveform rendering
 ```
 
-### 4. Keep Your Branch Updated
+### 4. Підтримуйте актуальність гілки
 
 ```bash
 git fetch origin
 git rebase origin/main
 ```
 
-## Testing
+## Тестування
 
-### Running Tests
+### Запуск тестів
 
 ```bash
-# Run all tests (watch mode)
+# Запустити всі тести (режим спостереження)
 pnpm test
 
-# Run tests once (CI mode)
+# Запустити тести один раз (режим CI)
 pnpm test:run
 
-# Type checking
+# Перевірка типів
 pnpm typecheck
 
-# Linting
+# Лінтинг
 pnpm lint
 ```
 
-### Writing Tests
+### Написання тестів
 
 ```typescript
 import { describe, it, expect } from 'vitest';
@@ -241,25 +241,25 @@ describe('processClip', () => {
 });
 ```
 
-## Submitting Changes
+## Подання змін
 
-### 1. Push Your Branch
+### 1. Надішліть гілку у віддалений репозиторій
 
 ```bash
 git push origin feat/your-feature-name
 ```
 
-### 2. Create a Pull Request
+### 2. Створіть Pull Request
 
-1. Go to GitHub and create a pull request
-2. Fill out the PR template:
-   - **Description**: What does this PR do?
-   - **Motivation**: Why is this change needed?
-   - **Testing**: How was this tested?
-   - **Screenshots**: For UI changes
-   - **Breaking Changes**: Any breaking changes?
+1. Перейдіть на GitHub і створіть pull request
+2. Заповніть шаблон PR:
+   - **Опис (Description)**: Що робить цей PR?
+   - **Мотивація (Motivation)**: Навіщо потрібна ця зміна?
+   - **Тестування (Testing)**: Як було протестовано зміни?
+   - **Скриншоти (Screenshots)**: Для змін в інтерфейсі користувача
+   - **Критичні зміни (Breaking Changes)**: Чи є зміни, що порушують зворотну сумісність?
 
-### 3. PR Template
+### 3. Шаблон PR
 
 ```markdown
 ## Description
@@ -288,104 +288,104 @@ Brief description of changes
 - [ ] Tests pass
 ```
 
-### 4. Code Review Process
+### 4. Процес перегляду коду (Code Review)
 
-- Respond to feedback promptly
-- Make requested changes
-- Push updates to the same branch
-- Re-request review when ready
+- Оперативно реагуйте на зауваження
+- Вносьте запитані виправлення
+- Надсилайте оновлення в ту саму гілку
+- Повторно запитуйте перегляд, коли все буде готово
 
-## Areas to Contribute
+## Напрямки для внеску
 
-### 🐛 Bug Fixes
-- Check [Issues](https://github.com/Augani/openreel-video/issues?q=is%3Aissue+is%3Aopen+label%3Abug)
-- Reproduce the bug
-- Write a failing test
-- Fix the bug
-- Verify the test passes
+### 🐛 Виправлення помилок
+- Перегляньте [Issues](https://github.com/Augani/openreel-video/issues?q=is%3Aissue+is%3Aopen+label%3Abug)
+- Відтворіть помилку
+- Напишіть тест, який не проходить через цю помилку
+- Виправте помилку
+- Переконайтеся, що тест проходить
 
-### ✨ New Features
-- Discuss in [Discussions](https://github.com/Augani/openreel-video/discussions) first
-- Get approval before large changes
-- Break into smaller PRs if possible
-- Update documentation
+### ✨ Нові можливості
+- Спочатку обговоріть ідею в [Discussions](https://github.com/Augani/openreel-video/discussions)
+- Отримайте схвалення перед початком великих змін
+- За можливості розбивайте роботу на менші PR
+- Оновіть документацію
 
-### 📖 Documentation
-- Fix typos and errors
-- Add examples
-- Improve clarity
-- Add tutorials
+### 📖 Документація
+- Виправляйте друкарські та фактичні помилки
+- Додавайте приклади
+- Покращуйте зрозумілість викладу
+- Додавайте посібники та туторіали
 
-### 🎨 Effects & Presets
-- Create new video effects
-- Add transition effects
-- Build color grading presets
-- Contribute templates
+### 🎨 Ефекти та пресети
+- Створюйте нові відеоефекти
+- Додавайте ефекти переходів
+- Створюйте пресети кольорокорекції
+- Діліться шаблонами
 
-### 🧪 Testing
-- Add missing tests
-- Improve test coverage
-- Add integration tests
-- Performance testing
+### 🧪 Тестування
+- Додавайте відсутні тести
+- Підвищуйте покриття тестами
+- Додавайте інтеграційні тести
+- Проводьте тестування продуктивності
 
-### 🌍 Translation
-The video editor, Electron desktop app, Image and Studio use the same [English source catalog](packages/i18n/src/en.json). Each key is the exact English text displayed in the interface. To translate a string, copy the key to the appropriate dictionary and translate its value. The available dictionaries include [Czech](packages/i18n/src/cs.json), [French](packages/i18n/src/fr.json), [Simplified Chinese](packages/i18n/src/zh-CN.json), [Turkish](packages/i18n/src/tr.json) and [Vietnamese](packages/i18n/src/vi.json).
+### 🌍 Переклад
+Відеоредактор, десктопний застосунок Electron, Image і Studio використовують один і той самий [вихідний каталог англійською мовою](packages/i18n/src/en.json). Кожен ключ — це точний англійський текст, який відображається в інтерфейсі. Щоб перекласти рядок, скопіюйте ключ у відповідний словник і перекладіть його значення. Серед доступних словників: [Чеська](packages/i18n/src/cs.json), [Французька](packages/i18n/src/fr.json), [Спрощена китайська](packages/i18n/src/zh-CN.json), [Турецька](packages/i18n/src/tr.json), [Українська](packages/i18n/src/uk.json) та [В'єтнамська](packages/i18n/src/vi.json).
 
-Keep placeholders such as `{name}`, shortcut keys, file extensions and codec names intact. Read the component that uses the string when a short label has several meanings. For example, “track” in the timeline means a video or audio track. Add a translation to each supported dictionary when introducing a message. The catalog check fails on missing entries or mismatched placeholders. Czech, French, Turkish and Vietnamese include machine-assisted translations and are open for native-speaker review.
+Залишайте без змін заповнювачі на кшталт `{name}`, комбінації клавіш, розширення файлів і назви кодеків. Якщо короткий напис може мати кілька значень, перегляньте компонент, у якому цей рядок використовується. Наприклад, «track» на часовій шкалі означає відео- або аудіодоріжку. Додаючи нове повідомлення, додайте переклад до кожного підтримуваного словника. Перевірка каталогу завершиться помилкою, якщо бракуватиме записів або не збігатимуться заповнювачі. Чеська, французька, турецька та в'єтнамська локалізації містять переклади, виконані за допомогою машинного перекладу, і відкриті для вичитки носіями мови.
 
-Run `pnpm --filter @openreel/i18n check:locales` to check coverage and placeholder consistency. From `packages/i18n`, run `node scripts/check-locales.mjs --missing vi` for a JSON list of untranslated Vietnamese keys. Substitute the language code you want to work on. Test your changes with **Project settings → Editor → Language** and include the screen or menu path in your pull request.
+Виконайте `pnpm --filter @openreel/i18n check:locales`, щоб перевірити повноту покриття та узгодженість заповнювачів. Із каталогу `packages/i18n` виконайте `node scripts/check-locales.mjs --missing vi`, щоб отримати JSON-список неперекладених ключів для в'єтнамської мови. Підставте код мови, над якою хочете працювати. Перевірте свої зміни через **Project settings → Editor → Language** та вкажіть відповідний екран або шлях у меню у вашому pull request.
 
-For new English UI copy, add the English text to the source catalog and pass it to the translation function. For a new language, register its code and native name in [index.ts](packages/i18n/src/index.ts), add a dictionary loader in [translate.ts](packages/i18n/src/translate.ts), and add it to the coverage check. The apps share the same picker options. One pull request per language makes it easier for speakers to review changes.
+Для нових англомовних текстів інтерфейсу додайте англійський текст до вихідного каталогу та передайте його у функцію перекладу. Для нової мови зареєструйте її код і самоназву в [index.ts](packages/i18n/src/index.ts), додайте завантажувач словника в [translate.ts](packages/i18n/src/translate.ts) і додайте її до перевірки покриття. Застосунки використовують спільний список параметрів вибору мови. Один pull request на одну мову спрощує перевірку змін носіями мови.
 
-## Development Tips
+## Поради щодо розробки
 
-### Hot Reload
-Changes to React components hot reload automatically. For core engine changes, you may need to refresh.
+### Гаряче перезавантаження (Hot Reload)
+Зміни в React-компонентах застосовуються автоматично через гаряче перезавантаження. Для змін у базовому рушії може знадобитися оновлення сторінки.
 
-### Debugging
+### Налагодження
 ```typescript
-// Use browser DevTools
-// Set breakpoints in TypeScript source
-// Check Network tab for media loading
-// Use Performance profiler for optimization
+// Використовуйте DevTools браузера
+// Ставте точки зупину у вихідному коді TypeScript
+// Перевіряйте вкладку Network для відстеження завантаження медіафайлів
+// Використовуйте профайлер Performance для оптимізації
 ```
 
-### Performance
-- Profile before optimizing
-- Use Web Workers for heavy processing
-- Leverage WebCodecs API for video
-- Cache expensive computations
-- Use useMemo/useCallback appropriately
+### Продуктивність
+- Профілюйте перед оптимізацією
+- Використовуйте Web Workers для важких обчислень
+- Застосовуйте WebCodecs API для роботи з відео
+- Кешуйте ресурсомісткі обчислення
+- Доречно використовуйте `useMemo`/`useCallback`
 
-### Common Issues
+### Поширені проблеми
 
-**Issue**: Video won't play
-- Check browser support for WebCodecs
-- Verify codec support
-- Check browser console for errors
+**Проблема**: Відео не відтворюється
+- Перевірте підтримку WebCodecs у браузері
+- Перевірте підтримку кодеків
+- Перегляньте консоль браузера на наявність помилок
 
-**Issue**: Build fails
-- Clear node_modules and reinstall
-- Check Node.js version (18+)
-- Verify pnpm version
+**Проблема**: Помилка збірки
+- Видаліть `node_modules` і встановіть залежності повторно
+- Перевірте версію Node.js (18+)
+- Перевірте версію `pnpm`
 
-**Issue**: Tests fail
-- Try running `pnpm test:run` for a single run
-- Check for console errors
-- Verify test environment setup
-- Run `pnpm typecheck` to check for type errors
+**Проблема**: Не проходять тести
+- Спробуйте запустити `pnpm test:run` для одноразового прогону
+- Перевірте консоль на наявність помилок
+- Перевірте налаштування тестового середовища
+- Запустіть `pnpm typecheck` для перевірки помилок типізації
 
-## Questions?
+## Є запитання?
 
-- **Discord**: [Join our Discord](https://discord.gg/openreeel)
+- **Discord**: [Приєднуйтеся до нашого Discord](https://discord.gg/openreeel)
 - **Discussions**: [GitHub Discussions](https://github.com/Augani/openreel-video/discussions)
-- **Email**: contribute@openreeel.video
+- **Електронна пошта**: contribute@openreeel.video
 
-## Recognition
+## Визнання внеску
 
-Contributors are recognized in:
-- README.md contributors section
-- GitHub contributors page
-- Release notes for significant contributions
+Учасники проєкту відзначаються в:
+- Розділі контриб'юторів у `README.md`
+- На сторінці контриб'юторів GitHub
+- У примітках до релізів (Release notes) за вагомий внесок
 
-Thank you for contributing to OpenReel! 🎬
+Дякуємо за внесок у розвиток OpenReel! 🎬

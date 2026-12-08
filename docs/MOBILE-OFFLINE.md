@@ -1,33 +1,33 @@
-# Mobile offline mode
+# Мобільний офлайн-режим
 
-OpenReel's iOS and Android apps are offline-first editors. They do not submit media, prompts, device attestations, or analysis jobs to an OpenReel server.
+Додатки OpenReel для iOS та Android є редакторами, орієнтованими передусім на офлайн-роботу (offline-first). Вони не надсилають медіафайли, промпти, дані атестації пристрою або завдання аналізу на сервер OpenReel.
 
-## Local replacements
+## Локальні заміни
 
-| Former cloud/GPU workflow | iOS | Android |
+| Колишній хмарний/GPU-процес | iOS | Android |
 | --- | --- | --- |
-| Subject/background work | Vision person segmentation, chroma key, subject blur/glow | Green/blue chroma key and local masks |
-| Tracking | Vision face/body/subject/object analysis | Bundled ML Kit object tracking |
-| Auto reframe | Vision tracking plus local Core Image/Metal render | ML Kit tracking converted to centering keyframes |
-| Stabilization | Vision motion path plus local render | ML Kit counter-motion keyframes |
-| Silence trimming | Local subtitle/transcript timeline cuts | Local PCM silence analysis and timeline cuts |
-| Auto captions | Apple on-device Speech model when installed; SRT/VTT import otherwise | ML Kit on-device Speech model; SRT/VTT import otherwise |
-| Short creation | Sampled-frame motion/detail ranking and local virality scoring | Sampled-frame motion/detail ranking and local virality scoring |
-| Music generation | Local music import and procedural sound effects | Prompt-selected procedural music rendered to WAV on device |
-| Filters/LUTs | Bundled presets and verified LUT | Bundled presets and verified LUT |
-| Voiceover/TTS | AVFoundation recording and system speech synthesis | Local recording and installed Android TTS engine |
+| Робота з об'єктом/фоном | Сегментація людей у Vision, хромакей, розмиття/світіння об'єкта | Зелений/синій хромакей і локальні маски |
+| Відстеження | Аналіз облич/тіла/об'єкта/предметів у Vision | Вбудоване відстеження об'єктів ML Kit |
+| Автокадрування | Відстеження Vision плюс локальний рендеринг Core Image/Metal | Відстеження ML Kit, перетворене на ключові кадри центрування |
+| Стабілізація | Траєкторія руху Vision плюс локальний рендеринг | Ключові кадри протируху ML Kit |
+| Видалення тиші | Локальні зрізи на таймлайні за субтитрами/транскриптом | Локальний аналіз тиші PCM і зрізи на таймлайні |
+| Автоматичні субтитри | Локальна модель Apple Speech за наявності встановленої моделі; інакше імпорт SRT/VTT | Локальна модель ML Kit Speech; інакше імпорт SRT/VTT |
+| Створення коротких відео | Ранжування відібраних кадрів за рухом/деталізацією та локальна оцінка віральності | Ранжування відібраних кадрів за рухом/деталізацією та локальна оцінка віральності |
+| Генерація музики | Локальний імпорт музики та процедурні звукові ефекти | Процедурна музика за вибором із промпту, зрендерена у WAV на пристрої |
+| Фільтри/LUT | Вбудовані пресети та перевірені LUT | Вбудовані пресети та перевірені LUT |
+| Озвучення/TTS | Запис через AVFoundation та системний синтез мовлення | Локальний запис і встановлений рушій Android TTS |
 
-Tools that require large generative models without a dependable bundled mobile implementation—such as diffusion image repair, arbitrary prompt-to-music models, stem separation, and general speech translation—are not exposed as working actions.
+Інструменти, які потребують великих генеративних моделей без надійної вбудованої мобільної реалізації — наприклад, дифузійне відновлення зображень, довільні моделі генерації музики з промпту, розділення аудіодоріжок (stem separation) та загальний переклад мовлення — не представлені як робочі дії.
 
-## Guardrail
+## Захисний механізм
 
-Android may download an optional caption language pack after the user confirms the download. Caption generation requires the installed model and processes decoded clip audio on device; it does not fall back to a remote transcription service. Editing and imported captions remain available without that pack.
+Android може завантажити додатковий мовний пакет для субтитрів після того, як користувач підтвердить завантаження. Генерація субтитрів потребує встановленої моделі та обробляє декодоване аудіо кліпу на пристрої; вона не перемикається на віддалений сервіс транскрибування. Редагування та імпортовані субтитри залишаються доступними без цього пакета.
 
-Run `node scripts/check-mobile-offline.mjs`. It permits Android network permissions only alongside the explicit ML Kit language-pack confirmation flow, rejects direct network/cloud clients and cleartext opt-in, and verifies the bundled LUTs. iOS continues to reject network clients and cloud job implementations. This is a source guardrail; it does not replace device-level network testing of third-party SDKs.
+Запустіть `node scripts/check-mobile-offline.mjs`. Цей скрипт дозволяє мережеві дозволи Android лише разом із явним потоком підтвердження мовного пакета ML Kit, відхиляє прямі мережеві/хмарні клієнти та дозвіл на незашифрований трафік (cleartext opt-in), а також перевіряє вбудовані LUT. iOS і надалі відхиляє мережеві клієнти та реалізації хмарних завдань. Це перевірка на рівні вихідного коду; вона не замінює тестування мережевої активності сторонніх SDK на рівні пристрою.
 
-The repository-wide `node scripts/check-retired-cloud-gpu.mjs` guard also
-rejects the retired OpenReel GPU/speech endpoints, clients, and infrastructure
-from web, desktop, shared packages, and backend runtime sources. Web and desktop
-continue to use local WebGPU/WebCodecs/native-sidecar processing; optional
-third-party AI services are user-keyed and are not charged to OpenReel's AWS
-account.
+Загальнорепозиторна перевірка `node scripts/check-retired-cloud-gpu.mjs` також
+відхиляє виведені з експлуатації GPU/speech-ендпоїнти OpenReel, клієнти та інфраструктуру
+з вихідних кодів вебу, десктопу, спільних пакетів і бекенд-рантайму. Веб- і десктоп-версії
+продовжують використовувати локальну обробку через WebGPU/WebCodecs/нативний sidecar; необов'язкові
+сторонні AI-сервіси працюють за ключами користувача і не тарифікуються на AWS-акаунт
+OpenReel.

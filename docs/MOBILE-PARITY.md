@@ -1,164 +1,162 @@
-# Mobile / Cross-Platform Parity Matrix
+# Матриця мобільного / кросплатформного паритету
 
-Scope: the timeline-semantics that were unified across the recent iOS correctness
-work, compared against Android and the web app. This documents where the three
-platforms agree and where they intentionally differ.
+Обсяг: семантика таймлайну, уніфікована в межах недавньої роботи над коректністю в iOS, у порівнянні з Android та вебзастосунком. Цей документ фіксує, де три платформи збігаються, а де вони навмисно відрізняються.
 
-Legend: ✅ implemented & matches · ⚠️ intentional difference · ❌ not implemented
+Легенда: ✅ реалізовано та збігається · ⚠️ навмисна відмінність · ❌ не реалізовано
 
-| Capability | iOS | Android | Web | Notes |
+| Можливість | iOS | Android | Web | Примітки |
 |---|---|---|---|---|
-| Primary / base visual track rule | ✅ | ✅ | ✅ | First `video`/`image` track is the always-on base layer (`primaryVisualTrack`); overlays composite above it. |
-| Overlay z-order | ✅ | ✅ | ✅ | Higher tracks render on top of the base frame; deterministic by track order. |
-| Speed-aware split source-time | ✅ | ✅ | ✅ | Source time = `inPoint + localTime * speed`, clamped to `[inPoint, outPoint)`. iOS preview and export share `TimelineSourceMapper`. |
-| Reverse / boomerang playback | ✅ | ✅ | ✅ | Reversed clips sample backward from `outPoint`; boomerang is forward+reverse pairing on the timeline. |
-| Reversed-clip **audio** | ⚠️ muted | ⚠️ reversed | ✅ reversed | iOS mutes reversed source audio (`TimelineAudioDescriptor` zeroes volume keyframes); Android renders true reversed audio via `ReverseAudioProcessor`. |
-| `audioTrackIndex` selection | ✅ | ✅ | ✅ | `nil` = all source audio tracks; an index selects one, clamped to first when out of bounds (`PlaybackCompositionBuilder.selectedAudioTracks`). |
-| Text/track visibility + solo | ✅ | ✅ | ✅ | Hidden tracks exclude their clips; any soloed track restricts visible clips to soloed tracks. iOS preview and export both call `visibleTextClips(at:)`. |
-| Collage / overlay compositing | ✅ | ⚠️ | ✅ | iOS composites overlays via `overlayComposer` over the base frame. Android samples PiP-over-fullframe and demotes overlays fully occluded by an opaque full-frame primary (`LayeredVideoPlacement`). |
-| Time-windowed overlays (text/graphics) | ✅ | ✅ | ✅ | Overlays gate to their `[start, start+duration)` window; outside the window they are not drawn. Android uses `TimedBitmapOverlay` alpha gating. |
-| Local photo tone/detail/denoise | ✅ | ✅ | ✅ | Mobile processing stays on the device; iOS uses Core Image and Android uses the Media3 GL pipeline. |
-| Local portrait blur/person cutout | ✅ Vision | ✅ bundled ML Kit | ✅ browser/local runtime | Mobile subject segmentation does not upload the source. Android writes a new PNG and keeps the original media item. |
-| Cloud GPU photo/generative tools | ❌ retired | ❌ retired | ❌ retired | Unsupported repair, arbitrary upscale, colorize, face reconstruction, object replacement, and outpainting controls are removed rather than left broken. |
+| Правило основної / базової візуальної доріжки | ✅ | ✅ | ✅ | Перша доріжка `video`/`image` є постійно активним базовим шаром (`primaryVisualTrack`); оверлеї композитяться поверх неї. |
+| Z-порядок оверлеїв | ✅ | ✅ | ✅ | Вищі доріжки рендеряться поверх базового кадру; порядок детерміновано за порядком доріжок. |
+| Час у джерелі при розрізанні з урахуванням швидкості | ✅ | ✅ | ✅ | Час у джерелі = `inPoint + localTime * speed`, обмежений інтервалом `[inPoint, outPoint)`. Попередній перегляд та експорт в iOS спільно використовують `TimelineSourceMapper`. |
+| Реверсивне / бумеранг-відтворення | ✅ | ✅ | ✅ | Реверсивні кліпи семплуються у зворотному напрямку від `outPoint`; бумеранг — це поєднання прямого та реверсивного відтворення на таймлайні. |
+| **Аудіо** реверсивних кліпів | ⚠️ вимкнено | ⚠️ реверсовано | ✅ реверсовано | iOS вимикає реверсований звук джерела (`TimelineAudioDescriptor` обнуляє ключові кадри гучності); Android формує справжнє реверсоване аудіо через `ReverseAudioProcessor`. |
+| Вибір `audioTrackIndex` | ✅ | ✅ | ✅ | `nil` = усі аудіодоріжки джерела; індекс вибирає одну доріжку з обмеженням до першої при виході за межі (`PlaybackCompositionBuilder.selectedAudioTracks`). |
+| Видимість тексту/доріжок + solo | ✅ | ✅ | ✅ | Приховані доріжки виключають свої кліпи; будь-яка доріжка в режимі solo обмежує видимі кліпи лише доріжками зі статусом solo. Попередній перегляд та експорт в iOS однаково викликають `visibleTextClips(at:)`. |
+| Композитинг колажів / оверлеїв | ✅ | ⚠️ | ✅ | iOS композитить оверлеї через `overlayComposer` поверх базового кадру. Android семплує PiP поверх повноекранного кадру та знижує пріоритет оверлеїв, повністю перекритих непрозорим повноекранним основним шаром (`LayeredVideoPlacement`). |
+| Часово-обмежені оверлеї (текст/графіка) | ✅ | ✅ | ✅ | Оверлеї обмежуються своїм вікном `[start, start+duration)`; поза цим вікном вони не відображаються. Android використовує альфа-гейтинг `TimedBitmapOverlay`. |
+| Локальні тонування / деталізація / шумозаглушення фото | ✅ | ✅ | ✅ | Мобільна обробка залишається на пристрої; iOS використовує Core Image, а Android — GL-пайплайн Media3. |
+| Локальне розмиття портрета / вирізання об'єкта | ✅ Vision | ✅ вбудований ML Kit | ✅ браузерний / локальний runtime | Мобільна сегментація об'єкта не завантажує вихідний файл на сервер. Android записує новий PNG і зберігає оригінальний медіаелемент. |
+| Хмарні GPU-інструменти для фото / генерації | ❌ виведено з експлуатації | ❌ виведено з експлуатації | ❌ виведено з експлуатації | Непідтримувані елементи керування для відновлення, довільного апскейлу, колоризації, реконструкції обличчя, заміни об'єктів і дорисовування меж (outpainting) видалено, а не залишено зламаними. |
 
-## Intentional platform differences
+## Навмисні відмінності платформ
 
-- **Reversed-clip audio.** iOS deliberately mutes audio on reversed clips to avoid
-  artifacts from backward AVFoundation sampling; Android produces genuine reversed
-  audio through a dedicated processor. Web mirrors Android.
-- **Overlay-over-full-frame.** Android's media3 compositor keeps the primary frame
-  always-on-top, so overlays fully occluded by an opaque full-frame primary are
-  demoted (sampled but not promoted to a layer). iOS composites overlays above the
-  base frame with the same z-order rule and does not demote them.
+- **Аудіо реверсивних кліпів.** iOS навмисно вимикає звук на реверсивних кліпах, щоб уникнути
+  артефактів від зворотного семплування в AVFoundation; Android генерує справжнє реверсоване
+  аудіо через окремий процесор. Вебверсія дзеркально повторює поведінку Android.
+- **Оверлей поверх повноекранного шару.** Композитор media3 в Android утримує основний кадр
+  завжди нагорі, тому оверлеї, повністю перекриті непрозорим повноекранним основним кадром,
+  знижуються за пріоритетом (семплуються, але не піднімаються в окремий шар). iOS композитить оверлеї поверх
+  базового кадру за тим самим правилом z-порядку та не знижує їх.
 
-## Photo tools after cloud GPU retirement
+## Інструменти для фото після виведення хмарних GPU з експлуатації
 
-The mobile editors expose only tools backed by a shipping local implementation:
+Мобільні редактори надають лише ті інструменти, які підкріплені робочою локальною реалізацією:
 
-- **iOS:** image-aware Photo Tools with measured auto tone, luminance detail,
-  Core Image denoise, gentle face polish, Vision portrait blur, and subject cutout.
-- **Android:** a dedicated Photo inspector with histogram-based auto tone,
-  edge-aware denoise, detail sharpening, and bundled on-device person segmentation
-  for portrait blur and transparent cutout. Portrait operations create a new PNG;
-  the original remains in Project Media and the clip change is undoable.
+- **iOS:** адаптовані до зображення Photo Tools із виміряним автотоном, деталізацією яскравості,
+  шумозаглушенням Core Image, делікатною ретушшю обличчя, портретним розмиттям Vision і вирізанням об'єкта.
+- **Android:** окремий інспектор Photo з автотоном на основі гістограми,
+  шумозаглушенням зі збереженням контурів, підвищенням деталізації та вбудованою локальною сегментацією людини
+  для портретного розмиття й вирізання на прозорий фон. Портретні операції створюють новий PNG;
+  оригінал залишається в Project Media, а зміну кліпу можна скасувати.
 
-The old remote Photo Enhancement surfaces and cloud job/auth clients are not part
-of either mobile build. We intentionally do not advertise generative colorization,
-face reconstruction/repair, semantic object erase/replace, reference-image color
-matching, arbitrary neural upscale, or outpainting without a reliable local engine.
+Старі віддалені поверхні Photo Enhancement та клієнти хмарних задач/автентифікації не входять
+до жодної з мобільних збірок. Ми навмисно не заявляємо про підтримку генеративної колоризації,
+реконструкції/відновлення обличчя, семантичного стирання/заміни об'єктів, перенесення кольору з референсного зображення,
+довільного нейронного апскейлу чи outpainting без надійного локального рушія.
 
-## Preview ↔ Export parity (iOS)
+## Паритет попереднього перегляду ↔ експорту (iOS)
 
-The recent iOS work unified the source-of-truth so that on-device **preview** and
-**export** resolve identical state:
+Недавня робота в iOS уніфікувала єдине джерело істини так, щоб локальний **попередній перегляд** і
+**експорт** обчислювали ідентичний стан:
 
-- Both build a `TimelineSourceMapper.ClipTiming` from the same clip fields
-  (`inPoint`, `outPoint`, `startTime`, `duration`, `speed`, `reversed`) and call the
-  same `TimelineSourceMapper.sourceTime(...)`, so forward / speed / reversed clips
-  sample the same source frame in preview and export.
-- Both resolve visible text via the single `OpenReelProject.visibleTextClips(at:)`
-  helper, so hidden/solo filtering is identical.
+- Обидва формують `TimelineSourceMapper.ClipTiming` із тих самих полів кліпу
+  (`inPoint`, `outPoint`, `startTime`, `duration`, `speed`, `reversed`) і викликають той самий
+  `TimelineSourceMapper.sourceTime(...)`, завдяки чому прямі / прискорені / реверсивні кліпи
+  беруть однаковий кадр джерела під час попереднього перегляду та експорту.
+- Обидва визначають видимий текст через єдиний хелпер `OpenReelProject.visibleTextClips(at:)`,
+  тож фільтрація hidden/solo є ідентичною.
 
-These invariants are locked by `PreviewExportParityTests` and
-`TimelineSourceMapperTests` in the iOS test target.
+Ці інваріанти закріплені тестами `PreviewExportParityTests` і
+`TimelineSourceMapperTests` у тестовому таргеті iOS.
 
-## Full feature parity audit (2026-05-29)
+## Повний аудит паритету функцій (2026-05-29)
 
-A complete iOS↔Android feature audit (9 domains, 4 expert lenses, every gap claim
-adversarially verified against source) lives in **`docs/MOBILE-PARITY-AUDIT.md`**.
-This section is the source-verified shortlist; the matrix above stays as the
-timeline-semantics reference.
+Повний аудит можливостей iOS↔Android (9 доменів, 4 експертні зрізи, кожне твердження про прогалину
+змагально перевірено за вихідним кодом) міститься в **`docs/MOBILE-PARITY-AUDIT.md`**.
+Цей розділ є коротким переліком, підтвердженим вихідним кодом; матриця вище залишається довідником
+із семантики таймлайну.
 
-### Genuinely-implementable gaps (source-verified)
+### Прогалини, які реально реалізувати (підтверджено за кодом)
 
-- **iOS missing — Text-to-Speech voiceover** (no `AVSpeechSynthesizer` anywhere;
-  Android has `core/audio/TextToSpeechSynthesizer.kt` + a TTS card). **P0**, Android→iOS.
-- **Both missing — loudness normalization (LUFS)** and **audio-only export
-  (M4A/WAV)**. **P0**, new shared builds.
-- **Both missing — timeline precision:** on-ruler marker rendering + jump-to-marker,
-  frame-step clip nudge, whole-clip copy/paste to playhead, 3-point insert/overwrite,
-  arbitrary clip grouping. **P1**.
-- **Android missing — 3-way color wheels (lift/gamma/gain)** and **Gaussian/2D blur**
-  (Android only has 1D `MotionBlurEffect`). **P1**, iOS→Android.
+- **Відсутнє на iOS — озвучування Text-to-Speech** (ніде немає `AVSpeechSynthesizer`;
+  в Android є `core/audio/TextToSpeechSynthesizer.kt` + картка TTS). **P0**, Android→iOS.
+- **Відсутнє на обох — нормалізація гучності (LUFS)** та **експорт лише аудіо
+  (M4A/WAV)**. **P0**, нові спільні збірки.
+- **Відсутнє на обох — точність роботи з таймлайном:** відображення маркерів на лінійці + перехід до маркера,
+  зсув кліпу на один кадр, копіювання/вставлення цілого кліпу до плейхеда, 3-точкова вставка/перезапис,
+  довільне групування кліпів. **P1**.
+- **Відсутнє на Android — 3-смугові колірні кола (lift/gamma/gain)** та **розмиття за Гаусом / 2D**
+  (в Android є лише 1D `MotionBlurEffect`). **P1**, iOS→Android.
 
-### Corrections found while source-verifying the audit (audit over-claimed)
+### Виправлення, виявлені під час перевірки аудиту за кодом (аудит завищив прогалини)
 
-- **iOS reversed-clip audio works on export** (`TimelineAudioOfflineRenderer.reverseBuffer`);
-  it is muted **only in live preview, by design** — AVFoundation can't play backward
-  audio cleanly (`PlaybackCompositionBuilder.swift:82`). Not a port; live-preview reverse
-  would require an AVAudioEngine preview path.
-- **iOS voice-effect pitch works on export** (`TimelineAudioOfflineRenderer.voiceEffectSemitones`
-  sets `pitchNode.pitch`: helium/chipmunk +600¢, deep/monster −500¢); residual gap is
-  live preview only.
-- The iOS/Android `OpenReelProject` Clip schemas are **already field-aligned** (both carry
-  `voiceEffect`, `groupID`, `pan`, `speedRamp`, `reversed`, `sourceClipID`, …), so most
-  audit "shared key needed" items are no-ops; Wave 0 is a small delta (`preservePitch`,
-  `targetLufs`, audio-only export-format entries).
-- Many informal "X is iOS-only / Android-only" assumptions were **refuted** on
-  verification (ripple delete, selective HSL, glitch, GIF export engine, project archive,
-  template preview, stereo pan, compressor) — see audit §4.
+- **Аудіо реверсивних кліпів в iOS працює під час експорту** (`TimelineAudioOfflineRenderer.reverseBuffer`);
+  воно вимкнене **лише в живому попередньому перегляді — за задумом** — AVFoundation не може чисто відтворювати аудіо
+  у зворотному напрямку (`PlaybackCompositionBuilder.swift:82`). Це не задача портування; для реверсу в живому перегляді
+  знадобився б шлях попереднього перегляду на AVAudioEngine.
+- **Висота тону голосових ефектів в iOS працює під час експорту** (`TimelineAudioOfflineRenderer.voiceEffectSemitones`
+  встановлює `pitchNode.pitch`: helium/chipmunk +600¢, deep/monster −500¢); залишкова прогалина стосується
+  лише живого попереднього перегляду.
+- Схеми Clip у `OpenReelProject` для iOS/Android **уже узгоджені за полями** (обидві містять
+  `voiceEffect`, `groupID`, `pan`, `speedRamp`, `reversed`, `sourceClipID`, …), тож більшість пунктів
+  аудиту «потрібен спільний ключ» є зайвими; Wave 0 — це невелика дельта (`preservePitch`,
+  `targetLufs`, записи формату експорту лише аудіо).
+- Багато неформальних припущень «X є лише в iOS / лише в Android» були **спростовані** під час
+  перевірки (ripple delete, вибірковий HSL, glitch, рушій експорту GIF, архів проєкту,
+  попередній перегляд шаблонів, стереопанорама, компресор) — див. §4 аудиту.
 
-**Implementation note:** because adversarial verification still produced false-positive
-gap claims (export vs preview path confusion), every backlog item is re-verified against
-source before coding.
+**Примітка щодо реалізації:** оскільки змагальна перевірка все одно дала хибнопозитивні
+твердження про прогалини (плутанина між шляхами експорту та попереднього перегляду), кожен елемент беклогу повторно перевіряється за
+вихідним кодом перед початком написання коду.
 
-## Session log 2026-05-29 — shipped + remaining backlog
+## Журнал сесії 2026-05-29 — реалізовано + залишок беклогу
 
-Branch `feat/ios-app`. Each feature below was build-verified (iOS `xcodebuild ... -sdk iphonesimulator`; Android `./gradlew :app:compileDebugKotlin`). All use the shared `OpenReelProject` JSON schema so projects round-trip.
+Гілка `feat/ios-app`. Кожна наведена нижче функція перевірена збіркою (iOS `xcodebuild ... -sdk iphonesimulator`; Android `./gradlew :app:compileDebugKotlin`). Усі використовують спільну JSON-схему `OpenReelProject`, тому проєкти коректно проходять цикл збереження/відкриття (round-trip).
 
-### Shipped (build-verified, NOT yet device-tested)
-- **iOS Text-to-Speech voiceover** — `Core/Audio/TextToSpeechSynthesizer.swift` (AVSpeechSynthesizer, 7 voices matching Android's set) + `Features/Audio/TextToSpeechView.swift`, routed through the existing `importAndPlace` path. Closes the one genuinely-absent P0 (iOS had zero `AVSpeechSynthesizer`).
-- **Android Gaussian blur** — `core/effects/GaussianBlurEffect.kt` (separable 2-pass GL) + `GaussianBlurConfig.kt`, shared effect type `"blur"` (`{radius, type:"gaussian", intensity}`) matching iOS `VideoEffectType.blur`. Wired into `ClipEffectPipeline` (preview+export), `AppState.toggleGaussianBlur`, Effects panel.
-- **Android 3-way color wheels** — `core/effects/ColorWheelsEffect.kt` + `ColorWheelsConfig.kt`, ports iOS `VideoEffectRenderer.applyColorWheels` math to GL. Shared type `"colorWheels"`: scalars `shadowsLift`/`midtonesGamma`/`highlightsGain` + per-tone `{r,g,b}` objects `shadows`/`midtones`/`highlights`. Formula `out_c = pow(in_c*(gain+highlights_c*0.18) + (lift*0.08+shadows_c*0.08+midtones_c*0.04), gamma)`. Toggle applies a cinematic teal/orange default; the full per-wheel pad UI is a follow-up (the engine renders any params iOS writes — web already has `ColorWheelsControl.tsx`).
+### Реалізовано (перевірено збіркою, ЩЕ НЕ тестовано на пристроях)
+- **iOS Text-to-Speech озвучування** — `Core/Audio/TextToSpeechSynthesizer.swift` (AVSpeechSynthesizer, 7 голосів, що відповідають набору в Android) + `Features/Audio/TextToSpeechView.swift`, проведено через наявний шлях `importAndPlace`. Закриває єдиний справді відсутній P0 (в iOS взагалі не було `AVSpeechSynthesizer`).
+- **Android розмиття за Гаусом** — `core/effects/GaussianBlurEffect.kt` (сепарабельний 2-прохідний GL) + `GaussianBlurConfig.kt`, спільний тип ефекту `"blur"` (`{radius, type:"gaussian", intensity}`), що відповідає iOS `VideoEffectType.blur`. Підключено до `ClipEffectPipeline` (попередній перегляд + експорт), `AppState.toggleGaussianBlur`, панелі Effects.
+- **Android 3-смугові колірні кола** — `core/effects/ColorWheelsEffect.kt` + `ColorWheelsConfig.kt`, переносить математику `VideoEffectRenderer.applyColorWheels` з iOS на GL. Спільний тип `"colorWheels"`: скаляри `shadowsLift`/`midtonesGamma`/`highlightsGain` + по-тональні об'єкти `{r,g,b}` `shadows`/`midtones`/`highlights`. Формула `out_c = pow(in_c*(gain+highlights_c*0.18) + (lift*0.08+shadows_c*0.08+midtones_c*0.04), gamma)`. Перемикач застосовує кінематографічний пресет teal/orange за замовчуванням; повноцінний UI для окремих колірних кругів буде наступним кроком (рушій уже рендерить будь-які параметри, які записує iOS — у вебверсії вже є `ColorWheelsControl.tsx`).
 
-### Corrections confirmed (user's named examples already exist on BOTH)
-- **Detach audio** — iOS `AppState.detachSelectedClipAudio`, Android `AppState.detachAudio`.
-- **Ducking** — iOS `TimelineAudioDuckingConfig` (threshold/reduction/attack/release/hold + trigger role) in `PlaybackCompositionBuilder.duckingRanges`; Android auto-ducks off Dialogue clips (`DuckingAudioProcessor` + `computeDuckWindows`, fixed 0.32 gain, no UI).
+### Підтверджені виправлення (наведені користувачем приклади вже існують на ОБОХ платформах)
+- **Відокремлення аудіо (Detach audio)** — iOS `AppState.detachSelectedClipAudio`, Android `AppState.detachAudio`.
+- **Дакінг (Ducking)** — iOS `TimelineAudioDuckingConfig` (threshold/reduction/attack/release/hold + trigger role) у `PlaybackCompositionBuilder.duckingRanges`; Android автоматично приглушує звук відносно кліпів Dialogue (`DuckingAudioProcessor` + `computeDuckWindows`, фіксоване підсилення 0.32, без UI).
 
-### Remaining backlog — precise execution notes for next session
+### Залишок беклогу — точні нотатки для виконання в наступній сесії
 
-**1. Audio-only export (M4A/WAV) — both. Schema-touching; keep enums aligned.**
-- Shared enum: add `m4a`, `wav` to `ExportCodec` (iOS `OpenReelProject.swift:284`; Android `OpenReelProject.kt:180`) and a matching container (`m4a`/`wav`). Decode-if-present, additive.
-- iOS: `ProjectExportService.export` hard-throws `noVideoTracks` (`:298`, `:505-507`) and `resolveConfiguration` maps only mov/mp4 fileType (`:905`). Add an early audio-only branch BEFORE the video guard: reuse `prepareCompositionForExport` (it already produces `processedAudioURL`/`audioMix`), then export audio with `AVAssetExportSession(preset: AVAssetExportPresetAppleM4A)` → `.m4a`, or for WAV use `AVAssetWriter` with `fileType .wav` + LinearPCM settings. `makeOutputURL` extension must follow the codec.
-- Android: `core/export/ProjectExportService.kt` uses media3 `Transformer`. For audio-only set `Transformer.Builder().setVideoMimeType(null)` / `EditedMediaItem` with `removeVideo=true`, or drop to `MediaMuxer` with only the AAC audio track for `.m4a`. WAV needs a PCM writer (no muxer support) — simplest: render PCM via existing audio path and write a WAV header.
-- UI: add chips in both ExportSheets (iOS `Features/Export/ExportSheet.swift`; Android `ui/editor/ExportSheet.kt`).
+**1. Експорт лише аудіо (M4A/WAV) — обидві платформи. Зачіпає схему; тримати enum-и узгодженими.**
+- Спільний enum: додати `m4a`, `wav` до `ExportCodec` (iOS `OpenReelProject.swift:284`; Android `OpenReelProject.kt:180`) та відповідний контейнер (`m4a`/`wav`). Декодувати за наявності, адитивно.
+- iOS: `ProjectExportService.export` жорстко викидає `noVideoTracks` (`:298`, `:505-507`), а `resolveConfiguration` зіставляє лише fileType mov/mp4 (`:905`). Додати ранню гілку лише для аудіо ДО перевірки наявності відео: перевикористати `prepareCompositionForExport` (він уже створює `processedAudioURL`/`audioMix`), потім експортувати аудіо через `AVAssetExportSession(preset: AVAssetExportPresetAppleM4A)` → `.m4a`, або для WAV використати `AVAssetWriter` із `fileType .wav` + налаштуваннями LinearPCM. Розширення в `makeOutputURL` має відповідати кодеку.
+- Android: `core/export/ProjectExportService.kt` використовує `Transformer` із media3. Для режиму лише аудіо задати `Transformer.Builder().setVideoMimeType(null)` / `EditedMediaItem` з `removeVideo=true`, або перейти на `MediaMuxer` лише з аудіодоріжкою AAC для `.m4a`. WAV потребує записувача PCM (немає підтримки в muxer) — найпростіше: відрендерити PCM через наявний аудіошлях і дописати заголовок WAV.
+- UI: додати чипи в обидва ExportSheets (iOS `Features/Export/ExportSheet.swift`; Android `ui/editor/ExportSheet.kt`).
 
-**2. LUFS loudness normalization — both. New shared keys `targetLufs`, `loudnessNormalizeEnabled`.**
-- Implement ITU-R BS.1770 integrated loudness: K-weighting pre-filter (two-stage: high-shelf + high-pass) → mean-square per 400ms block (75% overlap) → absolute gate −70 LUFS → relative gate (−10 LU below ungated mean) → integrated loudness → gain = target − measured, applied as a master gain.
-- iOS: measure on the offline-rendered PCM in `TimelineAudioOfflineRenderer` (Accelerate/vDSP for the filters); apply gain in the final mix.
-- Android: offline measure over decoded PCM; apply via a master-gain `AudioProcessor` (mirror `DuckingAudioProcessor` structure) in the export audio chain.
-- Risk: BS.1770 done half-right is worse than none — implement with care + a known-value unit test (a −23 LUFS reference tone should measure ≈ −23).
+**2. Нормалізація гучності за LUFS — обидві платформи. Нові спільні ключі `targetLufs`, `loudnessNormalizeEnabled`.**
+- Реалізувати інтегровану гучність за ITU-R BS.1770: префільтр K-зважування (двоступеневий: high-shelf + high-pass) → середній квадрат по блоках 400 мс (перекриття 75%) → абсолютний поріг −70 LUFS → відносний поріг (−10 LU нижче негейтованого середнього) → інтегрована гучність → підсилення = target − measured, застосоване як майстер-підсилення.
+- iOS: вимірювати на офлайн-відрендереному PCM у `TimelineAudioOfflineRenderer` (Accelerate/vDSP для фільтрів); застосовувати підсилення у фінальному міксі.
+- Android: офлайн-вимірювання по декодованому PCM; застосовувати через майстер-підсилення `AudioProcessor` (повторити структуру `DuckingAudioProcessor`) у ланцюгу експорту аудіо.
+- Ризик: реалізація BS.1770 наполовину гірша за її відсутність — реалізувати ретельно + додати юніт-тест із відомим значенням (еталонний тон −23 LUFS має вимірюватися як ≈ −23).
 
-**3. Lower-risk parity items (build-provable, no DSP):**
-- On-ruler marker rendering + jump-to-next/prev (markers already modeled both: iOS `OpenReelProject.swift:354`, Android `:249`).
-- Frame-step clip nudge (operates on `clip.startTime`; iOS has playhead-step only at `PlaybackController.swift:673`).
-- Surface Android ducking controls (depth/timing) to match iOS's tunable config.
-- Add 4:5 aspect preset to Android crop; arbitrary chroma-key color picker on Android (engine already supports any key color).
+**3. Менш ризикові пункти паритету (перевіряються збіркою, без DSP):**
+- Відображення маркерів на лінійці + перехід до наступного/попереднього (маркери вже змодельовані на обох платформах: iOS `OpenReelProject.swift:354`, Android `:249`).
+- Покадровий зсув кліпу (працює з `clip.startTime`; в iOS є лише крок плейхеда в `PlaybackController.swift:673`).
+- Винести елементи керування дакінгом в Android (глибина/таймінги), щоб відповідати гнучкій конфігурації iOS.
+- Додати пресет співвідношення сторін 4:5 у кадрування Android; довільний вибір кольору chroma-key в Android (рушій уже підтримує будь-який ключовий колір).
 
-### Update — audio-only export: iOS shipped, Android spec'd (not yet built)
-- **iOS audio export SHIPPED** (`ProjectExportService.exportAudioOnly`, commit on this branch) — isolated path, M4A via `AVAssetExportSession`, WAV via PCM rewrap, "Export Audio" row in the Audio panel + share sheet. Zero video-enum changes.
-- **Android audio export — implementation-ready spec (deliberately not built this session: it lives in the 2153-line render-path `core/export/ProjectExportService.kt`, compile-only verifiable, deserves a device-tested session):**
-  1. Add `suspend fun exportAudioOnly(project, mediaUriResolver, format)` to `ProjectExportService`.
-  2. Populate the shared `mediaById` field (`project.mediaLibrary.items.associateBy { it.id }`) — `buildAudioSequences`/`exportMediaItemFor` depend on it (class field at line 36, populated in `runExport` at ~148).
-  3. Build an **audio-only** `Composition` from `buildAudioSequences(project, mediaUriResolver)` (already returns the ducked, multi-track `List<EditedMediaItemSequence>`) — no video sequence.
-  4. `Transformer.Builder(context).setAudioMimeType(MimeTypes.AUDIO_AAC)` (drop `setVideoMimeType`), `.build()`, `transformer.start(composition, cacheFile.absolutePath)` to an `.m4a` cache file. Reuse the existing `ProgressHolder` polling + `Transformer.Listener` pattern from `runExportOnMain`.
-  5. Save via a `saveToMediaStore` variant targeting `MediaStore.Audio` (`Environment.DIRECTORY_MUSIC/OpenReel`, MIME `audio/mp4` for m4a), mirror the `IS_PENDING` flow.
-  6. WAV on Android needs a PCM writer (media3 muxer has no WAV) — render PCM via an audio-only Transformer to raw then prepend a WAV header, OR ship M4A-only first.
-  7. UI: add an "Export Audio" entry to `ui/editor/panels/AudioTabPanel.kt` mirroring iOS.
-- Keep the file format aligned with iOS (`.m4a`, `.wav`); no `OpenReelProject` schema change needed (export format is a transient choice, not persisted).
+### Оновлення — експорт лише аудіо: в iOS реалізовано, для Android описано специфікацію (ще не зібрано)
+- **Експорт аудіо в iOS РЕАЛІЗОВАНО** (`ProjectExportService.exportAudioOnly`, коміт у цій гілці) — ізольований шлях, M4A через `AVAssetExportSession`, WAV через перепакування PCM, рядок «Export Audio» на панелі Audio + вікно поширення. Жодних змін у відео-enum-ах.
+- **Експорт аудіо в Android — специфікація, готова до реалізації (навмисно не реалізовано в цій сесії: це знаходиться у 2153-рядковому рендер-шляху `core/export/ProjectExportService.kt`, перевіряється лише компіляцією і потребує сесії з тестуванням на пристрої):**
+  1. Додати `suspend fun exportAudioOnly(project, mediaUriResolver, format)` у `ProjectExportService`.
+  2. Заповнити спільне поле `mediaById` (`project.mediaLibrary.items.associateBy { it.id }`) — від нього залежать `buildAudioSequences`/`exportMediaItemFor` (поле класу на рядку 36, заповнюється в `runExport` приблизно на ~148).
+  3. Сформувати **аудіо-лише** `Composition` із `buildAudioSequences(project, mediaUriResolver)` (вона вже повертає багатодоріжковий `List<EditedMediaItemSequence>` з дакінгом) — без відеоряду.
+  4. `Transformer.Builder(context).setAudioMimeType(MimeTypes.AUDIO_AAC)` (прибрати `setVideoMimeType`), `.build()`, `transformer.start(composition, cacheFile.absolutePath)` у тимчасовий файл `.m4a`. Перевикористати наявний шаблон опитування `ProgressHolder` + `Transformer.Listener` із `runExportOnMain`.
+  5. Зберегти через варіант `saveToMediaStore`, націлений на `MediaStore.Audio` (`Environment.DIRECTORY_MUSIC/OpenReel`, MIME `audio/mp4` для m4a), дзеркально повторивши потік `IS_PENDING`.
+  6. Для WAV в Android потрібен записувач PCM (у muxer від media3 немає WAV) — відрендерити PCM через аудіо-лише Transformer у сирий потік, а потім додати заголовок WAV, АБО спочатку випустити лише M4A.
+  7. UI: додати пункт «Export Audio» в `ui/editor/panels/AudioTabPanel.kt`, дзеркально до iOS.
+- Тримати формат файлів узгодженим з iOS (`.m4a`, `.wav`); зміни в схемі `OpenReelProject` не потрібні (формат експорту — тимчасовий вибір користувача, він не зберігається в проєкті).
 
-### Update 2 — LUFS + audio export status (final this session)
-- **iOS audio-only export + LUFS: COMPLETE & test-verified.** `exportAudioOnly` (M4A/WAV) with a "Normalize loudness" toggle (target −16 LUFS). `LoudnessNormalizer` (BS.1770) verified by `LoudnessNormalizerTests` (5 tests, 0 failures: round-trip measure→gain→re-measure within 0.3 LU, +6dB on amplitude double, monotonicity).
-- **Android audio-only export: COMPLETE** (`exportAudioOnly` → AAC `.m4a` → MediaStore.Audio, "Export Audio" row). Compiles.
-- **Android LUFS: DSP core COMPLETE & test-verified** (`LoudnessNormalizer.kt`, identical math to iOS; `LoudnessNormalizerTest` passes). **Remaining (1 follow-up): wire it into Android audio export.** Android export streams through media3 Transformer to AAC with no intermediate PCM, so auto-normalize needs a two-pass:
-  1. In `runAudioExport`, after building the audio `Composition`, run a first Transformer pass exporting to a temp file, then decode that to interleaved PCM via `MediaExtractor` + `MediaCodec` (or reuse `WaveformExtractor`'s decode if it exposes full samples).
+### Оновлення 2 — статус LUFS + аудіоекспорту (фінальний у цій сесії)
+- **iOS експорт лише аудіо + LUFS: ЗАВЕРШЕНО та перевірено тестами.** `exportAudioOnly` (M4A/WAV) із перемикачем «Normalize loudness» (цільовий рівень −16 LUFS). `LoudnessNormalizer` (BS.1770) перевірено за допомогою `LoudnessNormalizerTests` (5 тестів, 0 падінь: цикл вимірювання→підсилення→повторне вимірювання в межах 0.3 LU, +6 дБ при подвоєнні амплітуди, монотонність).
+- **Android експорт лише аудіо: ЗАВЕРШЕНО** (`exportAudioOnly` → AAC `.m4a` → MediaStore.Audio, рядок «Export Audio»). Компілюється.
+- **Android LUFS: DSP-ядро ЗАВЕРШЕНО та перевірено тестами** (`LoudnessNormalizer.kt`, ідентична математика до iOS; `LoudnessNormalizerTest` проходить). **Залишилося (1 наступний крок): підключити його до аудіоекспорту Android.** Експорт в Android потоково передає дані через media3 Transformer у AAC без проміжного PCM, тому автонормалізація потребує двопрохідної схеми:
+  1. У `runAudioExport` після побудови аудіо-`Composition` виконати перший прохід Transformer із записом у тимчасовий файл, а потім декодувати його в інтерлівний PCM через `MediaExtractor` + `MediaCodec` (або перевикористати декодування з `WaveformExtractor`, якщо воно віддає повні семпли).
   2. `LoudnessNormalizer.integratedLufs(pcm, channels=2, 48000.0)` → `linearGain(target=-16, measured)`.
-  3. If `|gain−1| > 0.001`, second pass: apply gain via a master-gain `BaseAudioProcessor` (multiply PCM-16 samples, mirror `DuckingAudioProcessor`'s structure) set on the Composition's `Effects.audioProcessors`, re-encode, then save to MediaStore.Audio.
-  4. Add a "Normalize loudness" toggle to the Android export UI mirroring iOS.
-  This was deliberately deferred: it is device-untestable here and adds fragile MediaCodec plumbing to the render path — it deserves a device-tested session.
+  3. Якщо `|gain−1| > 0.001`, другий прохід: застосувати підсилення через майстер-підсилення `BaseAudioProcessor` (помножити семпли PCM-16, повторити структуру `DuckingAudioProcessor`), переданий у `Effects.audioProcessors` об'єкта Composition, перекодувати й зберегти в MediaStore.Audio.
+  4. Додати перемикач «Normalize loudness» в UI експорту Android дзеркально до iOS.
+  Це було навмисно відкладено: тут це неможливо протестувати на пристрої, а до рендер-шляху додається крихка обв'язка MediaCodec — це заслуговує окремої сесії з тестуванням на реальному пристрої.
 
-### Update 3 — Android audio export + LUFS COMPLETE (wired)
-- **Android audio-only export is now fully wired** (commit 0f63d34, fixing dead code from 6a39cb9). `exportAudioOnly(project, mediaUriResolver, normalizeToLufs)` → audio-only media3 Transformer (AAC) → `.m4a` → MediaStore.Audio (Music/OpenReel). Surfaced via `AppState.startAudioExport(normalizeLoudness)` and an "Export Audio" row in the Audio panel.
-- **Android LUFS normalization wired into export.** When the "Normalize Loudness" toggle (−16 LUFS) is on, a two-pass runs: render the mix → `decodePcm` (full interleaved PCM via MediaExtractor+MediaCodec, no decimation) → `LoudnessNormalizer.integratedLufs` → `linearGain` → re-encode with a `MasterGainAudioProcessor`. iOS uses the same target and the same BS.1770 math.
-- **Verification:** `gradlew compileDebugKotlin` SUCCESSFUL; `LoudnessNormalizerTest` 5/5 (XML tests=5 failures=0). The two-pass `decodePcm`/`MasterGain` MediaCodec plumbing compiles but is **not device-tested** — needs a real device run (export an M4A with normalize on, confirm it measures ≈ −16 LUFS).
-- **Parity status:** iOS and Android now both have audio-only export + LUFS normalization with identical loudness math. iOS adds WAV output (Android is M4A-only — media3 muxer has no WAV; a PCM+header writer is the only remaining audio-export delta).
+### Оновлення 3 — аудіоекспорт в Android + LUFS ЗАВЕРШЕНО (підключено)
+- **Експорт лише аудіо в Android тепер повністю підключений** (коміт 0f63d34, виправлено мертвий код із 6a39cb9). `exportAudioOnly(project, mediaUriResolver, normalizeToLufs)` → аудіо-лише media3 Transformer (AAC) → `.m4a` → MediaStore.Audio (Music/OpenReel). Доступно через `AppState.startAudioExport(normalizeLoudness)` та рядок «Export Audio» на панелі Audio.
+- **Нормалізація LUFS в Android підключена до експорту.** Коли ввімкнено перемикач «Normalize Loudness» (−16 LUFS), виконується двопрохідна обробка: рендер міксу → `decodePcm` (повний інтерлівний PCM через MediaExtractor+MediaCodec без децимації) → `LoudnessNormalizer.integratedLufs` → `linearGain` → повторне кодування з `MasterGainAudioProcessor`. iOS використовує те саме цільове значення й ту саму математику BS.1770.
+- **Перевірка:** `gradlew compileDebugKotlin` SUCCESSFUL; `LoudnessNormalizerTest` 5/5 (XML tests=5 failures=0). Двопрохідна обв'язка MediaCodec `decodePcm`/`MasterGain` компілюється, але **не тестована на пристрої** — потрібен запуск на реальному пристрої (експортувати M4A з увімкненою нормалізацією та підтвердити, що результат вимірюється як ≈ −16 LUFS).
+- **Статус паритету:** тепер iOS та Android обидва мають експорт лише аудіо + нормалізацію LUFS з ідентичною математикою гучності. iOS додатково підтримує вивід у WAV (в Android доступний лише M4A — у muxer від media3 немає WAV; записувач PCM+заголовка залишається єдиною дельтою в аудіоекспорті).

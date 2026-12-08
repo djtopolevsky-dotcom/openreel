@@ -9,8 +9,10 @@ configure({ asyncUtilTimeout: 5_000 });
 const { loadEngineModules } = await import("../services/lazy-engines");
 await loadEngineModules();
 
+const { initLanguage } = await import("@openreel/i18n");
 const { loadDictionary } = await import("@openreel/i18n/translate");
-await Promise.all((["zh-CN", "vi", "tr", "fr", "cs"] as const).map(loadDictionary));
+await Promise.all((["uk", "zh-CN", "vi", "tr", "fr", "cs"] as const).map(loadDictionary));
+initLanguage({ storage: null, forcedLocale: "en" });
 
 class LocalStorageMock {
   private store = new Map<string, string>();

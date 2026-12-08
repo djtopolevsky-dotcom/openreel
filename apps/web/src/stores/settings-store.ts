@@ -50,6 +50,8 @@ export const SERVICE_REGISTRY: readonly ServiceConfig[] = [
 export type TtsProvider = "elevenlabs";
 export type LlmProvider = "openai-compatible" | "anthropic-compatible";
 export type AggregatorProvider = "kie-ai" | "freepik";
+export type LiquidGlassMaterial = "clear" | "thin" | "regular" | "thick" | "ultra" | "adaptive";
+export type LiquidGlassQuality = "low" | "medium" | "high" | "ultra" | "extreme";
 import type { ChannelPreset } from "@openreel/core";
 export type SettingsTab = "general" | "ai-editor" | "api-keys" | "mcp" | "watch-folders" | "render-cache";
 
@@ -89,6 +91,11 @@ interface SettingsState {
   /** Agent chat: plan tools without applying mutations. */
   agentDryRun: boolean;
 
+  /** Apple Liquid Glass UI optics (powered by quick-liquid). */
+  liquidGlassEnabled: boolean;
+  liquidGlassMaterial: LiquidGlassMaterial;
+  liquidGlassQuality: LiquidGlassQuality;
+
   // Session-scoped API caches (cleared on session lock, not persisted)
   cachedElevenLabsVoices: Array<{ voice_id: string; name: string; category: string; labels: Record<string, string>; preview_url?: string }> | null;
   cachedElevenLabsModels: Array<{ model_id: string; name: string; description?: string; can_do_text_to_speech?: boolean; languages?: Array<{ language_id: string; name: string }> }> | null;
@@ -110,6 +117,9 @@ interface SettingsState {
   setMcpAutoAllowTrustedLocal: (enabled: boolean) => void;
   setAgentAutoConfirm: (enabled: boolean) => void;
   setAgentDryRun: (enabled: boolean) => void;
+  setLiquidGlassEnabled: (enabled: boolean) => void;
+  setLiquidGlassMaterial: (material: LiquidGlassMaterial) => void;
+  setLiquidGlassQuality: (quality: LiquidGlassQuality) => void;
   setDefaultAggregator: (provider: AggregatorProvider) => void;
   setElevenLabsModel: (model: string) => void;
   addFavoriteVoice: (voice: { voiceId: string; name: string; previewUrl?: string }) => void;
@@ -150,6 +160,10 @@ export const useSettingsStore = create<SettingsState>()(
         agentAutoConfirm: false,
         agentDryRun: false,
 
+        liquidGlassEnabled: true,
+        liquidGlassMaterial: "regular" as LiquidGlassMaterial,
+        liquidGlassQuality: "medium" as LiquidGlassQuality,
+
         cachedElevenLabsVoices: null,
         cachedElevenLabsModels: null,
 
@@ -185,6 +199,12 @@ export const useSettingsStore = create<SettingsState>()(
         setAgentAutoConfirm: (enabled: boolean) => set({ agentAutoConfirm: enabled }),
 
         setAgentDryRun: (enabled: boolean) => set({ agentDryRun: enabled }),
+
+        setLiquidGlassEnabled: (enabled: boolean) => set({ liquidGlassEnabled: enabled }),
+
+        setLiquidGlassMaterial: (material: LiquidGlassMaterial) => set({ liquidGlassMaterial: material }),
+
+        setLiquidGlassQuality: (quality: LiquidGlassQuality) => set({ liquidGlassQuality: quality }),
 
         setDefaultAggregator: (provider: AggregatorProvider) =>
           set({ defaultAggregator: provider }),
@@ -249,7 +269,7 @@ export const useSettingsStore = create<SettingsState>()(
       }),
       {
         name: "openreel-settings",
-        version: 7,
+        version: 8,
         migrate: (persisted, version) => {
           const next = (persisted ?? {}) as Record<string, unknown>;
           if (version < 2) next.mcpAutoAllowTrustedLocal = true;
@@ -258,6 +278,11 @@ export const useSettingsStore = create<SettingsState>()(
           }
           if (version < 5 || next.defaultTtsProvider === "piper") {
             next.defaultTtsProvider = "elevenlabs";
+          }
+          if (version < 8) {
+            if (typeof next.liquidGlassEnabled !== "boolean") next.liquidGlassEnabled = true;
+            if (typeof next.liquidGlassMaterial !== "string") next.liquidGlassMaterial = "regular";
+            if (typeof next.liquidGlassQuality !== "string") next.liquidGlassQuality = "medium";
           }
           const previousProvider = next.defaultLlmProvider;
           if (!isLlmProvider(previousProvider)) {
@@ -301,6 +326,9 @@ export const useSettingsStore = create<SettingsState>()(
           mcpAutoAllowTrustedLocal: state.mcpAutoAllowTrustedLocal,
           agentAutoConfirm: state.agentAutoConfirm,
           agentDryRun: state.agentDryRun,
+          liquidGlassEnabled: state.liquidGlassEnabled,
+          liquidGlassMaterial: state.liquidGlassMaterial,
+          liquidGlassQuality: state.liquidGlassQuality,
         }),
       },
     ),

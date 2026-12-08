@@ -1,42 +1,42 @@
-# Multi-camera editing
+# Багатокамерний монтаж
 
-Premiere-style multicam: sync 2 to 9 camera clips into a **multicam source**, cut between angles live with the number keys, switch an angle after the fact, flatten.
+Багатокамерний монтаж у стилі Premiere: синхронізуйте від 2 до 9 кліпів із камер у **multicam-джерело**, перемикайте ракурси наживо цифровими клавішами, змінюйте ракурс постфактум і виконуйте зведення (flatten).
 
-## Workflow
+## Робочий процес
 
-1. **Sequence > Create multi-camera source...** Pick the angles (the first is the sync reference), choose a sync method, then *Create source*. Methods:
-   - **Audio waveform**: FFT cross-correlation (GCC-PHAT, parabolic peak refinement) of each camera's audio against the first. Verified in a real browser to recover known offsets to well under a frame. The dialog shows each angle's offset and match confidence; a weak match is flagged.
-   - **Timecode**: type each camera's start timecode (or `MediaMetadata.startTimecode` when an importer provides it).
-   - **In points**: the Source monitor In mark of each clip, else its In point on the timeline.
-   - **Markers**: the first timeline marker over each angle's clip.
-2. The **Multicam** tab of the monitor shows every angle in a 2x2 / 3x3 grid (Auto picks by angle count) with the active angle highlighted.
-3. **Place on timeline** puts the source on a video track as one multicam clip (overwrite semantics; no time is added).
-4. **Record**: plays the timeline; keys `1`-`9` cut to that angle at the playhead. Stopping (Stop, Space, end of timeline) commits the whole pass as **one undo step**. Cuts only land where there is footage on the chosen angle.
-5. Parked on a cut, **click an angle** (or press its number) to switch that cut after the fact.
-6. **Audio**: *Audio follows video* (default) or *Fixed audio: angle N* (the video clips are silenced and one audio clip from that angle runs under the whole cut on a "Multicam Audio" track).
-7. **Flatten** turns every multicam clip into a plain clip of its active angle (one undo step).
+1. **Sequence > Create multi-camera source...** Оберіть ракурси (перший є опорним для синхронізації), виберіть метод синхронізації, а потім натисніть *Create source*. Методи:
+   - **Аудіохвиля (Audio waveform)**: FFT-взаємокореляція (GCC-PHAT, параболічне уточнення піку) аудіодоріжки кожної камери відносно першої. Перевірено в реальному браузері на відновлення відомих зміщень із точністю значно кращою за один кадр. У діалоговому вікні відображається зміщення кожного ракурсу та рівень впевненості збігу; слабкий збіг позначається окремо.
+   - **Таймкод (Timecode)**: введіть початковий таймкод кожної камери (або використовуйте `MediaMetadata.startTimecode`, якщо імпортер його надає).
+   - **Точки входу (In points)**: мітка In у моніторі джерела (Source monitor) для кожного кліпу, інакше — його точка In на таймлайні.
+   - **Маркери (Markers)**: перший маркер таймлайну над кліпом кожного ракурсу.
+2. Вкладка монітора **Multicam** відображає всі ракурси в сітці 2x2 / 3x3 (режим Auto підбирає сітку за кількістю ракурсів), при цьому активний ракурс підсвічується.
+3. **Place on timeline** розміщує джерело на відеодоріжці як один multicam-кліп (семантика перезапису; час не додається).
+4. **Record**: відтворює таймлайн; клавіші `1`-`9` виконують розріз і перемикання на відповідний ракурс у позиції курсора відтворення (playhead). Зупинка (Stop, Space, кінець таймлайну) фіксує весь прохід як **один крок скасування (undo step)**. Розрізи створюються лише там, де на обраному ракурсі є відеоматеріал.
+5. Зупинившись на фрагменті монтажу, **клікніть по ракурсу** (або натисніть його цифру), щоб змінити ракурс цього фрагмента постфактум.
+6. **Аудіо (Audio)**: *Audio follows video* (за замовчуванням) або *Fixed audio: angle N* (звук відеокліпів вимикається, а під усім монтажем на доріжці "Multicam Audio" відтворюється один аудіокліп із зазначеного ракурсу).
+7. **Flatten** перетворює кожен multicam-кліп на звичайний кліп його активного ракурсу (один крок скасування).
 
-Number keys 1-9 are unbound in every shortcut preset (a test guards this) and are only captured while the Multicam tab is active and no text field/dialog has focus.
+Цифрові клавіші 1-9 не прив'язані до жодного пресету гарячих клавіш (це контролюється тестом) і перехоплюються лише тоді, коли активна вкладка Multicam і жодне текстове поле чи діалогове вікно не має фокусу.
 
-## Model
+## Модель даних
 
-`project.multicamSources` (optional) holds the angles and their offsets (`MulticamAngle.offset` = shared-timeline time at which that media's time 0 plays). A multicam clip is an ordinary clip of one angle's media tagged `metadata.multicam = { sourceId, angleId }`; its shared time at the clip start is `inPoint + offset`. Switching changes `mediaId`/`inPoint` only. Code: `packages/core/src/multicam/source.ts`, `audio-sync.ts`.
+`project.multicamSources` (необов'язкове поле) зберігає ракурси та їхні зміщення (`MulticamAngle.offset` — час на спільному таймлайні, у який відтворюється нульова точка часу цього медіа). Multicam-кліп — це звичайний кліп із медіа одного ракурсу, позначений тегом `metadata.multicam = { sourceId, angleId }`; його спільний час на початку кліпу дорівнює `inPoint + offset`. Перемикання ракурсу змінює лише `mediaId`/`inPoint`. Код: `packages/core/src/multicam/source.ts`, `audio-sync.ts`.
 
-Because the cut is plain clips:
+Оскільки змонтована послідовність складається зі звичайних кліпів:
 
-- **Sync lock / ripple**: edits that add or remove time run through the existing sync-lock planners; multicam edits themselves never change time.
-- **Nests**: tags travel into a nest; open the nest and the monitor works on it.
-- **Smart render**: a segment is stream-copied only if the existing frame-grid test proves it identical, otherwise it is re-encoded (a segment whose source frames fall between output frames is re-encoded).
-- **Render cache**: an angle switch changes `mediaId`/`inPoint`, so exactly the switched span is invalidated.
-- **Export queue**: exports the cut like any timeline.
-- **Interchange**: XMEML writes a `multiclip` (every angle, offsets, active angle) on each cut and import rebuilds the multicam source; FCPXML writes `mc-clip` (import keeps the active angle only); OTIO and EDL export the cut flattened to the active angle and the report lists a "Multicam clip" entry per clip. See [interchange.md](interchange.md).
+- **Sync lock / ripple**: редагування, які додають або видаляють час, проходять через наявні планувальники sync-lock; самі ж операції багатокамерного монтажу ніколи не змінюють тривалість.
+- **Вкладені секвенції (Nests)**: теги переносяться всередину вкладеної секвенції; відкрийте її, і монітор працюватиме з нею.
+- **Розумний рендеринг (Smart render)**: копіювання потоку (stream copy) для сегмента виконується лише тоді, коли наявна перевірка сітки кадрів підтверджує його ідентичність, інакше сегмент перекодовується (сегмент, вихідні кадри якого потрапляють між вихідними кадрами результату, перекодовується).
+- **Кеш рендерингу (Render cache)**: перемикання ракурсу змінює `mediaId`/`inPoint`, тому інвалідується саме змінений інтервал.
+- **Черга експорту (Export queue)**: експортує монтаж так само, як будь-який інший таймлайн.
+- **Обмін форматами (Interchange)**: XMEML записує `multiclip` (усі ракурси, зміщення, активний ракурс) для кожного фрагмента, а імпорт відновлює multicam-джерело; FCPXML записує `mc-clip` (імпорт зберігає лише активний ракурс); OTIO та EDL експортують монтаж у зведеному до активного ракурсу вигляді, а у звіті для кожного кліпу вказується запис "Multicam clip". Див. [interchange.md](interchange.md).
 
-## Agent tools
+## Інструменти агента
 
-`list_multicam_sources`, `create_multicam`, `switch_angle`, `record_multicam_cuts`, `flatten_multicam` (packages/agent). Each is one undo step. `create_multicam` audio sync needs a host that can decode audio (the live editor); otherwise pass `offsets`.
+`list_multicam_sources`, `create_multicam`, `switch_angle`, `record_multicam_cuts`, `flatten_multicam` (packages/agent). Кожен із них виконується за один крок скасування. Аудіосинхронізація в `create_multicam` потребує хоста, здатного декодувати аудіо (живого редактора); інакше передайте `offsets`.
 
-## Known limits
+## Відомі обмеження
 
-- During a recording pass the Program monitor and audio update when the pass is committed; the grid shows the live angle choice immediately.
-- Angles can be switched at constant speed or reverse; ramped or frozen multicam clips cannot be cut. See [known-limitations.md](known-limitations.md).
-- Audio sync analyses the first 180 s of each camera and searches +-120 s.
+- Під час проходу запису монітор Program та аудіо оновлюються після фіксації проходу; сітка ракурсів відображає вибір наживо миттєво.
+- Ракурси можна перемикати за сталої швидкості або зворотного відтворення; multicam-кліпи зі змінною швидкістю (speed ramp) чи стоп-кадром (freeze) не підлягають розрізанню. Див. [known-limitations.md](known-limitations.md).
+- Аудіосинхронізація аналізує перші 180 с запису кожної камери та шукає збіг у межах +-120 с.

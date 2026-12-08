@@ -1,38 +1,35 @@
-# OpenReel effect plugin SDK
+# SDK плагінів ефектів OpenReel
 
-OpenReel hosts third-party image effects the way Premiere and Resolve host OFX
-image effects, but with a portable package that runs unchanged in the web app
-and the desktop app. Native OpenFX binaries cannot load in a browser, so a
-plugin is a small folder of text files:
+OpenReel підтримує сторонні ефекти зображення так само, як Premiere та Resolve підтримують OFX-ефекти, але у вигляді портативного пакета, що без змін працює і у вебзастосунку, і в десктопному застосунку. Нативні бінарні файли OpenFX не можна завантажити в браузері, тому плагін — це невелика папка з текстовими файлами:
 
-| File           | Purpose                                                                  |
-| -------------- | ------------------------------------------------------------------------ |
-| `plugin.json`  | Manifest: identity, parameters (types, ranges, defaults), entry files    |
-| `shader.wgsl`  | GPU implementation: one WGSL function, `fn effect(...)`                  |
-| `cpu.js`       | Optional CPU implementation / fallback: one JavaScript `process(...)`    |
+| Файл           | Призначення                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| `plugin.json`  | Маніфест: ідентифікація, параметри (типи, діапазони, значення за замовчуванням), вхідні файли |
+| `shader.wgsl`  | GPU-реалізація: одна WGSL-функція `fn effect(...)`                                           |
+| `cpu.js`       | Необов'язкова CPU-реалізація / резервний варіант (fallback): одна функція JS `process(...)`  |
 
-A plugin needs a shader, a CPU file, or both. Package the folder as a zip with
-the extension `.orplugin` (`cd my-plugin && zip -r ../my-plugin.orplugin .`),
-or install the folder directly.
+Плагіну потрібен шейдер, CPU-файл або обидва. Запакуйте папку у zip-архів із
+розширенням `.orplugin` (`cd my-plugin && zip -r ../my-plugin.orplugin .`)
+або встановіть папку напряму.
 
-Three complete examples live in `examples/effect-plugins/`:
+Три повні приклади містяться в `examples/effect-plugins/`:
 
-* `film-grain`: WGSL **and** CPU fallback, animated (time driven), bool parameter
-* `chromatic-aberration-prism`: WGSL only, angle / point / choice parameters
-* `duotone-map`: CPU only (runs in a sandboxed Worker), colour / choice parameters
+* `film-grain`: WGSL **і** CPU-резерв, анімований (залежний від часу), параметр `bool`
+* `chromatic-aberration-prism`: лише WGSL, параметри `angle` / `point` / `choice`
+* `duotone-map`: лише CPU (виконується в ізольованому Worker), параметри `color` / `choice`
 
-## Installing
+## Встановлення
 
-* **Web:** Effects > Manage plugins... > Install from file (or from folder).
-  Plugins are stored in the browser's IndexedDB.
-* **Desktop:** Effects > Manage Plugins... (native menu). Plugins are installed
-  into `<user data>/plugins/<id>/`; "Open plugins folder" reveals it. Every
-  package is validated again by the main process before it touches disk, and
-  every folder is validated again each time the list is read.
+* **Веб:** Effects > Manage plugins... > Install from file (або from folder).
+  Плагіни зберігаються в IndexedDB браузера.
+* **Десктоп:** Effects > Manage Plugins... (нативне меню). Плагіни встановлюються
+  у `<user data>/plugins/<id>/`; пункт "Open plugins folder" відкриває її. Кожен
+  пакет повторно перевіряється головним процесом перед записом на диск, і кожна
+  папка перевіряється повторно щоразу під час читання списку.
 
-Installing a plugin with the same `id` replaces it (an upgrade). Installed
-plugins appear in the Effects panel (in their category, in "All", and under the
-"Plugins" filter) with an auto-generated parameter UI in the inspector.
+Встановлення плагіна з тим самим `id` замінює його (оновлення). Встановлені
+плагіни з'являються на панелі Effects (у своїй категорії, у "All" та під
+фільтром "Plugins") з автоматично згенерованим інтерфейсом параметрів в інспекторі.
 
 ## plugin.json
 
@@ -55,39 +52,39 @@ plugins appear in the Effects panel (in their category, in "All", and under the
 }
 ```
 
-| Field         | Rules                                                                                          |
-| ------------- | ---------------------------------------------------------------------------------------------- |
-| `apiVersion`  | Must be `1`.                                                                                   |
-| `id`          | `[a-z0-9][a-z0-9_-]{0,47}`. Stable forever: projects reference it.                             |
-| `version`     | Semantic version. Saved with every effect that uses the plugin.                                |
-| `category`    | `Stylize`, `Creative`, `Blur`, `Color`, `Keying`, `Distort` or `Generate`.                     |
-| `timeDriven`  | `true` when the look changes every frame with constant parameters (grain, flicker).            |
-| `shader.file` / `cpu.file` | Plain file names in the package (no folders). At least one of the two is required. |
-| `cpu.timeoutMs` | Per-frame CPU budget, 50 to 10000 ms (default 2000).                                         |
+| Поле                       | Правила                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| `apiVersion`               | Має дорівнювати `1`.                                                                             |
+| `id`                       | `[a-z0-9][a-z0-9_-]{0,47}`. Незмінний назавжди: на нього посилаються проєкти.                    |
+| `version`                  | Семантична версія. Зберігається з кожним ефектом, що використовує плагін.                        |
+| `category`                 | `Stylize`, `Creative`, `Blur`, `Color`, `Keying`, `Distort` або `Generate`.                      |
+| `timeDriven`               | `true`, коли вигляд змінюється на кожному кадрі за незмінних параметрів (зернистість, мерехтіння). |
+| `shader.file` / `cpu.file` | Прості імена файлів у пакеті (без папок). Потрібен принаймні один із двох.                       |
+| `cpu.timeoutMs`            | Бюджет часу CPU на один кадр, від 50 до 10000 мс (за замовчуванням 2000).                        |
 
-### Parameters
+### Параметри
 
-Up to 32 per plugin. `key` is `[A-Za-z][A-Za-z0-9]{0,31}`, unique, not a WGSL
-keyword and not starting with `or` followed by a capital (reserved for the host).
+До 32 на один плагін. `key` відповідає `[A-Za-z][A-Za-z0-9]{0,31}`, є унікальним, не є ключовим словом
+WGSL і не починається з `or` із наступною великою літерою (зарезервовано для хоста).
 
-| `type`   | Stored in the project as | `default` / extras                              | In WGSL (`params.key`) | In JS (`params.key`)  | Keyframable                  |
-| -------- | ------------------------ | ----------------------------------------------- | ---------------------- | --------------------- | ---------------------------- |
-| `float`  | number                   | `min`, `max`, `step`, `unit`                    | `f32`                  | number                | yes                          |
-| `int`    | integer                  | `min`, `max`, `step`                            | `i32`                  | number                | yes (rounded after sampling) |
-| `angle`  | degrees                  | `min`/`max` (default -360..360)                 | `f32` **radians**      | number, **degrees**   | yes                          |
-| `bool`   | boolean                  | `true`/`false`                                  | `u32` (0 or 1)         | boolean               | no                           |
-| `choice` | the choice `value`       | `choices: [{value,label}]`, `default` is a value| `i32` index in `choices` | the `value` string  | no                           |
-| `color`  | `"#rrggbb"`              | `"#rrggbb"`                                     | `vec4<f32>` (sRGB 0..1, a = 1) | `{r,g,b}` 0..1 | yes, per channel `r`,`g`,`b` |
-| `point`  | `{x, y}` 0..1            | `{ "x": 0.5, "y": 0.5 }`                        | `vec2<f32>`            | `{x, y}`              | yes, `x` and `y`             |
+| `type`   | Як зберігається у проєкті         | `default` / додаткові поля                       | У WGSL (`params.key`)          | У JS (`params.key`)    | Ключові кадри                          |
+| -------- | --------------------------------- | ------------------------------------------------ | ------------------------------ | ---------------------- | -------------------------------------- |
+| `float`  | число                             | `min`, `max`, `step`, `unit`                     | `f32`                          | number                 | так                                    |
+| `int`    | ціле число                        | `min`, `max`, `step`                             | `i32`                          | number                 | так (округлюється після семплування)   |
+| `angle`  | градуси                           | `min`/`max` (за замовчуванням -360..360)         | `f32` **радіани**              | number, **градуси**    | так                                    |
+| `bool`   | булеве значення                   | `true`/`false`                                   | `u32` (0 або 1)                | boolean                | ні                                     |
+| `choice` | значення `value` вибраного варіанта | `choices: [{value,label}]`, `default` є значенням | `i32` індекс у `choices`       | рядок `value`          | ні                                     |
+| `color`  | `"#rrggbb"`                       | `"#rrggbb"`                                      | `vec4<f32>` (sRGB 0..1, a = 1) | `{r,g,b}` 0..1         | так, окремо по каналах `r`, `g`, `b`   |
+| `point`  | `{x, y}` 0..1                     | `{ "x": 0.5, "y": 0.5 }`                         | `vec2<f32>`                    | `{x, y}`               | так, `x` та `y`                        |
 
-`keyframable` defaults to `true` for every type that supports it; set `false`
-to hide a parameter from the Keyframes panel. Values outside `min`/`max` (hand
-edited projects, old versions) are clamped at render time.
+`keyframable` за замовчуванням має значення `true` для кожного типу, що це підтримує; встановіть `false`,
+щоб приховати параметр на панелі Keyframes. Значення за межами `min`/`max` (проєкти, відредаговані
+вручну, старі версії) обмежуються під час рендерингу.
 
-## WGSL shader contract
+## Контракт WGSL-шейдера
 
-Write one function. The host adds the bindings, the generated `OrParams`
-struct, a full-screen vertex stage and the fragment entry point:
+Напишіть одну функцію. Хост додає прив'язки, згенеровану структуру `OrParams`,
+повноекранний вершинний етап і точку входу фрагментного шейдера:
 
 ```wgsl
 fn effect(uv: vec2<f32>, src: vec4<f32>) -> vec4<f32> {
@@ -95,119 +92,118 @@ fn effect(uv: vec2<f32>, src: vec4<f32>) -> vec4<f32> {
 }
 ```
 
-* `uv` is `(0,0)` at the top-left and `(1,1)` at the bottom-right of the frame.
-* `src` is the input pixel, **straight (non-premultiplied)** RGBA, 0..1.
-* The return value is straight RGBA.
+* `uv` має координати `(0,0)` у верхньому лівому куті та `(1,1)` у нижньому правому куті кадру.
+* `src` — вхідний піксель, **прямий (не премультиплікований)** RGBA, 0..1.
+* Значення, що повертається, — прямий RGBA.
 
-Available to your code:
+Доступно для вашого коду:
 
-| Name               | Meaning                                                              |
-| ------------------ | -------------------------------------------------------------------- |
-| `params.<key>`     | Your manifest parameters, typed as in the table above                |
-| `host.resolution`  | `vec2<f32>` frame size in pixels                                     |
-| `host.time`        | clip-local time in seconds                                           |
-| `host.frame`       | clip-local frame index at 30 fps (`f32`)                             |
-| `orSample(uv)`     | bilinear, edge-clamped sample of the input frame                     |
-| `orHash21(p)`      | deterministic hash `vec2<f32> -> f32` in [0,1)                       |
+| Ім'я               | Призначення                                                                |
+| ------------------ | -------------------------------------------------------------------------- |
+| `params.<key>`     | Ваші параметри з маніфесту, типізовані згідно з таблицею вище              |
+| `host.resolution`  | `vec2<f32>` — розмір кадру в пікселях                                      |
+| `host.time`        | локальний час кліпу в секундах                                             |
+| `host.frame`       | локальний індекс кадру кліпу за 30 fps (`f32`)                             |
+| `orSample(uv)`     | білінійне семплування вхідного кадру з обмеженням по краях                 |
+| `orHash21(p)`      | детермінований хеш `vec2<f32> -> f32` у діапазоні [0,1)                    |
 
-Rules enforced when the package is installed: no `@group`/`@binding`
-declarations, no `@vertex`/`@fragment`/`@compute` entry points, no `enable`
-extensions, nothing named `orVs`, `orFs`, `OrParams`, `OrHost`, `OrVsOut`,
-max 128 KB. The shader is then compiled on the user's GPU
-(`getCompilationInfo`); errors are shown in the install dialog with line
-numbers **of your file**. A shader-only plugin whose shader does not compile is
-refused; a plugin with a CPU fallback installs with the error as a warning.
+Правила, що перевіряються під час встановлення пакета: жодних оголошень `@group`/`@binding`,
+жодних точок входу `@vertex`/`@fragment`/`@compute`, жодних розширень `enable`,
+жодних ідентифікаторів із назвами `orVs`, `orFs`, `OrParams`, `OrHost`, `OrVsOut`,
+максимальний розмір — 128 КБ. Потім шейдер компілюється на GPU користувача
+(`getCompilationInfo`); помилки відображаються у діалозі встановлення із номерами
+рядків **вашого файлу**. Плагін лише із шейдером, шейдер якого не компілюється,
+відхиляється; плагін із CPU-резервом встановлюється з виведенням помилки як попередження.
 
-Make output a pure function of `(uv, params, host.time/frame)`. Grain, noise
-and flicker must derive from `host.frame` / `orHash21`, never from a running
-counter, otherwise preview and export would differ.
+Робіть вивід чистою функцією від `(uv, params, host.time/frame)`. Зернистість, шум
+і мерехтіння мають обчислюватися на основі `host.frame` / `orHash21`, а не накопичувального
+лічильника, інакше попередній перегляд і експорт відрізнятимуться.
 
-## CPU contract
+## CPU-контракт
 
 ```js
 function process(frame, params, host) {
-  // frame.width, frame.height, frame.data (Uint8ClampedArray, straight RGBA)
-  // params: resolved manifest parameters (colours are {r,g,b} in 0..1)
+  // frame.width, frame.height, frame.data (Uint8ClampedArray, прямий RGBA)
+  // params: обчислені параметри з маніфесту (кольори мають вигляд {r,g,b} у 0..1)
   // host:   { time, frame }
   for (var i = 0; i < frame.data.length; i += 4) {
     frame.data[i] = 255 - frame.data[i];
   }
-  // Edit frame.data in place, or return a Uint8ClampedArray of the same length.
+  // Змініть frame.data на місці або поверніть Uint8ClampedArray такої ж довжини.
 }
 ```
 
-The CPU file is used when WebGPU is unavailable, when the WGSL path failed, or
-as the only implementation. It runs in a dedicated Worker and is a scripting
-sandbox, so:
+CPU-файл використовується, коли WebGPU недоступний, коли шлях WGSL завершився помилкою або
+як єдина реалізація. Він виконується в окремому Worker у скриптовій пісочниці,
+отже:
 
-* **No DOM, no network, no storage.** `fetch`, `XMLHttpRequest`, `WebSocket`,
+* **Без DOM, без мережі, без сховища.** `fetch`, `XMLHttpRequest`, `WebSocket`,
   `EventSource`, `importScripts`, `Worker`, `indexedDB`, `caches`, `navigator`,
-  `WebAssembly`, `SharedArrayBuffer`, `crypto`, `performance` and Node globals
-  are deleted from the Worker's global scope before your code runs.
-* **No dynamic code.** The `Function`, `AsyncFunction` and `GeneratorFunction`
-  constructors are disabled and `eval` is removed.
-* **Install-time lint.** Source mentioning `import`, `eval`, `Function`,
+  `WebAssembly`, `SharedArrayBuffer`, `crypto`, `performance` та глобальні змінні Node
+  видаляються з глобальної області видимості Worker перед виконанням вашого коду.
+* **Без динамічного коду.** Конструктори `Function`, `AsyncFunction` і `GeneratorFunction`
+  вимкнено, а `eval` видалено.
+* **Лінтер під час встановлення.** Вихідний код, що містить `import`, `eval`, `Function`,
   `.constructor`, `__proto__`, `fetch`, `XMLHttpRequest`, `WebSocket`,
-  `postMessage`, `self`, `globalThis`, `window`, `require(` and similar is
-  refused, with the offending name in the error.
-* **A hard per-frame timeout** (`cpu.timeoutMs`, default 2 s). On timeout the
-  Worker is terminated and respawned; the frame is bypassed.
-* **Size limits.** 256 KB source, 1 MB per package file, 4 MB per package, at
-  most 64 files, zip bombs rejected from the central directory.
+  `postMessage`, `self`, `globalThis`, `window`, `require(` тощо,
+  відхиляється із зазначенням проблемного імені в повідомленні про помилку.
+* **Жорсткий тайм-аут на кадр** (`cpu.timeoutMs`, за замовчуванням 2 с). У разі перевищення тайм-ауту
+  Worker завершується та перезапускається; кадр пропускається (bypass).
+* **Обмеження розміру.** 256 КБ на вихідний код, 1 МБ на окремий файл пакета, 4 МБ на пакет,
+  не більше 64 файлів, zip-бомби відхиляються за даними центрального каталогу.
 
-Honest limits: this is defence in depth for effect code, not a proof of
-isolation. The lint is textual, the Worker shares the process with the page, and
-a plugin can still burn CPU up to its timeout. Only install plugins you trust.
-`Math.random` and `Date` work; avoid them (see determinism above).
+Чесні обмеження: це ешелонований захист для коду ефектів, а не математичний доказ
+ізоляції. Лінтер є текстовим, Worker ділить процес зі сторінкою, а
+плагін усе ще може навантажувати CPU аж до спрацювання тайм-ауту. Встановлюйте лише ті плагіни, яким довіряєте.
+`Math.random` та `Date` працюють; уникайте їх (див. про детермінованість вище).
 
-## What the host guarantees
+## Що гарантує хост
 
-A plugin can never crash a render.
+Плагін ніколи не призведе до збою рендерингу.
 
-1. WGSL is compiled and validated before use; errors are surfaced, not thrown at render time.
-2. Per frame, the GPU path runs under a 5 s budget; the CPU path under `cpu.timeoutMs`.
-3. If the GPU path fails and a CPU fallback exists, the CPU file renders instead and the plugin is shown as *degraded* with the shader error.
-4. If nothing works, the effect is **bypassed**: the frame passes through unchanged.
-5. After 3 consecutive failed frames the plugin is bypassed without being run (so a broken plugin does not cost a timeout on every frame of an export) until you press **Retry** in Manage Plugins / the inspector, or reinstall it.
+1. WGSL компілюється та валідується перед використанням; помилки виводяться користувачу, а не викидаються під час рендерингу.
+2. Для кожного кадру GPU-шлях виконується в межах бюджету 5 с, а CPU-шлях — у межах `cpu.timeoutMs`.
+3. Якщо GPU-шлях зазнає невдачі, але існує CPU-резерв, рендеринг виконується через CPU-файл, а плагін позначається як *деградований* із текстом помилки шейдера.
+4. Якщо нічого не працює, ефект **обходиться**: кадр проходить без змін.
+5. Після 3 послідовних невдалих кадрів плагін обходиться без запуску (щоб зламаний плагін не витрачав час тайм-ауту на кожному кадрі під час експорту), доки ви не натиснете **Retry** у Manage Plugins / інспекторі або не перевстановите його.
 
-Preview, playback, transitions and export all render effects through the same
-`VideoEffectsEngine` call, which dispatches plugin effects to the same host, so
-a frame is identical in preview and export (same plugin, same parameters, same
-sampled keyframes, same backend).
+Попередній перегляд, відтворення, переходи та експорт рендерять усі ефекти через той самий
+виклик `VideoEffectsEngine`, який передає ефекти плагінів тому самому хосту, тому
+кадр є ідентичним при попередньому перегляді й при експорті (той самий плагін, ті самі параметри,
+ті самі просемпловані ключові кадри, той самий бекенд).
 
-## In projects
+## У проєктах
 
-A plugin effect is a normal clip effect with `type: "plugin:<id>"` and the
-parameter values as `params`, plus `params.__pluginVersion` (the version it was
-authored with). Adding, editing, toggling, reordering and removing it all go
-through the undoable action system (`effect/add`, `effect/update`, ...).
+Ефект плагіна — це звичайний ефект кліпу з `type: "plugin:<id>"` та значеннями
+параметрів у `params`, а також `params.__pluginVersion` (версія, з якою його було
+створено). Додавання, редагування, перемикання, зміна порядку та видалення проходять
+через систему скасовуваних дій (`effect/add`, `effect/update`, ...).
 
-* **Keyframes** use the ordinary clip keyframes with the property
-  `effect.plugin:<id>.<key>` (and `.x`/`.y` for points, `.r`/`.g`/`.b` for
-  colours). They are stored, undone, graphed and interpolated (all easings,
-  Bezier handles) by the shared keyframe engine and appear in the Keyframes
-  panel under "Plugins" for any plugin that has an effect on the clip. As with
-  built-in effects, keyframes of a type drive the first effect of that type on a
-  clip.
-* **Missing plugin.** If a project is opened where the plugin is not installed,
-  nothing is dropped: the effect, every parameter and every keyframe stay in
-  the project, the inspector shows a placeholder ("plugin X v1.0.0 is not
-  installed ... settings are kept"), and the effect is skipped at render time.
-  Installing the plugin makes the same saved effect render again.
-* **Version mismatch.** If the installed version differs from the saved one the
-  installed plugin is used and the inspector notes both versions. Parameters
-  the new version no longer declares are kept in the project but ignored; new
-  parameters take their defaults.
+* **Ключові кадри** використовують звичайні ключові кадри кліпу з властивістю
+  `effect.plugin:<id>.<key>` (і `.x`/`.y` для точок, `.r`/`.g`/`.b` для
+  кольорів). Вони зберігаються, скасовуються, будуються на графіку та інтерполюються (усі криві плавності,
+  маркери Безьє) спільним рушієм ключових кадрів і відображаються на панелі Keyframes
+  у розділі "Plugins" для будь-якого плагіна, що має ефект на кліпі. Як і у
+  вбудованих ефектах, ключові кадри певного типу керують першим ефектом цього типу на кліпі.
+* **Відсутній плагін.** Якщо відкривається проєкт, у якому плагін не встановлено,
+  нічого не втрачається: ефект, кожен параметр і кожен ключовий кадр залишаються в
+  проєкті, інспектор показує заповнювач ("plugin X v1.0.0 is not
+  installed ... settings are kept"), а ефект пропускається під час рендерингу.
+  Встановлення плагіна повертає рендеринг того самого збереженого ефекту.
+* **Невідповідність версій.** Якщо встановлена версія відрізняється від збереженої,
+  використовується встановлений плагін, а інспектор зазначає обидві версії. Параметри,
+  які нова версія більше не оголошує, зберігаються у проєкті, але ігноруються; нові
+  параметри приймають свої значення за замовчуванням.
 
-## Testing your plugin
+## Тестування плагіна
 
 ```sh
-# manifest + package validation, sandbox behaviour, keyframes, save/load
+# валідація маніфесту та пакета, поведінка пісочниці, ключові кадри, збереження/завантаження
 pnpm --filter @openreel/core exec vitest run src/plugins
 ```
 
-`packages/core/src/plugins/plugins.test.ts` shows how to load a plugin folder in
-a test (`parsePluginPackage`) and run a CPU plugin in a real worker. The shipped
-Playwright spec `apps/web/e2e/effect-plugins.spec.ts` installs a `.orplugin` from
-a file, applies it, keyframes a parameter, exports and compares the exported
-frame with the preview.
+`packages/core/src/plugins/plugins.test.ts` показує, як завантажити папку плагіна в
+тесті (`parsePluginPackage`) та запустити CPU-плагін у реальному Worker. Поставлена
+в репозиторії Playwright-специфікація `apps/web/e2e/effect-plugins.spec.ts` встановлює `.orplugin`
+із файлу, застосовує його, додає ключові кадри для параметра, експортує та порівнює експортований
+кадр із попереднім переглядом.

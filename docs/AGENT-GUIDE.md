@@ -1,114 +1,118 @@
-# OpenReel AI Agent — User Guide
+# ШІ-агент OpenReel — Посібник користувача
 
-OpenReel can be edited by an AI agent of your choice. The same tool layer powers
-three surfaces:
+OpenReel може редагувати обраний вами ШІ-агент. Один і той самий шар інструментів
+забезпечує роботу трьох інтерфейсів:
 
-- **Web BYOK chat** — chat with a model inside the browser editor.
-- **Desktop MCP server** — connect external MCP clients (Claude Desktop, Cursor,
-  Cline) to the running desktop app.
-- **Headless runner** — edit a stored project from a server/CLI with no app open.
+- **Вебчат BYOK** — спілкуйтеся з моделлю безпосередньо в браузерному редакторі.
+- **Десктопний MCP-сервер** — підключайте зовнішні MCP-клієнти (Claude Desktop, Cursor,
+  Cline) до запущеного десктопного застосунку.
+- **Headless-виконавець** — редагуйте збережений проєкт із сервера або CLI без відкриття застосунку.
 
-All three drive the same [capability set](./AGENT-CAPABILITIES.md) (the tool
-count in that generated reference is always current; the MCP panel and the
-`tools/list` response report it live), plus the
-`execute_action`/`batch_actions` escape hatches, so an agent can perform the
-full set of project-backed edits the web editor exposes: import media, build the
-timeline, trim, crop, transform, color-grade, mix audio, add
-text/shapes/subtitles, keyframe, manage transitions, build Motion Creator
-compositions and editable 3D scenes, and export the result.
+Усі три режими керують тим самим [набором можливостей](./AGENT-CAPABILITIES.md) (кількість
+інструментів у цьому згенерованому довіднику завжди актуальна; панель MCP та
+відповідь `tools/list` повідомляють її в реальному часі), а також запасними механізмами
+`execute_action`/`batch_actions`, тому агент може виконувати повний набір змін на рівні
+проєкту, які надає вебредактор: імпортувати медіа, формувати таймлайн, обрізати,
+кадрувати, трансформувати, виконувати кольорокорекцію, мікшувати аудіо, додавати
+текст/фігури/субтитри, працювати з ключовими кадрами, керувати переходами, створювати
+композиції Motion Creator і редаговані 3D-сцени та експортувати результат.
 
-## Bring Your Own Key (web & desktop chat)
+## Використання власного ключа / BYOK (веб- і десктопний чат)
 
-1. Open **Settings → AI** and pick a provider (**OpenAI**, **Anthropic** or an
-   OpenAI-compatible endpoint), a model, and paste your API key.
-2. The chat reads the connection from the in-app AI connection store. The key is
-   kept in memory for the current session only: it is not written to disk, and you
-   re-enter it after restarting the app. OpenReel does not store keys on its
-   servers. Requests go **directly from the app to the provider** (or to your
-   endpoint) using HTTPS, or HTTP on localhost; there is no OpenReel proxy in the
-   path, on web or on desktop.
-3. Open or create a project, then open the **AI Editor** panel (the robot icon
-   in the toolbar).
-4. Use the AI settings button in the panel header to pick a provider and model.
-   Choose a listed model or select **Custom model ID…** and enter any
-   tool-calling model ID enabled for your provider account.
-5. Describe an edit in plain language, e.g.
-   _"trim the first clip to 5s, add a fade-in, and put a title card at the start."_
+1. Відкрийте **Settings → AI**, виберіть провайдера (**OpenAI**, **Anthropic** або
+   OpenAI-сумісний ендпоїнт), модель і вставте свій API-ключ.
+2. Чат зчитує параметри підключення зі сховища AI-підключень усередині застосунку. Ключ
+   зберігається лише в пам'яті протягом поточної сесії: він не записується на диск, і після
+   перезапуску застосунку його потрібно ввести знову. OpenReel не зберігає ключі на своїх
+   серверах. Запити надсилаються **безпосередньо із застосунку до провайдера** (або до вашого
+   ендпоїнта) через HTTPS або HTTP на localhost; у ланцюжку немає жодного проксі OpenReel
+   ані у вебверсії, ані на десктопі.
+3. Відкрийте або створіть проєкт, а потім відкрийте панель **AI Editor** (значок робота
+   на панелі інструментів).
+4. Скористайтеся кнопкою налаштувань ШІ у заголовку панелі, щоб вибрати провайдера та модель.
+   Оберіть модель зі списку або виберіть **Custom model ID…** і введіть будь-який
+   ідентифікатор моделі з підтримкою виклику інструментів, активованої для вашого облікового
+   запису провайдера.
+5. Опишіть потрібне редагування звичайною мовою, наприклад:
+   _«обріж перший кліп до 5 с, додай плавну появу та постав титрову заставку на початку.»_
 
-### Any OpenAI-compatible endpoint
+### Будь-який OpenAI-сумісний ендпоїнт
 
-Choose **OpenAI-compatible** to use a hosted alternative, self-hosted model, or
-local runtime that implements the OpenAI Chat Completions tool-calling format.
+Оберіть **OpenAI-compatible**, щоб використовувати сторонній хмарний сервіс, self-hosted
+модель або локальне середовище виконання, яке реалізує формат виклику інструментів
+OpenAI Chat Completions.
 
-1. Enter its base URL, for example `https://provider.example/v1` or
-   `http://localhost:11434/v1`. Pasting the complete `/chat/completions` URL is
-   also supported.
-2. Enter the exact model ID exposed by that endpoint.
-3. If authentication is required, add the optional **OpenAI-compatible** key in
-   **Settings → API Keys**. Keyless endpoints work without secure-storage setup.
+1. Введіть базовий URL, наприклад `https://provider.example/v1` або
+   `http://localhost:11434/v1`. Також підтримується вставлення повного URL `/chat/completions`.
+2. Введіть точний ідентифікатор моделі, який надає цей ендпоїнт.
+3. Якщо потрібна автентифікація, додайте необов'язковий ключ **OpenAI-compatible** у
+   **Settings → API Keys**. Ендпоїнти без ключа працюють без налаштування захищеного сховища.
 
-Requests go directly from the renderer to the configured endpoint and are never
-relayed through an OpenReel proxy. Because the renderer makes the call, the
-endpoint must allow CORS for the OpenReel origin. HTTP is accepted only for
-localhost. URL credentials, query strings and fragments are rejected; put bearer
-credentials in the API-key field instead.
+Запити надсилаються безпосередньо з рендерера на налаштований ендпоїнт і ніколи не
+ретранслюються через проксі OpenReel. Оскільки виклик здійснює рендерер, ендпоїнт
+повинен дозволяти CORS для джерела (origin) OpenReel. HTTP приймається лише для
+localhost. Облікові дані в URL, рядки запиту та фрагменти відхиляються; натомість указуйте
+bearer-облікові дані в полі API-ключа.
 
-The selected model must support the standard `tools` and `tool_calls` fields.
-A text-only OpenAI-compatible model can chat, but cannot control the editor.
+Обрана модель повинна підтримувати стандартні поля `tools` і `tool_calls`.
+Текстова OpenAI-сумісна модель без підтримки інструментів може вести діалог, але не зможе
+керувати редактором.
 
-### Controls
+### Елементи керування
 
-- **Confirm gate** — destructive or expensive actions (delete, remove, export,
-  AI jobs) pause for your approval by default.
-- **Auto-approve** (shield icon) — run destructive actions without prompting.
-- **Dry-run** (flask icon) — plan the tool calls without applying any mutation.
-- **Undo this turn** — reverts an entire AI turn as one history entry.
-- **Stop** — aborts the in-flight turn and rolls back any partial edits.
-- **Token meter** — shows cumulative input/output tokens for the conversation.
+- **Confirm gate** — небезпечні або ресурсомісткі дії (видалення, усунення, експорт,
+  ШІ-завдання) за замовчуванням призупиняються для вашого підтвердження.
+- **Auto-approve** (значок щита) — виконує потенційно небезпечні дії без запиту підтвердження.
+- **Dry-run** (значок колби) — планує виклики інструментів без внесення будь-яких змін.
+- **Undo this turn** — скасовує весь хід ШІ як один запис в історії.
+- **Stop** — перериває поточний хід і відкочує будь-які часткові зміни.
+- **Token meter** — показує сумарну кількість вхідних і вихідних токенів для розмови.
 
-The chat automatically sends only the relevant portion of OpenReel's complete
-tool registry on each turn. This keeps requests within provider function limits
-while retaining access to every editor domain across requests. Follow-up turns
-also keep tools used earlier in the conversation available.
+Чат автоматично надсилає лише релевантну частину повного реєстру інструментів OpenReel
+на кожному ході. Це дозволяє вкладатися в обмеження провайдера на кількість функцій,
+зберігаючи доступ до всіх доменів редактора між запитами. У наступних ходах також
+залишаються доступними інструменти, які використовувалися раніше в розмові.
 
-### Troubleshooting
+### Усунення несправностей
 
-- **“No API key configured”** — enter a key for the provider currently selected in
-  the AI settings. The key is session-only, so it is empty after a restart.
-- **401 / authentication error** — replace the stored key and confirm it belongs
-  to the selected provider.
-- **Model not found / unavailable** — choose a listed model, or enter the exact
-  model ID enabled for your provider account. Availability can differ by account.
-- **Compatible endpoint cannot be reached** — verify the base URL, ensure the
-  server implements `/chat/completions`, and enable CORS when using the browser.
-- **An edit needs approval** — approve the inline confirmation, or enable the
-  shield toggle only for a project and key you trust.
+- **«No API key configured»** — введіть ключ для провайдера, який зараз вибрано в
+  налаштуваннях ШІ. Ключ діє лише в межах сесії, тому після перезапуску поле буде порожнім.
+- **401 / помилка автентифікації** — замініть збережений ключ і переконайтеся, що він належить
+  вибраному провайдеру.
+- **Модель не знайдено / недоступна** — оберіть модель зі списку або введіть точний
+  ідентифікатор моделі, увімкненої для вашого облікового запису провайдера. Доступність може
+  відрізнятися залежно від облікового запису.
+- **Не вдається підключитися до сумісного ендпоїнта** — перевірте базовий URL, переконайтеся,
+  що сервер реалізує `/chat/completions`, і ввімкніть CORS під час роботи в браузері.
+- **Редагування потребує підтвердження** — підтвердіть дію у вбудованому запиті або вмикайте
+  перемикач зі щитом лише для проєкту та ключа, яким ви довіряєте.
 
-## Connecting external agents (desktop MCP)
+## Підключення зовнішніх агентів (десктопний MCP)
 
-The desktop app runs a local Model Context Protocol server so external clients
-can drive your open project, with or without a visible editor window.
+Десктопний застосунок запускає локальний сервер Model Context Protocol, щоб зовнішні клієнти
+могли керувати вашим відкритим проєктом — із видимим вікном редактора або без нього.
 
-The short version: open **Settings → MCP**, copy the snippet for your client, and
-restart the client. The panel shows a live tool count and flips from "Waiting for
-a client…" to "Connected: <client>" once an agent connects.
+Коротко: відкрийте **Settings → MCP**, скопіюйте фрагмент конфігурації для свого клієнта та
+перезапустіть клієнт. На панелі відображається актуальна кількість інструментів, а статус
+змінюється з "Waiting for a client…" на "Connected: <client>", щойно агент підключиться.
 
-Full per-client setup (Claude Code, Claude Desktop, Cursor, Cline, direct HTTP),
-the allowed-folders policy, the `--doctor` check and troubleshooting are in
-[MCP-SETUP.md](./MCP-SETUP.md).
+Повну інструкцію з налаштування для кожного клієнта (Claude Code, Claude Desktop, Cursor,
+Cline, прямий HTTP), політику дозволених тек, перевірку `--doctor` та усунення
+несправностей наведено в [MCP-SETUP.md](./MCP-SETUP.md).
 
-By default, destructive or expensive tool calls over MCP run without a prompt
-(**Allow agents to delete and export without asking** is on). Turn it off in
-**Settings → MCP** to have those calls refused with `CONFIRMATION_REQUIRED` until
-you re-enable it.
+За замовчуванням потенційно небезпечні або ресурсомісткі виклики інструментів через MCP
+виконуються без запиту (**Allow agents to delete and export without asking** увімкнено).
+Вимкніть цей параметр у **Settings → MCP**, щоб такі виклики відхилялися з кодом
+`CONFIRMATION_REQUIRED`, доки ви знову його не ввімкнете.
 
-The HTTP transport binds to `127.0.0.1` only and rejects any request without the
-bearer token.
+HTTP-транспорт прив'язується лише до `127.0.0.1` і відхиляє будь-який запит без
+bearer-токена.
 
-## Headless / automated edits (CLI)
+## Headless / автоматизоване редагування (CLI)
 
-The `@openreel/agent-runner` package edits a stored project with no app open —
-useful for batch edits, "apply this recipe to N projects", and scheduled jobs.
+Пакет `@openreel/agent-runner` редагує збережений проєкт без відкритого застосунку — це
+зручно для пакетного редагування, сценаріїв на кшталт «застосувати цей рецепт до N проєктів»
+і запланованих завдань.
 
 ```bash
 openreel-agent \
@@ -118,22 +122,24 @@ openreel-agent \
   --out ./reel.edited.json
 ```
 
-- The API key is read from `OPENREEL_API_KEY` (or `ANTHROPIC_API_KEY` /
-  `OPENAI_API_KEY`) and is used per-request only — never stored or logged.
-- `--dry-run` plans without applying mutations.
-- In-app render/export jobs use the local web or desktop export engine. The
-  headless CLI edits project files but does not submit work to a remote GPU.
+- API-ключ зчитується з `OPENREEL_API_KEY` (або `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`)
+  і використовується лише для конкретного запиту — він ніколи не зберігається і не логується.
+- `--dry-run` планує дії без внесення змін.
+- Завдання рендерингу й експорту в застосунку використовують локальний рушій експорту веб-
+  або десктопної версії. Headless CLI редагує файли проєкту, але не надсилає завдання на
+  віддалений GPU.
 
-## Safety & limits
+## Безпека та обмеження
 
-- **Atomic turns** — every turn is one undoable transaction; a fatal error rolls
-  back the whole turn.
-- **Cost ceiling** — an optional per-turn token budget stops a runaway turn.
-- **Rate limiting** — provider 429/5xx responses are retried with exponential
-  backoff.
+- **Атомарні ходи** — кожен хід є однією транзакцією з можливістю скасування; критична помилка
+  відкочує весь хід.
+- **Ліміт витрат** — необов'язковий бюджет токенів на один хід зупиняє неконтрольоване
+  виконання.
+- **Обмеження частоти запитів (rate limiting)** — відповіді провайдера 429/5xx повторюються
+  з експоненційною затримкою.
 
-## Reference
+## Довідкові матеріали
 
-- [Capability reference](./AGENT-CAPABILITIES.md) — every tool, auto-generated
-  from the registry.
-- Design: `docs/superpowers/specs/2026-06-18-ai-agent-editing-design.md`.
+- [Довідник можливостей](./AGENT-CAPABILITIES.md) — усі інструменти, автоматично згенеровано
+  з реєстру.
+- Проєктна специфікація: `docs/superpowers/specs/2026-06-18-ai-agent-editing-design.md`.

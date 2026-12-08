@@ -46,6 +46,8 @@ docs/*
 !docs/superpowers/
 !docs/android-port/
 !docs/ui-rewrite/
+!docs/menu-reference.md
+!docs/help-recipes.md
 .worktrees/
 # Project-specific
 /public/projects/

@@ -1,125 +1,125 @@
 # OpenReel Video
 
-**[English](README.md) | [简体中文](README.zh-CN.md)**
+**[Українська](README.md) | [简体中文](README.zh-CN.md)**
 
-> **The open source CapCut alternative. Professional video editing in your browser. No uploads. No installs. 100% open source.**
+> **Альтернатива CapCut із відкритим кодом. Професійний відеомонтаж у вашому браузері. Без завантажень на сервер. Без встановлення. 100% open source.**
 
-OpenReel Video is a fully-featured browser-based video editor that runs entirely client-side. Built with React, TypeScript, WebCodecs, and WebGPU for professional-grade video editing without the need for expensive software or cloud processing.
+OpenReel Video — це повнофункціональний браузерний відеоредактор, який повністю працює на стороні клієнта. Створений на базі React, TypeScript, WebCodecs та WebGPU для професійного відеомонтажу без потреби у дорогому програмному забезпеченні чи хмарній обробці.
 
-**[Open the editor](https://openreel-3pq.pages.dev/)** | **[Desktop downloads](https://github.com/Augani/openreel-video/releases/latest)** | **[Android APK](https://github.com/Augani/openreel-video/releases/tag/android-v1.0.19)** | **[Documentation](CONTRIBUTING.md)** | **[Discussions](https://github.com/Augani/openreel-video/discussions)** | **[Twitter](https://x.com/python_xi)**
+**[Відкрити редактор](https://openreel-3pq.pages.dev/)** | **[Завантажити для комп’ютера](https://github.com/Augani/openreel-video/releases/latest)** | **[Android APK](https://github.com/Augani/openreel-video/releases/tag/android-v1.0.19)** | **[Документація](CONTRIBUTING.md)** | **[Обговорення](https://github.com/Augani/openreel-video/discussions)** | **[Twitter](https://x.com/python_xi)**
 
-While we sort out the OpenReel domain, please use the [Cloudflare editor](https://openreel-3pq.pages.dev/), the [OpenReel website on Cloudflare](https://open-reel.niiyeboah1996.workers.dev/), and [GitHub Releases for macOS, Windows, and Linux downloads](https://github.com/Augani/openreel-video/releases/latest).
+Поки ми вирішуємо питання з доменом OpenReel, будь ласка, користуйтеся [редактором на Cloudflare](https://openreel-3pq.pages.dev/), [вебсайтом OpenReel на Cloudflare](https://open-reel.niiyeboah1996.workers.dev/) та [релізами на GitHub для завантаження версій під macOS, Windows і Linux](https://github.com/Augani/openreel-video/releases/latest).
 
-Choose the editor language in **Project settings → Editor → Language**. Czech, English, French, Simplified Chinese, Turkish and Vietnamese cover the full interface message catalog across Video, Image, Studio and the desktop editor. To help translate or review editing terms, see the [translation guide](CONTRIBUTING.md#-translation).
+Оберіть мову редактора в **Project settings → Editor → Language** (Налаштування проєкту → Редактор → Мова). Українська (`Українська`) входить до переліку та встановлена як мова інтерфейсу за замовчуванням разом із чеською, англійською, французькою, спрощеною китайською, турецькою та в’єтнамською — разом вони повністю покривають каталог повідомлень інтерфейсу для Video, Image, Studio та настільного редактора. Щоб допомогти з перекладом або перевіркою термінології монтажу, перегляньте [посібник із перекладу](CONTRIBUTING.md#-переклад).
 
 ![OpenReel Editor](https://img.shields.io/badge/Lines%20of%20Code-130k+-blue) ![License](https://img.shields.io/badge/License-MIT-green) ![Status](https://img.shields.io/badge/Status-Beta-orange) ![Open Source](https://img.shields.io/badge/Open%20Source-100%25-brightgreen) [![Sponsor Augani](https://img.shields.io/github/sponsors/Augani?logo=githubsponsors&label=Sponsor&color=EA4AAA)](https://github.com/sponsors/Augani)
 
 ---
 
-## Why OpenReel?
+## Чому OpenReel?
 
-- **100% Client-Side** - Your videos never leave your device. No uploads, no cloud processing, complete privacy.
-- **No Installation** - Works in Chrome/Edge. Just open and start editing.
-- **Professional Features** - Multi-track timeline, keyframe animations, color grading, audio effects, and more.
-- **GPU Accelerated** - WebGPU and WebCodecs for smooth 4K editing and fast exports.
-- **Free Forever** - MIT licensed, no subscriptions, no watermarks.
-
----
-
-## Features
-
-### Video Editing
-- **Multi-track timeline** - Unlimited video, audio, image, text, and graphics tracks
-- **Real-time preview** - Smooth playback with GPU acceleration
-- **Precision editing** - Frame-accurate scrubbing, cut, trim, split, ripple delete
-- **Transitions** - Crossfade, dip to black/white, wipe, slide effects
-- **Video effects** - Brightness, contrast, saturation, blur, sharpen, glow, vignette, chroma key
-- **Blend modes** - Multiply, screen, overlay, add, subtract, and more
-- **Speed control** - 0.25x to 4x with audio pitch preservation
-- **Crop & transform** - Position, scale, rotation with 3D perspective
-
-### Graphics & Text
-- **Professional text editor** - Rich styling, shadows, outlines, gradients
-- **20+ text animations** - Typewriter, fade, slide, bounce, pop, elastic, glitch
-- **Karaoke-style subtitles** - Word-by-word highlighting synced to audio
-- **Shape tools** - Rectangle, circle, arrow, polygon, star with fill/stroke
-- **SVG support** - Import SVGs with color tinting and animations
-- **Stickers & emoji** - Built-in library
-- **Background generator** - Solid colors, gradients, mesh gradients, patterns
-- **Keyframe animations** - Animate any property over time with 20+ easing curves
-
-### Audio
-- **Multi-track mixing** - Unlimited audio tracks with real-time mixing
-- **Waveform visualization** - Visual audio editing
-- **Audio effects** - EQ, compressor, reverb, delay, chorus, flanger, distortion
-- **Volume & panning** - Per-clip controls with fade in/out
-- **Beat detection** - Auto-generate markers synced to music
-- **Audio ducking** - Auto-reduce music when dialog plays
-- **Noise reduction** - 3-pass noise removal (tonal, broadband, rumble)
-
-### Color Grading
-- **Color wheels** - Lift, gamma, gain controls
-- **HSL adjustments** - Hue, saturation, lightness fine-tuning
-- **Curves editor** - RGB and individual channel curves
-- **LUT support** - Import and apply 3D LUTs
-- **Built-in presets** - One-click color grading
-
-### Export
-- **MP4 (H.264/H.265)** - Universal compatibility
-- **WebM (VP8/VP9/AV1)** - Web-optimized format
-- **ProRes** - Professional intermediate format (Proxy, LT, Standard, HQ, 4444)
-- **Quality presets** - 4K @ 60fps, 1080p, 720p, 480p
-- **Custom settings** - Bitrate, frame rate, codec options, color depth
-- **Hardware encoding** - WebCodecs for fast exports
-- **AI upscaling** - Enhance resolution with WebGPU shaders
-- **Audio export** - MP3, WAV, AAC, FLAC, OGG
-- **Image sequences** - JPG, PNG, WebP frame export
-- **Progress tracking** - Real-time progress with cancel support
-
-### Professional Tools
-- **Unlimited undo/redo** - Full history with recovery
-- **Auto-save** - Never lose work (IndexedDB storage)
-- **Keyboard shortcuts** - Professional workflow
-- **Snap to grid** - Magnetic alignment
-- **Track management** - Show/hide, lock/unlock, reorder
-- **Subtitle support** - SRT import with customizable styling
-- **Screen recording** - Record screen, camera, or both
-- **Project sharing** - Export/import project files
-
-### Performance
-- **WebGPU rendering** - GPU-accelerated compositing
-- **WebCodecs API** - Hardware video decoding/encoding
-- **Frame caching** - LRU cache for smooth playback
-- **Web Workers** - Background processing
-- **4K support** - Edit and export in 4K resolution
+- **100% на стороні клієнта** — ваші відео ніколи не залишають ваш пристрій. Жодних завантажень на сервер, жодної хмарної обробки, повна конфіденційність.
+- **Без встановлення** — працює в Chrome/Edge. Просто відкрийте й починайте монтаж.
+- **Професійні можливості** — багатодоріжковий таймлайн, анімація за ключовими кадрами, кольорокорекція, аудіоефекти тощо.
+- **Апаратне прискорення GPU** — WebGPU та WebCodecs для плавного монтажу у 4K та швидкого експорту.
+- **Безкоштовно назавжди** — ліцензія MIT, без підписок і без водяних знаків.
 
 ---
 
-## Quick Start
+## Можливості
 
-### Try Online
-Open the **[browser editor](https://openreel-3pq.pages.dev/)** to start editing immediately.
+### Відеомонтаж
+- **Багатодоріжковий таймлайн** — необмежена кількість доріжок відео, аудіо, зображень, тексту та графіки
+- **Попередній перегляд у реальному часі** — плавне відтворення з апаратним прискоренням GPU
+- **Точний монтаж** — покадровий скрабінг, вирізання, обрізання, розділення та хвильове видалення (ripple delete)
+- **Переходи** — плавне перекриття (crossfade), затемнення в чорний/білий, витирання, ефекти зсуву
+- **Відеоефекти** — яскравість, контрастність, насиченість, розмиття, різкість, світіння, віньєтка, хромакей
+- **Режими накладання** — множення (multiply), екран (screen), перекриття (overlay), додавання (add), віднімання (subtract) тощо
+- **Керування швидкістю** — від 0.25x до 4x зі збереженням висоти тону аудіо
+- **Обрізання та трансформація** — позиція, масштаб, обертання з 3D-перспективою
 
-To edit by chatting with OpenAI, Anthropic, or any OpenAI-compatible endpoint, follow the
-**[AI Editor setup guide](docs/AGENT-GUIDE.md#bring-your-own-key-web--desktop-chat)**.
+### Графіка та текст
+- **Професійний текстовий редактор** — гнучке стилізування, тіні, обведення, градієнти
+- **20+ анімацій тексту** — друкарська машинка, поява, зсув, відскок, вистрибування, пружність, глітч
+- **Субтитри в стилі караоке** — послове підсвічування, синхронізоване з аудіо
+- **Інструменти фігур** — прямокутник, коло, стрілка, багатокутник, зірка із заливкою та обведенням
+- **Підтримка SVG** — імпорт SVG із тонуванням кольору та анімаціями
+- **Наліпки та емодзі** — вбудована бібліотека
+- **Генератор фонів** — суцільні кольори, лінійні та сітчасті градієнти (mesh gradients), патерни
+- **Анімація за ключовими кадрами** — анімуйте будь-яку властивість у часі з понад 20 кривими згладжування (easing)
 
-### Run Locally
+### Аудіо
+- **Багатодоріжкове зведення** — необмежена кількість аудіодоріжок зі зведенням у реальному часі
+- **Візуалізація звукової хвилі** — наочне редагування аудіо
+- **Аудіоефекти** — еквалайзер (EQ), компресор, реверберація, ділей, хорус, фленджер, дисторшн
+- **Гучність і панорамування** — налаштування для кожного кліпу з плавним наростанням і затуханням (fade in/out)
+- **Визначення ритму** — автоматичне створення маркерів, синхронізованих із музикою
+- **Приглушення фону (audio ducking)** — автоматичне зниження гучності музики під час діалогів
+- **Шумозаглушення** — 3-прохідне видалення шуму (тональний, широкосмуговий, низькочастотний гул)
+
+### Кольорокорекція
+- **Колірні круги** — керування Lift, Gamma, Gain
+- **Налаштування HSL** — точне підлаштування відтінку, насиченості та світлоти
+- **Редактор кривих** — криві RGB та окремих колірних каналів
+- **Підтримка LUT** — імпорт і застосування 3D LUT
+- **Вбудовані пресети** — кольорокорекція в один клік
+
+### Експорт
+- **MP4 (H.264/H.265)** — універсальна сумісність
+- **WebM (VP8/VP9/AV1)** — формат, оптимізований для вебу
+- **ProRes** — професійний проміжний формат (Proxy, LT, Standard, HQ, 4444)
+- **Пресети якості** — 4K @ 60fps, 1080p, 720p, 480p
+- **Власні налаштування** — бітрейт, частота кадрів, параметри кодека, глибина кольору
+- **Апаратне кодування** — WebCodecs для швидкого експорту
+- **ШІ-апскейлінг** — підвищення роздільної здатності за допомогою шейдерів WebGPU
+- **Експорт аудіо** — MP3, WAV, AAC, FLAC, OGG
+- **Послідовності зображень** — покадровий експорт у JPG, PNG, WebP
+- **Відстеження прогресу** — відображення прогресу в реальному часі з можливістю скасування
+
+### Професійні інструменти
+- **Необмежене скасування/повернення (undo/redo)** — повна історія змін із відновленням
+- **Автозбереження** — ви ніколи не втратите роботу (сховище IndexedDB)
+- **Гарячі клавіші** — професійний робочий процес
+- **Прив’язка до сітки** — магнітне вирівнювання
+- **Керування доріжками** — приховування/відображення, блокування/розблокування, зміна порядку
+- **Підтримка субтитрів** — імпорт SRT із налаштуванням стилю
+- **Запис екрана** — запис екрана, камери або обох одночасно
+- **Обмін проєктами** — експорт та імпорт файлів проєктів
+
+### Продуктивність
+- **Рендеринг на WebGPU** — композитинг із прискоренням GPU
+- **WebCodecs API** — апаратне декодування та кодування відео
+- **Кешування кадрів** — LRU-кеш для плавного відтворення
+- **Web Workers** — фонова обробка завдань
+- **Підтримка 4K** — монтаж та експорт у роздільній здатності 4K
+
+---
+
+## Швидкий старт
+
+### Спробувати онлайн
+Відкрийте **[браузерний редактор](https://openreel-3pq.pages.dev/)**, щоб почати монтаж негайно.
+
+Щоб монтувати за допомогою чату з OpenAI, Anthropic або будь-яким OpenAI-сумісним ендпоїнтом, скористайтеся
+**[посібником із налаштування ШІ-редактора](docs/AGENT-GUIDE.md#bring-your-own-key-web--desktop-chat)**.
+
+### Локальний запуск
 
 ```bash
-# Clone the repository
+# Клонуйте репозиторій
 git clone https://github.com/Augani/openreel-video.git
 cd openreel-video
 
-# Install dependencies (requires Node.js 18+)
+# Встановіть залежності (потрібен Node.js 18+)
 pnpm install
 
-# Start development server
+# Запустіть сервер розробки
 pnpm dev
 
-# Open http://localhost:5173
+# Відкрийте http://localhost:5173
 ```
 
-### Build for Production
+### Збірка для продакшену
 
 ```bash
 pnpm build
@@ -128,190 +128,190 @@ pnpm preview
 
 ---
 
-## Browser Requirements
+## Вимоги до браузера
 
-| Browser | Version | Status |
-|---------|---------|--------|
-| Chrome | 94+ | Full support |
-| Edge | 94+ | Full support |
-| Firefox | 130+ | Full support |
-| Safari | 16.4+ | Full support |
+| Браузер | Версія | Статус |
+|---------|--------|--------|
+| Chrome | 94+ | Повна підтримка |
+| Edge | 94+ | Повна підтримка |
+| Firefox | 130+ | Повна підтримка |
+| Safari | 16.4+ | Повна підтримка |
 
-All major browsers now support WebCodecs for hardware-accelerated video encoding/decoding.
+Усі основні браузери тепер підтримують WebCodecs для апаратно прискореного кодування та декодування відео.
 
-**Recommended:**
-- 8GB+ RAM (16GB+ recommended for 4K; see [docs/known-limitations.md](docs/known-limitations.md))
-- Dedicated GPU for 4K editing
-- Modern multi-core CPU
+**Рекомендовано:**
+- 8 ГБ+ оперативної пам’яті (для 4K рекомендовано 16 ГБ+; див. [docs/known-limitations.md](docs/known-limitations.md))
+- Дискретна відеокарта для монтажу у 4K
+- Сучасний багатоядерний процесор
 
 ---
 
-## Architecture
+## Архітектура
 
-### Monorepo Structure
+### Структура монорепозиторію
 
 ```
 openreel/
-├── apps/web/              # React frontend (~66k lines)
+├── apps/web/              # Фронтенд на React (~66k рядків)
 │   └── src/
-│       ├── components/    # UI components
-│       │   └── editor/    # Editor panels (Timeline, Preview, Inspector)
-│       ├── stores/        # Zustand state management
-│       ├── services/      # Auto-save, shortcuts, screen recording
-│       └── bridges/       # Engine coordination
+│       ├── components/    # UI-компоненти
+│       │   └── editor/    # Панелі редактора (Timeline, Preview, Inspector)
+│       ├── stores/        # Керування станом на Zustand
+│       ├── services/      # Автозбереження, гарячі клавіші, запис екрана
+│       └── bridges/       # Координація рушіїв
 │
-└── packages/core/         # Core engines (~59k lines)
+└── packages/core/         # Основні рушії (~59k рядків)
     └── src/
-        ├── video/         # Video processing, WebGPU rendering
-        ├── audio/         # Web Audio API, effects, beat detection
-        ├── graphics/      # Canvas/THREE.js, shapes, SVG
-        ├── text/          # Text rendering, animations
-        ├── export/        # MP4/WebM encoding
-        └── storage/       # IndexedDB, serialization
+        ├── video/         # Обробка відео, WebGPU-рендеринг
+        ├── audio/         # Web Audio API, ефекти, визначення ритму
+        ├── graphics/      # Canvas/THREE.js, фігури, SVG
+        ├── text/          # Рендеринг тексту, анімації
+        ├── export/        # Кодування MP4/WebM
+        └── storage/       # IndexedDB, серіалізація
 ```
 
-### Key Technologies
+### Ключові технології
 
-- **React 18** + **TypeScript** - Type-safe UI
-- **Zustand** - Lightweight state management
-- **MediaBunny** - Video/audio processing
-- **WebCodecs** - Hardware encoding/decoding
-- **WebGPU** - GPU-accelerated rendering
-- **Web Audio API** - Professional audio processing
-- **THREE.js** - 3D transforms and effects
-- **IndexedDB** - Local project storage
+- **React 18** + **TypeScript** — типізований інтерфейс користувача
+- **Zustand** — легковагове керування станом
+- **MediaBunny** — обробка відео та аудіо
+- **WebCodecs** — апаратне кодування та декодування
+- **WebGPU** — рендеринг із прискоренням GPU
+- **Web Audio API** — професійна обробка аудіо
+- **THREE.js** — 3D-трансформації та ефекти
+- **IndexedDB** — локальне зберігання проєктів
 
-### Design Principles
+### Принципи проєктування
 
-- **Action-based editing** - Every edit is an undoable action
-- **Immutable state** - Predictable updates with Zustand
-- **Engine separation** - Video, audio, graphics engines are independent
-- **Progressive enhancement** - Graceful fallbacks (WebGPU → Canvas2D)
-
----
-
-## AI-Managed Development
-
-OpenReel is an experiment in AI-assisted open source development. Claude AI helps manage:
-
-- **Issue triage** - Reviews and responds to issues
-- **Code implementation** - Writes features and fixes bugs
-- **Code review** - Maintains quality standards
-- **Documentation** - Keeps docs up to date
-
-Human oversight from Augustus ensures strategic direction and final approval on major changes. All code is public, tested, and follows best practices.
-
-**What this means for contributors:**
-- Issues get reviewed quickly (usually within 24 hours)
-- Bug fixes ship fast
-- Clear, detailed responses to questions
-- High code quality standards
+- **Редагування на основі дій** — кожна зміна є дією, яку можна скасувати
+- **Незмінний (immutable) стан** — передбачувані оновлення через Zustand
+- **Розділення рушіїв** — рушії відео, аудіо та графіки незалежні один від одного
+- **Прогресивне покращення** — коректні запасні механізми (WebGPU → Canvas2D)
 
 ---
 
-## Contributing
+## Розробка за участі ШІ
 
-We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+OpenReel — це експеримент із розробки програмного забезпечення з відкритим кодом за допомогою ШІ. Claude AI допомагає керувати:
 
-**Ways to contribute:**
-- Report bugs with reproduction steps
-- Suggest features in Discussions
-- Submit PRs for bugs or features
-- Improve documentation
-- Write tests
-- Share effect presets
+- **Сортуванням звернень (issue triage)** — переглядає та відповідає на issues
+- **Реалізацією коду** — пише нові функції та виправляє помилки
+- **Рев’ю коду** — підтримує стандарти якості
+- **Документацією** — підтримує документацію в актуальному стані
 
-**Development workflow:**
+Людський нагляд з боку Augustus забезпечує стратегічний напрям та остаточне затвердження значних змін. Увесь код відкритий, протестований і відповідає найкращим практикам.
+
+**Що це означає для контриб’юторів:**
+- Звернення розглядаються швидко (зазвичай протягом 24 годин)
+- Виправлення помилок виходять оперативно
+- Чіткі та детальні відповіді на запитання
+- Високі стандарти якості коду
+
+---
+
+## Участь у розробці
+
+Ми раді вашим внескам! Ознайомтеся з правилами у [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Як можна допомогти:**
+- Повідомляти про помилки з кроками для відтворення
+- Пропонувати нові функції в Discussions
+- Надсилати Pull Request з виправленнями або новими можливостями
+- Покращувати документацію
+- Писати тести
+- Ділитися пресетами ефектів
+
+**Робочий процес розробки:**
 ```bash
-# Fork and clone
+# Зробіть форк і клонуйте репозиторій
 git clone https://github.com/Augani/openreel-video.git
 
-# Create feature branch
+# Створіть гілку для нової функції
 git checkout -b feat/your-feature
 
-# Make changes, then test
+# Внесіть зміни та запустіть перевірки
 pnpm typecheck
 pnpm test
 pnpm lint
 
-# Commit with conventional commits
+# Зробіть коміт у форматі conventional commits
 git commit -m "feat: add your feature"
 
-# Push and open PR
+# Надішліть зміни та відкрийте PR
 git push origin feat/your-feature
 ```
 
 ---
 
-## Roadmap
+## Дорожня карта
 
-### Completed
-- Multi-track timeline with drag-and-drop
-- Real-time video preview with GPU acceleration
-- Full editing suite (cut, trim, split, transitions)
-- Text editor with 20+ animations
-- Graphics (shapes, SVG, stickers, backgrounds)
-- Audio mixing with effects and beat detection
-- Color grading with LUT support
-- Keyframe animation system
-- Export to MP4/WebM (4K supported)
-- Screen recording
-- AI upscaling
-- Undo/redo with auto-save
+### Виконано
+- Багатодоріжковий таймлайн із перетягуванням (drag-and-drop)
+- Попередній перегляд відео в реальному часі з прискоренням GPU
+- Повний набір інструментів монтажу (вирізання, обрізання, розділення, переходи)
+- Редактор тексту з понад 20 анімаціями
+- Графіка (фігури, SVG, наліпки, фони)
+- Зведення аудіо з ефектами та визначенням ритму
+- Кольорокорекція з підтримкою LUT
+- Система анімації за ключовими кадрами
+- Експорт у MP4/WebM (із підтримкою 4K)
+- Запис екрана
+- ШІ-апскейлінг
+- Скасування/повернення дій з автозбереженням
 
-### In Progress
-- Nested sequences (timeline in timeline)
-- Motion tracking
-- More export formats (ProRes, GIF)
-- Plugin system
+### У процесі
+- Вкладені послідовності (таймлайн у таймлайні)
+- Відстеження руху (motion tracking)
+- Більше форматів експорту (ProRes, GIF)
+- Система плагінів
 
-### Planned
-- Adjustment layers
-- Advanced masking
-- Audio spectral editing
-- Collaborative editing
-- Mobile optimization
-
----
-
-## License
-
-MIT License - Use freely for personal and commercial projects.
-
-See [LICENSE](LICENSE) for details.
+### Заплановано
+- Коригувальні шари (adjustment layers)
+- Розширене маскування
+- Спектральне редагування аудіо
+- Спільне редагування
+- Оптимізація для мобільних пристроїв
 
 ---
 
-## Acknowledgments
+## Ліцензія
 
-**Built with:**
-- [MediaBunny](https://mediabunny.dev) - Media processing
-- [React](https://react.dev) - UI framework
-- [Zustand](https://zustand-demo.pmnd.rs/) - State management
-- [THREE.js](https://threejs.org) - 3D rendering
-- [TailwindCSS](https://tailwindcss.com) - Styling
+Ліцензія MIT — вільно використовуйте для особистих і комерційних проєктів.
 
-**Inspired by:**
-- DaVinci Resolve - Professional tools done right
-- CapCut - Accessible editing for everyone
-- Figma - Browser-based professional software
+Деталі дивіться у файлі [LICENSE](LICENSE).
 
 ---
 
-## Support
+## Подяки
 
-- **GitHub Issues** - Bug reports and feature requests
-- **GitHub Discussions** - Questions and community chat
-- **Twitter/X** - [@python_xi](https://x.com/python_xi)
+**Створено за допомогою:**
+- [MediaBunny](https://mediabunny.dev) — обробка медіа
+- [React](https://react.dev) — UI-фреймворк
+- [Zustand](https://zustand-demo.pmnd.rs/) — керування станом
+- [THREE.js](https://threejs.org) — 3D-рендеринг
+- [TailwindCSS](https://tailwindcss.com) — стилізація
+
+**Натхнено:**
+- DaVinci Resolve — професійні інструменти, зроблені як слід
+- CapCut — доступний монтаж для кожного
+- Figma — професійне програмне забезпечення у браузері
 
 ---
 
-## $OPENREEL Token
+## Підтримка
+
+- **GitHub Issues** — повідомлення про помилки та запити на нові функції
+- **GitHub Discussions** — запитання та спілкування зі спільнотою
+- **Twitter/X** — [@python_xi](https://x.com/python_xi)
+
+---
+
+## Токен $OPENREEL
 
 CA: `B7wDnfrdtvdG7SCkRjSMJ6LkVwGWvdWrQ75iV8G9pump`
 
 ---
 
-**Built with care by [@python_xi](https://x.com/python_xi) and AI working together.**
+**Створено з турботою [@python_xi](https://x.com/python_xi) у співпраці із ШІ.**
 
-*Making professional video editing accessible to everyone. Forever free. Forever open source.*
+*Робимо професійний відеомонтаж доступним для кожного. Назавжди безкоштовно. Назавжди з відкритим кодом.*

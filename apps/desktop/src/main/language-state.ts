@@ -3,7 +3,7 @@ import path from "node:path";
 import { isPreference, resolveLocale, type LanguagePreference, type Locale } from "@openreel/i18n";
 import { translate } from "@openreel/i18n/translate";
 
-let currentLocale: Locale = "en";
+let currentLocale: Locale = "uk";
 
 /** The locale the main process should use for native dialogs and window titles. */
 export function setCurrentLocale(locale: Locale): void {
@@ -28,7 +28,7 @@ export function readLanguageState(
   file: string,
   systemLanguages: readonly string[],
 ): LanguageState {
-  let preference: LanguagePreference = "system";
+  let preference: LanguagePreference = "uk";
   try {
     const parsed = JSON.parse(readFileSync(file, "utf8")) as { preference?: unknown };
     if (isPreference(parsed.preference)) preference = parsed.preference;

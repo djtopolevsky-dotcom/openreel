@@ -1,46 +1,46 @@
-# Render cache (Render In to Out)
+# Кеш рендерингу (Render In to Out)
 
-What it does: renders the frames of effects-heavy stretches once, stores them, and plays them back instead of
-compositing live. The render bar over the timeline ruler shows where that applies.
+Призначення: одноразово рендерить кадри на ділянках із великою кількістю ефектів, зберігає їх і відтворює замість
+композитингу в реальному часі. Індикатор рендерингу над лінійкою таймлайну показує, де це застосовується.
 
-| Bar | Meaning |
+| Індикатор | Значення |
 |---|---|
-| none | plain media, plays live |
-| yellow | needs a render, measured or estimated cost says real time is likely |
-| red | needs a render, cost says frames will probably drop |
-| green | rendered, valid, and played from the cache |
+| немає | звичайне медіа, відтворюється в реальному часі |
+| жовтий | потребує рендерингу, виміряна або оцінена вартість свідчить, що відтворення в реальному часі ймовірне |
+| червоний | потребує рендерингу, вартість свідчить, що кадри, ймовірно, випадатимуть |
+| зелений | відрендерено, актуально і відтворюється з кешу |
 
-Commands (Sequence menu, shortcuts, agent tools): **Render In to Out** (Enter; In/Out range or whole sequence),
-**Render Effects In to Out** (Cmd/Ctrl+Enter; only the yellow and red stretches in range, plain media skipped),
-**Delete render files**. Progress and Cancel show in the timeline toolbar and as a "Render previews" row in the
-background-task panel. Agent tools: `render_in_to_out` (with `effectsOnly`), `delete_render_files`, `get_render_status`.
+Команди (меню Sequence, гарячі клавіші, інструменти агента): **Render In to Out** (Enter; діапазон In/Out або вся секвенція),
+**Render Effects In to Out** (Cmd/Ctrl+Enter; лише жовті та червоні ділянки в діапазоні, звичайне медіа пропускається),
+**Delete render files**. Прогрес і Cancel відображаються на панелі інструментів таймлайну та у вигляді рядка «Render previews» на
+панелі фонових завдань. Інструменти агента: `render_in_to_out` (із `effectsOnly`), `delete_render_files`, `get_render_status`.
 
-## How it stays correct
+## Як забезпечується коректність
 
-* `buildPixelModel` snapshots every pixel-affecting entity (clips with effects, keyframes, grades, masks; transitions;
-  text, shapes, graphics, adjustment layers, particles, nests; media identity) with its time span plus a sequence-wide
-  fingerprint. Editing diffs two snapshots and drops exactly the frames of changed spans (live, in memory).
-* `createSegmentHasher` turns the same model into a **content hash per segment**: a stretch of frames with the same set of
-  active entities. A frame is stored with the hash of its segment.
-* The index (`frame, bytes, last used, hash`, plus codec, frame size, rate, project key) is written next to the files after
-  structural changes (debounced) and immediately when a render ends. On the next start `RenderCache.restore` re-hashes
-  the project and keeps a frame only if its file exists with the recorded size, the codec and frame size are unchanged
-  and the hash matches. Anything else, and any orphan file, is deleted.
-* Size cap: byte-budgeted LRU inside a project (order persists), plus on desktop a total cap across projects.
+* `buildPixelModel` створює знімок кожної сутності, що впливає на пікселі (кліпів з ефектами, ключовими кадрами, кольорокорекцією, масками; переходів;
+  тексту, фігур, графіки, коригувальних шарів, частинок, вкладених секвенцій; ідентичності медіа) разом із її часовим інтервалом та загальним для секвенції
+  відбитком. Під час редагування порівнюються два знімки й видаляються саме кадри змінених інтервалів (на льоту, в пам'яті).
+* `createSegmentHasher` перетворює цю ж модель на **хеш вмісту для кожного сегмента**: ділянку кадрів з однаковим набором
+  активних сутностей. Кадр зберігається разом із хешем свого сегмента.
+* Індекс (`frame, bytes, last used, hash`, а також кодек, розмір кадру, частота кадрів, ключ проєкту) записується поруч із файлами після
+  структурних змін (із дебаунсом) та негайно після завершення рендерингу. Під час наступного запуску `RenderCache.restore` повторно обчислює хеші
+  проєкту і залишає кадр лише в тому разі, якщо його файл існує з зафіксованим розміром, кодек і розмір кадру не змінилися,
+  а хеш збігається. Усе інше, а також будь-які файли-сироти видаляються.
+* Обмеження розміру: LRU-витіснення з байтовим лімітом у межах проєкту (порядок зберігається), а в десктопній версії також загальний ліміт для всіх проєктів.
 
-## Where files live
+## Де зберігаються файли
 
-* Desktop: `<scratch>/OpenReel Render Cache/<project key>/f<N>.frm` + `index.json`. Scratch folder and cap are in
-  Settings > Render cache (default: `<userData>/render-cache`). Written by the main process (`src/main/render-cache`),
-  atomic temp+rename, keys validated by schema.
-* Browser: OPFS directory per project (IndexedDB fallback, memory when another tab owns the project).
+* Десктоп: `<scratch>/OpenReel Render Cache/<project key>/f<N>.frm` + `index.json`. Папка тимчасових файлів і ліміт налаштовуються в
+  Settings > Render cache (за замовчуванням: `<userData>/render-cache`). Запис виконується головним процесом (`src/main/render-cache`),
+  атомарно через тимчасовий файл і перейменування (temp+rename), ключі валідуються за схемою.
+* Браузер: окремий каталог OPFS для кожного проєкту (резервний варіант — IndexedDB; у пам'яті, якщо проєктом володіє інша вкладка).
 
-## Tests
+## Тести
 
-* Core: `packages/core/src/render-cache/render-cache-persistence.test.ts` (hash invalidation table, index format,
-  restart restore, torn/missing files, eviction and persisted LRU, multi-range render, playback switching),
+* Core: `packages/core/src/render-cache/render-cache-persistence.test.ts` (таблиця інвалідації хешів, формат індексу,
+  відновлення після перезапуску, пошкоджені/відсутні файли, витіснення та збережений LRU, рендеринг кількох діапазонів, перемикання відтворення),
   `opfs-chunk-store.test.ts`.
 * Desktop: `apps/desktop/test/render-cache-disk.test.ts`; Electron e2e `render-cache-electron.test.ts`
-  (`pnpm --filter @openreel/desktop test:render-cache-e2e`, needs a `VITE_OPENREEL_E2E=1` build).
+  (`pnpm --filter @openreel/desktop test:render-cache-e2e`, потребує збірки з `VITE_OPENREEL_E2E=1`).
 * Web: `apps/web/src/services/render-cache-backends.test.ts`, Playwright `apps/web/e2e/render-cache.spec.ts`.
-* Perf: `node apps/desktop/scripts/perf-harness.mjs --only renderCache` (see `apps/desktop/PERF.md`).
+* Perf: `node apps/desktop/scripts/perf-harness.mjs --only renderCache` (див. `apps/desktop/PERF.md`).

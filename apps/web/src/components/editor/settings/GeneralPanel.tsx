@@ -7,6 +7,7 @@ import { CHANNEL_PRESETS, CHANNEL_PRESET_LABELS, type ChannelPreset } from "@ope
 import { EDITING_FRAME_RATE_OPTIONS } from "../editing-frame-rate";
 import { AudioOutputSelect } from "./AudioOutputSelect";
 import { LanguageSection } from "./LanguageSection";
+import { LiquidGlassSection } from "./LiquidGlassSection";
 import { useT } from "@openreel/i18n/react";
 
 const ASPECT_PRESETS = [
@@ -55,6 +56,8 @@ export function GeneralPanel() {
   const aggregatorProviders = SERVICE_REGISTRY.filter(service => service.id === "kie-ai" || service.id === "freepik" || preferences.configuredServices.includes(service.id));
   return <div className="space-y-5 pb-1 text-xs">
     <LanguageSection />
+    <hr className="border-border" />
+    <LiquidGlassSection />
     <hr className="border-border" />
     <section className="space-y-3" aria-labelledby="composition-settings-heading">
       <div><h3 id="composition-settings-heading" className="text-sm font-medium">{t("Project Composition")}</h3><p className="mt-1 text-xs leading-5 text-fg-2">{t("Set the canvas dimensions for your project. Pick a preset for TikTok, Reels, YouTube, or enter custom values.")}</p></div>

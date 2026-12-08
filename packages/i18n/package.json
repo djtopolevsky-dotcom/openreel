@@ -8,6 +8,7 @@
     ".": { "import": "./src/index.ts", "types": "./src/index.ts" },
     "./react": { "import": "./src/react.ts", "types": "./src/react.ts" },
     "./translate": { "import": "./src/translate.ts", "types": "./src/translate.ts" },
+    "./uk": { "import": "./src/uk.ts", "types": "./src/uk.ts" },
     "./zh-CN": { "import": "./src/zh-CN.ts", "types": "./src/zh-CN.ts" }
   },
   "scripts": {

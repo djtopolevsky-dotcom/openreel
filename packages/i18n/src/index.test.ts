@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { LANGUAGE_STORAGE_KEY, initLanguage, languageStore, resolveLocale } from "./index";
+import { uk } from "./uk";
 import { zhCN } from "./zh-CN";
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -16,20 +17,21 @@ beforeEach(() => {
   initLanguage({ storage: memoryStorage(), systemLanguages: ["en-US"] });
 });
 
-it.each([["cs-CZ", "cs"], ["fr-CA", "fr"], ["tr-TR", "tr"], ["vi-VN", "vi"]] as const)(
+it.each([["uk-UA", "uk"], ["cs-CZ", "cs"], ["fr-CA", "fr"], ["tr-TR", "tr"], ["vi-VN", "vi"]] as const)(
   "resolves the regional language %s",
   (regional, locale) => expect(resolveLocale("system", [regional])).toBe(locale),
 );
 
 describe("resolveLocale", () => {
-  it("uses the first supported browser language and falls back to English", () => {
+  it("uses the first supported browser language and falls back to Ukrainian", () => {
+    expect(resolveLocale("system", ["uk-UA", "en-US"])).toBe("uk");
     expect(resolveLocale("system", ["zh-CN", "en-US"])).toBe("zh-CN");
     expect(resolveLocale("system", ["zh-Hans"])).toBe("zh-CN");
     expect(resolveLocale("system", ["en-US"])).toBe("en");
     expect(resolveLocale("system", ["de-DE", "vi-VN", "en"])).toBe("vi");
     expect(resolveLocale("system", ["tr-TR", "zh-CN"])).toBe("tr");
     expect(resolveLocale("system", ["en-GB", "zh-CN"])).toBe("en");
-    expect(resolveLocale("system", [])).toBe("en");
+    expect(resolveLocale("system", [])).toBe("uk");
   });
 
   it("honours an explicit preference over the system", () => {
@@ -77,7 +79,18 @@ describe("languageStore", () => {
       systemLanguages: ["en-US"],
       forcedLocale: "zh-CN",
     });
-    expect(languageStore.getSnapshot()).toEqual({ preference: "system", locale: "zh-CN" });
+    expect(languageStore.getSnapshot()).toEqual({ preference: "uk", locale: "zh-CN" });
+  });
+});
+
+describe("uk dictionary", () => {
+  it("has a non-empty string for every value", () => {
+    const entries = Object.entries(uk);
+    expect(entries.length).toBeGreaterThan(0);
+    for (const [key, value] of entries) {
+      expect(typeof value, key).toBe("string");
+      expect(value.trim().length, key).toBeGreaterThan(0);
+    }
   });
 });
 

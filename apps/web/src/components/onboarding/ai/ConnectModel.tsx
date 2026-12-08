@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type JSX } from "react";
 import { Check, Eye, EyeOff, Loader2, KeyRound, Cpu } from "@/icons/lucide-compat";
 import {
   AI_PROVIDER_CHOICES,
+  isDeepSeekEndpoint,
   providerChoice,
   type AIProviderChoice,
   type AIProviderChoiceId,
@@ -29,6 +30,7 @@ type OllamaState =
 
 function inferChoice(): AIProviderChoiceId {
   const s = useAIConnectionStore.getState();
+  if (isDeepSeekEndpoint(s.baseUrl)) return "deepseek";
   if (s.provider === "anthropic") return "anthropic";
   if (s.provider === "openai") return "openai";
   const match = AI_PROVIDER_CHOICES.find((c) => c.provider === "compatible" && c.baseUrl === s.baseUrl);

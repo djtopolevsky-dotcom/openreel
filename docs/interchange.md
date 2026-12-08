@@ -1,93 +1,84 @@
-# Timeline interchange
+# Взаємообмін таймлайнами
 
-Formats: Premiere Pro projects (`.prproj`, import only; see below), XMEML (Final Cut Pro 7 XML v5, what Premiere Pro and DaVinci Resolve
-read), FCPXML 1.10, CMX3600 EDL, OpenTimelineIO (OTIO) and AAF (edit only). The pure code lives
-in `packages/core/src/interchange`; the editor (File > Export timeline) and the
-agent (`export_timeline_xml`, `import_timeline_xml`) share it.
+Формати: проєкти Premiere Pro (`.prproj`, лише імпорт; див. нижче), XMEML (Final Cut Pro 7 XML v5, який читають Premiere Pro та DaVinci Resolve), FCPXML 1.10, CMX3600 EDL, OpenTimelineIO (OTIO) та AAF (лише монтаж). Чистий код знаходиться в `packages/core/src/interchange`; його спільно використовують редактор (File > Export timeline) та агент (`export_timeline_xml`, `import_timeline_xml`).
 
-## Which sequence is exported
+## Яка секвенція експортується
 
-Any sequence, open or not. `exportTimeline(project, format, { sequenceId })`
-activates the chosen sequence on a copy (`projectForSequence`) and exports that;
-without `sequenceId` the active sequence is exported. The file is named after
-the sequence. UI: File > Export timeline > Choose sequence. Agent:
-`export_timeline_xml { sequence: "<id or name>" }`.
+Будь-яка секвенція, відкрита чи ні. `exportTimeline(project, format, { sequenceId })` активує вибрану секвенцію на копії (`projectForSequence`) та експортує її; без `sequenceId` експортується активна секвенція. Файл отримує назву секвенції. UI: File > Export timeline > Choose sequence. Агент: `export_timeline_xml { sequence: "<id or name>" }`.
 
-## Transitions
+## Переходи
 
-Cross dissolve, dip to black / white, wipe, push and slide have always been written as themselves. Every other
-transition with a Premiere Pro name is written as follows (table: `packages/core/src/interchange/transition-names.ts`;
-unit-tested for every type in `transition-interchange.test.ts`):
+Cross dissolve, dip to black / white, wipe, push та slide завжди записуються як є. Усі інші переходи, що мають назву Premiere Pro, записуються таким чином (таблиця: `packages/core/src/interchange/transition-names.ts`; модульно протестовано для кожного типу в `transition-interchange.test.ts`):
 
-| Format | Written as | Report |
-|--------|-----------|--------|
-| XMEML  | `<transitionitem>` with Premiere's name as `<name>` / `<effectid>` and its bin as `<effectcategory>` (Film Dissolve, Additive Dissolve, Iris Round / Box / Cross / Diamond, Band Wipe, Barn Doors, Clock Wipe, Gradient Wipe, Radial Wipe, Venetian Blinds, Checkerboard, Checker Wipe, Inset, Wedge Wipe, Random Blocks, Random Wipe, Split, Cube Spin, Flip Over, Cross Zoom, Page Peel, Page Turn). The same names import as the same OpenReel type with default settings. | Approximated only when the transition has non-default settings (direction, border, seed...): XMEML does not carry them. |
-| OTIO   | `Transition.1` `Custom_Transition` named as above, with the exact OpenReel type, kind and alignment in `metadata.openreel`; the type is read back from the metadata (or from an exact Premiere name from another tool). | Approximated only for non-default settings, which stay in the metadata and are restored on import back into OpenReel. |
-| FCPXML | A cross dissolve. Final Cut matches transitions by its own effect ids, which are not written. | Approximated, naming the closest Final Cut transition to apply by hand. |
-| EDL / AAF | A dissolve (the EDL adds `* EFFECT NAME: <NAME>` as a comment). | Approximated. |
+| Формат | Як записується | Звіт |
+|--------|----------------|------|
+| XMEML  | `<transitionitem>` із назвою Premiere як `<name>` / `<effectid>` та її кошиком (bin) як `<effectcategory>` (Film Dissolve, Additive Dissolve, Iris Round / Box / Cross / Diamond, Band Wipe, Barn Doors, Clock Wipe, Gradient Wipe, Radial Wipe, Venetian Blinds, Checkerboard, Checker Wipe, Inset, Wedge Wipe, Random Blocks, Random Wipe, Split, Cube Spin, Flip Over, Cross Zoom, Page Peel, Page Turn). Ті самі назви імпортуються як той самий тип OpenReel із налаштуваннями за замовчуванням. | Апроксимовано лише тоді, коли перехід має нестандартні налаштування (напрямок, рамка, seed...): XMEML їх не зберігає. |
+| OTIO   | `Transition.1` `Custom_Transition` із назвою, як зазначено вище, а також точним типом, різновидом (kind) і вирівнюванням OpenReel у `metadata.openreel`; тип зчитується назад із метаданих (або з точної назви Premiere з іншого інструмента). | Апроксимовано лише для нестандартних налаштувань, які залишаються в метаданих і відновлюються під час зворотного імпорту в OpenReel. |
+| FCPXML | Cross dissolve. Final Cut зіставляє переходи за власними ідентифікаторами ефектів, які не записуються. | Апроксимовано, із зазначенням найближчого переходу Final Cut для застосування вручну. |
+| EDL / AAF | Dissolve (EDL додає `* EFFECT NAME: <NAME>` як коментар). | Апроксимовано. |
 
-A transition with no Premiere name (Glitch Cut, Ripple, Color Split, Pixelate, Blur Dissolve...) is a cross dissolve everywhere and approximated.
-These XML files were not opened in Premiere Pro or DaVinci Resolve for this change, so whether they map each name to its built-in transition is unverified.
+Перехід без назви Premiere (Glitch Cut, Ripple, Color Split, Pixelate, Blur Dissolve...) скрізь записується як cross dissolve та апроксимується.
+Ці XML-файли не відкривалися в Premiere Pro або DaVinci Resolve під час внесення цієї зміни, тому не перевірено, чи зіставляють вони кожну назву зі своїм вбудованим переходом.
 
-## Nested sequences
+## Вкладені секвенції
 
-| Format  | Nest clip (export)                                               | Import |
+| Формат  | Вкладений кліп (експорт)                                         | Імпорт |
 |---------|------------------------------------------------------------------|--------|
-| XMEML   | `clipitem` that carries a full nested `<sequence>`; further instances of the same nest and the audio clipitems reference it by id (`<sequence id="sequence-2"/>`). A nest on an audio track writes the sequence in full there. | Rebuilt as a nested sequence: the `<sequence>` of a clipitem (inline or by id) becomes a real nest, one shared definition per id, in its own rate and size. |
-| OTIO    | A `Stack.1` of the nested sequence's tracks inside the parent track, in the nested sequence's own rate (`metadata.openreel.nestedSequence` carries id, name, rate, size). | Rebuilt as a nested sequence. A `Stack` (or a bare `Track`) inside a track is a nest even from other tools: no `source_range` means the nest plays its whole length; a different rate than the parent is converted by time. Instances with the same `nestedSequence.id` share one definition. |
-| FCPXML  | Compound clip: `<media><sequence>` + `<ref-clip>`, one `media` per nested sequence (shared between instances), retime as `timeMap`. | Rebuilt as a nested sequence. |
-| EDL     | Flattened in place (EDL has no nesting). One report entry per nest. | n/a |
+| XMEML   | `clipitem`, що містить повну вкладену `<sequence>`; наступні екземпляри тієї самої вкладеної секвенції та аудіо-clipitem посилаються на неї за ідентифікатором (`<sequence id="sequence-2"/>`). Вкладена секвенція на аудіодоріжці записує секвенцію туди повністю. | Відновлюється як вкладена секвенція: `<sequence>` у clipitem (вбудована або за id) стає справжньою вкладеною секвенцією, одне спільне визначення на id, із власною частотою кадрів і розміром. |
+| OTIO    | `Stack.1` із доріжками вкладеної секвенції всередині батьківської доріжки, у власній частоті кадрів вкладеної секвенції (`metadata.openreel.nestedSequence` містить id, name, rate, size). | Відновлюється як вкладена секвенція. `Stack` (або окремий `Track`) усередині доріжки вважається вкладеною секвенцією навіть з інших інструментів: відсутність `source_range` означає, що вкладена секвенція відтворюється на всю свою довжину; інша частота кадрів, ніж у батьківської, перераховується за часом. Екземпляри з однаковим `nestedSequence.id` спільно використовують одне визначення. |
+| FCPXML  | Compound clip: `<media><sequence>` + `<ref-clip>`, один `media` на вкладену секвенцію (спільний для екземплярів), зміна часу (retime) як `timeMap`. | Відновлюється як вкладена секвенція. |
+| EDL     | Згладжується (flatten) на місці (EDL не підтримує вкладеність). Один запис у звіті на кожну вкладену секвенцію. | н/д |
 
-Committing an import (`applyTimelineImport`, one `project/applyEditSnapshot` = one undo step, used by File > Import timeline and the agent's `import_timeline_xml`) adds one project sequence per distinct nested definition (named after the nest, de-duplicated) and an instance record per nest clip, so a re-imported nest is an ordinary editable compound clip. A nest that contains itself is skipped with a warning; a nest that references a sequence missing from an XMEML file is skipped with a warning. A nest whose sequence has no clips is skipped with a warning.
+Фіксація імпорту (`applyTimelineImport`, один `project/applyEditSnapshot` = один крок скасування, використовується у File > Import timeline та агентському `import_timeline_xml`) додає по одній секвенції проєкту на кожне окреме визначення вкладеної секвенції (названу за вкладеною секвенцією, з дедуплікацією) і запис екземпляра на кожен вкладений кліп, тож повторно імпортована вкладена секвенція є звичайним редагованим складеним кліпом (compound clip). Вкладена секвенція, що містить саму себе, пропускається з попередженням; вкладена секвенція, що посилається на відсутню у файлі XMEML секвенцію, пропускається з попередженням. Вкладена секвенція, чия секвенція не має кліпів, пропускається з попередженням.
 
-Flattening for EDL (`nest-flatten.ts`) lays the nested tracks on extra tracks directly above the track that held the nest, converts frames to the parent's rate and clips them to the span the nest clip shows. Retimed nests (speed, reverse) are reported as approximated there.
+Згладжування для EDL (`nest-flatten.ts`) розміщує вкладені доріжки на додаткових доріжках безпосередньо над доріжкою, що містила вкладену секвенцію, переводить кадри в частоту батьківської секвенції та обрізає їх до інтервалу, який показує вкладений кліп. Вкладені секвенції зі зміною часу (швидкість, реверс) позначаються там у звіті як апроксимовані.
 
-Not carried through XMEML/OTIO nests: effects on the nest clip other than retime, opacity and level (they are dropped by the exporter and reported like any other clip).
+Не переноситься крізь вкладені секвенції XMEML/OTIO: ефекти на вкладеному кліпі, окрім зміни часу (retime), непрозорості та рівня гучності (експортер відкидає їх і повідомляє про це, як і для будь-якого іншого кліпу).
 
-## Multicam
+## Мультикамера
 
-| Format  | Multicam cut |
-|---------|--------------|
-| XMEML   | The clipitem stays an ordinary clip of the active angle's file (any reader plays it) and carries a `<multiclip id>` with one `<angle id>` per synchronised angle: `name`, `syncoffset` (frames), `offsetseconds` (exact seconds), `activevideo` / `activeaudio` and the angle's `<file>`. Import rebuilds the multicam source (angles, offsets, media relinked or offline placeholders, one `multicamSources` entry per distinct multiclip id, fresh ids) and tags each cut with its angle, so Angle switching and the multicam monitor work on the imported cut. Sync method is set to "manual" and audio to "follow". |
-| FCPXML  | `<media><multicam>` with every angle and `<mc-clip>` per cut. Import reads the selected angle only (the other angles are not kept; reported). |
-| OTIO, EDL | Flattened to the active angle's clip; one report entry per cut. |
+| Формат  | Склейка мультикамери |
+|---------|----------------------|
+| XMEML   | `clipitem` залишається звичайним кліпом файлу активного ракурсу (будь-який читач зможе його відтворити) і містить `<multiclip id>` з одним `<angle id>` на кожен синхронізований ракурс: `name`, `syncoffset` (у кадрах), `offsetseconds` (точні секунди), `activevideo` / `activeaudio` та `<file>` ракурсу. Імпорт відновлює мультикамерне джерело (ракурси, зсуви, повторно прив’язані медіафайли або офлайн-заповнювачі, один запис `multicamSources` на кожен окремий id мультикліпу, нові id) і позначає кожну склейку її ракурсом, тож перемикання ракурсів і монітор мультикамери працюють на імпортованій склейці. Метод синхронізації встановлюється на "manual", а аудіо — на "follow". |
+| FCPXML  | `<media><multicam>` з кожним ракурсом та `<mc-clip>` для кожної склейки. Імпорт зчитує лише вибраний ракурс (інші ракурси не зберігаються; про це повідомляється у звіті). |
+| OTIO, EDL | Згладжується до кліпу активного ракурсу; один запис у звіті на кожну склейку. |
 
-The XMEML multiclip layout follows Final Cut Pro 7's `multiclip > angle` shape from memory; `offsetseconds` is an OpenReel addition (sub-frame sync offsets must survive). It was validated structurally (`validateXmeml`, `xmllint`) and by a round trip, but NOT opened in Premiere Pro or Resolve. If a host ignores the multiclip, it still gets the correct active-angle clips.
+Структура multiclip в XMEML відтворює формат `multiclip > angle` із Final Cut Pro 7 по пам’яті; `offsetseconds` — це доповнення OpenReel (субкадрові зсуви синхронізації мають зберігатися). Вона перевірена структурно (`validateXmeml`, `xmllint`) і через цикл експорт-імпорт (round trip), але НЕ відкривалася в Premiere Pro або Resolve. Якщо хост ігнорує multiclip, він усе одно отримує коректні кліпи активного ракурсу.
 
-## Retime (OTIO)
+## Зміна часу — Retime (OTIO)
 
-A retimed clip or nest is written with a `LinearTimeWarp.1` effect (`time_scalar`, signed: negative plays backwards, never 0). A clip's `source_range` starts in the media's time (frames at the media rate; a nest: in the nested sequence's own time) and its `duration` is the length the item occupies in the parent track (timeline time), so the media consumed is `duration * |time_scalar|`. OTIO's core does not feed time effects into `Item.duration()` / `range_in_parent`, so occupying the timeline length is the convention readers lay out by. The exact end point is also kept in `metadata.openreel.outFrames`, so OpenReel round-trips exactly.
-`validateOtio` rejects a missing, non-finite or zero `time_scalar`.
+Кліп або вкладена секвенція зі зміною часу записується з ефектом `LinearTimeWarp.1` (`time_scalar`, знаковий: від’ємне значення відтворює у зворотному напрямку, ніколи не 0). `source_range` кліпу починається в часі медіа (кадри з частотою медіа; для вкладеної секвенції — у власному часі вкладеної секвенції), а його `duration` — це довжина, яку елемент займає на батьківській доріжці (час таймлайну), тож спожитий обсяг медіа дорівнює `duration * |time_scalar|`. Ядро OTIO не враховує часові ефекти в `Item.duration()` / `range_in_parent`, тому зайняття довжини на таймлайні є домовленістю, за якою читачі виконують компонування. Точна кінцева точка також зберігається в `metadata.openreel.outFrames`, тож OpenReel виконує цикл експорт-імпорт точно.
+`validateOtio` відхиляє відсутній, нескінченний або нульовий `time_scalar`.
 
-## Retime (XMEML)
+## Зміна часу — Retime (XMEML)
 
-A Time Remap filter (`speed` as percent, `reverse`) on the clipitem, nests included; nested audio clipitems carry the same filter. On read, a missing filter falls back to the ratio of source frames to timeline frames.
+Фільтр Time Remap (`speed` у відсотках, `reverse`) на `clipitem`, включно з вкладеними секвенціями; вкладені аудіо-`clipitem` містять той самий фільтр. Під час зчитування відсутній фільтр замінюється відношенням вихідних кадрів до кадрів таймлайну.
 
-## Verification status
+## Статус верифікації
 
-Read this before relying on an export in another editor.
+Прочитайте це, перш ніж покладатися на експорт в іншому редакторі.
 
-| Format | Verified | NOT verified |
-|--------|----------|--------------|
-| XMEML | OpenReel's own importer (round trip, `nest-roundtrip.test.ts`); `validateXmeml`; `xmllint --noout` well-formedness | Opening in Adobe Premiere Pro or DaVinci Resolve. The multiclip layout follows Final Cut Pro 7 from memory. |
-| FCPXML | OpenReel's own importer (round trip) and structural tests | Opening in Final Cut Pro or Resolve. No DTD validation is run. |
-| OTIO | OpenReel's own importer; `validateOtio`; the reference `opentimelineio` Python reader (0.18.1, one manual run on a developer machine, 7 nest/retime files; not in CI) | Opening in an NLE that reads OTIO. |
-| EDL (CMX3600) | OpenReel's own importer and format tests | Importing in Premiere, Resolve or Avid. |
-| AAF | OpenReel's own AAF reader and structural tests | Opening in Avid Media Composer, Premiere Pro or Resolve. |
+| Формат | Верифіковано | НЕ верифіковано |
+|--------|--------------|-----------------|
+| XMEML | Власний імпортер OpenReel (round trip, `nest-roundtrip.test.ts`); `validateXmeml`; коректність синтаксису `xmllint --noout` | Відкриття в Adobe Premiere Pro або DaVinci Resolve. Розкладка multiclip відтворює Final Cut Pro 7 по пам’яті. |
+| FCPXML | Власний імпортер OpenReel (round trip) та структурні тести | Відкриття у Final Cut Pro або Resolve. Валідація за DTD не запускається. |
+| OTIO | Власний імпортер OpenReel; `validateOtio`; еталонний Python-читач `opentimelineio` (0.18.1, один ручний запуск на машині розробника, 7 файлів із вкладеннями/retime; не в CI) | Відкриття в NLE, що читає OTIO. |
+| EDL (CMX3600) | Власний імпортер OpenReel та тести формату | Імпорт у Premiere, Resolve або Avid. |
+| AAF | Власний AAF-читач OpenReel та структурні тести | Відкриття в Avid Media Composer, Premiere Pro або Resolve. |
 
-In short: every format is checked against OpenReel's own importer and our spec validators. Round-trip through other NLEs (Premiere Pro, DaVinci Resolve, Final Cut Pro, Avid) has NOT been verified. The export dialog shows the same note. When an NLE round trip is actually tested, record the application, version and result here before changing the wording.
+Коротко: кожен формат перевірено власним імпортером OpenReel і нашими валідаторами специфікацій. Цикл експорт-імпорт через інші NLE (Premiere Pro, DaVinci Resolve, Final Cut Pro, Avid) НЕ верифіковано. Діалог експорту показує те саме зауваження. Коли цикл експорт-імпорт у певному NLE буде фактично протестовано, зафіксуйте тут програму, версію та результат, перш ніж змінювати формулювання.
 
-## Round-trip tests
+## Тести циклічного експорту-імпорту (round-trip)
 
-`nest-roundtrip.test.ts` exports a project, re-imports it and compares the neutral sequence structure (names, ranges, retimes, volume/opacity, nested sequences recursively, multicam angles and offsets; ids excluded) for XMEML and OTIO: plain nests, nests with audio, retimed nests (2x, 0.5x, reverse, reverse 2x), retimed clips inside a nest, shared instances, a nest at another frame rate, nests on an audio track, foreign OTIO stacks, and XMEML multiclips (including inside a nest and with a sub-frame offset). It also commits the import to a project and exports again to prove the structure is stable through the project.
+`nest-roundtrip.test.ts` експортує проєкт, повторно імпортує його та порівнює нейтральну структуру секвенції (назви, діапазони, зміни часу, гучність/непрозорість, вкладені секвенції рекурсивно, ракурси та зсуви мультикамери; без id) для XMEML та OTIO: звичайні вкладені секвенції, вкладені секвенції з аудіо, вкладені секвенції зі зміною часу (2x, 0.5x, реверс, реверс 2x), кліпи зі зміною часу всередині вкладеної секвенції, спільні екземпляри, вкладена секвенція з іншою частотою кадрів, вкладені секвенції на аудіодоріжці, сторонні OTIO-стеки та XMEML multiclip (зокрема всередині вкладеної секвенції та із субкадровим зсувом). Він також фіксує імпорт у проєкт і знову експортує його, щоб довести стабільність структури в межах проєкту.
 
-## Validation in tests
+## Валідація в тестах
 
-`xmllint --noout` (well-formedness) runs in the XMEML tests and the e2e specs; a missing `xmllint` fails them. `validateXmeml` / `validateOtio` check the structural contract (nested sequences and multiclips included).
+`xmllint --noout` (перевірка коректності XML) запускається в тестах XMEML та e2e-специфікаціях; відсутність `xmllint` призводить до їхнього падіння. `validateXmeml` / `validateOtio` перевіряють структурний контракт (включно з вкладеними секвенціями та multiclip).
 
-### Reference OTIO validation
+### Еталонна валідація OTIO
 
-`packages/core/scripts/validate-otio.py` loads the OTIO output with the real `opentimelineio` Python package and checks it:
+`packages/core/scripts/validate-otio.py` завантажує вихідний OTIO-файл за допомогою справжнього Python-пакета `opentimelineio` і перевіряє його:
 
 ```
 python3 -m venv /path/to/otio-venv && /path/to/otio-venv/bin/pip install opentimelineio
@@ -95,94 +86,48 @@ OTIO_DUMP_DIR=/tmp/otio-out pnpm --filter @openreel/core exec vitest run src/int
 /path/to/otio-venv/bin/python packages/core/scripts/validate-otio.py /tmp/otio-out
 ```
 
-Per file: the reference reader loads it, a write/read cycle through the library is lossless, tracks lay out gap-free by item duration, nested Stacks hold Tracks and a `source_range`, every `LinearTimeWarp` `time_scalar` equals metadata speed (negative when reversed), the media a clip or nest consumes (`source_range.duration * |time_scalar|`) ends at `outFrames`, and `flatten_stack` accepts the video tracks.
+Для кожного файлу: еталонний читач завантажує його, цикл запису/читання через бібліотеку відбувається без втрат, доріжки вибудовуються без прогалин за тривалістю елементів, вкладені `Stack` містять `Track` і `source_range`, кожен `time_scalar` у `LinearTimeWarp` дорівнює швидкості з метаданих (від’ємній у разі реверсу), обсяг медіа, який споживає кліп або вкладена секвенція (`source_range.duration * |time_scalar|`), закінчується в `outFrames`, а `flatten_stack` приймає відеодоріжки.
 
-Result (opentimelineio 0.18.1, Python 3.13, 7 files: plain nest, nest retimed 2x / 0.5x / reverse / reverse 2x, a retimed clip inside a nest, a nest at 24 fps in a 30 fps timeline): all pass. The reference confirms the convention above: `Item.duration()` equals the occupied timeline length and does not apply the time warp. The reference library was only run on a developer machine, not in CI (it needs `pip install`); the vitest tests use `validateOtio`.
+Результат (opentimelineio 0.18.1, Python 3.13, 7 файлів: звичайна вкладена секвенція, вкладена секвенція зі зміною часу 2x / 0.5x / реверс / реверс 2x, кліп зі зміною часу всередині вкладеної секвенції, вкладена секвенція 24 fps у таймлайні 30 fps): усі проходять. Еталон підтверджує наведену вище домовленість: `Item.duration()` дорівнює зайнятій довжині на таймлайні та не застосовує деформацію часу. Еталонна бібліотека запускалася лише на машині розробника, а не в CI (вона потребує `pip install`); тести vitest використовують `validateOtio`.
 
 ## AAF
 
-File > Export timeline > AAF (Avid/Premiere/Resolve) writes an `.aaf`; File > Import timeline > AAF… reads one
-(the "Timeline XML…" picker accepts `.aaf` too). Both go through the same pipeline as the other formats: export
-through `exportTimeline(project, "aaf")` (binary bytes in `files[0].bytes`), import through `importAaf` /
-`importTimelineFile`, committed as ONE undoable `project/applyEditSnapshot` (replace or append), with media
-relinked to the bin by file name and unmatched media added as offline placeholders. The desktop app uses the same
-renderer code, menu and download / file-chooser path as the web app. The agent text tools do not return AAF (it is
-binary).
+File > Export timeline > AAF (Avid/Premiere/Resolve) записує `.aaf`; File > Import timeline > AAF… зчитує його (засіб вибору "Timeline XML…" також приймає `.aaf`). Обидві операції проходять тим самим конвеєром, що й інші формати: експорт через `exportTimeline(project, "aaf")` (бінарні байти у `files[0].bytes`), імпорт через `importAaf` / `importTimelineFile`, фіксація як ОДИН скасовуваний `project/applyEditSnapshot` (заміна або додавання), з повторною прив’язкою медіа до кошика (bin) за іменем файлу та додаванням незіставлених медіа як офлайн-заповнювачів. Десктопний застосунок використовує той самий код рендерера, меню та шлях завантаження/вибору файлів, що й вебзастосунок. Текстові інструменти агента не повертають AAF (це бінарний формат).
 
-Code: `packages/core/src/interchange/aaf/`
+Код: `packages/core/src/interchange/aaf/`
 
-* `cfb.ts`: Microsoft Compound File Binary reader and writer (v3/v4, mini stream, DIFAT on read; writes v4,
-  4096-byte sectors, like pyaaf2 and the AAF SDK's "4K" files). Hand written: no CFB npm package is used.
-* `objects.ts`, `ids.ts`: the AAF structured-storage object layer (a storage per object, CLSID = class AUID,
-  a `properties` stream, strong references as child storages, vector / set index streams, weak references through
-  the `referenced properties` table) and the property, class, data definition and operation ids.
-* `template.ts` (generated by `packages/core/scripts/gen-aaf-template.py`), `inflate.ts`: an AAF file carries the
-  full ~1,900-entry AAF meta dictionary plus the Header, Dictionary and Identification. The writer starts from an
-  empty pyaaf2 file (pyaaf2 output is read by Avid, Premiere and Resolve; 45 KB deflated, base64 in the source)
-  and replaces the Content storage with the edit. `inflate.ts` unpacks it (dependency free, synchronous).
-* `aaf-writer.ts`, `aaf-reader.ts`: the neutral `Sequence` to and from AAF.
+* `cfb.ts`: читач і записувач Microsoft Compound File Binary (v3/v4, мініпотік, DIFAT під час читання; записує v4, сектори по 4096 байтів, як pyaaf2 та "4K"-файли AAF SDK). Написано вручну: жоден npm-пакет CFB не використовується.
+* `objects.ts`, `ids.ts`: об’єктний рівень структурованого сховища AAF (сховище на об’єкт, CLSID = AUID класу, потік `properties`, сильні посилання як дочірні сховища, індексні потоки векторів / множин, слабкі посилання через таблицю `referenced properties`), а також ідентифікатори властивостей, класів, визначень даних і операцій.
+* `template.ts` (згенерований `packages/core/scripts/gen-aaf-template.py`), `inflate.ts`: файл AAF містить повний метасловник AAF з ~1 900 записів, а також Header, Dictionary та Identification. Записувач починає з порожнього файлу pyaaf2 (результат pyaaf2 читається Avid, Premiere та Resolve; 45 КБ стиснутий deflate, у вигляді base64 у початковому коді) і замінює сховище Content на монтаж. `inflate.ts` розпаковує його (без залежностей, синхронно).
+* `aaf-writer.ts`, `aaf-reader.ts`: перетворення нейтральної `Sequence` у AAF і назад.
 
-### What is written
+### Що записується
 
-One Composition MOB (UsageCode TopLevel) with: a timecode slot (start 01:00:00:00 by default, fps and drop-frame
-flag), one picture slot per video track and one sound slot per audio track (a stereo track becomes an L and an R
-slot, as Premiere does), each a Sequence of SourceClips and Fillers; the edit rate is the project rate (23.976,
-29.97 etc. as the exact rational). A video clip that plays its own sound gets a paired audio slot, like the XMEML
-writer. Every media file becomes a MasterMob that refers to a SourceMob whose ImportDescriptor holds a
-NetworkLocator `file://` URL (path and file name) and one slot per picture / sound channel; media is never
-embedded. Source in/out are SourceClip StartTime and Length (composition edit units). Clip speed and reverse: an
-OperationGroup VideoSpeedControl with a constant SpeedRatio (negative = reverse). Dissolves: a Transition (video
-dissolve OperationGroup) between the clips with the AAF overlap semantics (the neighbours borrow the transition's
-frames from their handles; a sequence is as long as its segments minus its transitions); the dissolve is
-shortened, and reported, when there are not enough source frames. Clip level and track level (the track fader):
-OperationGroup MonoAudioGain with a constant Amplitude. Markers: an EventMobSlot of DescriptiveMarkers (Position,
-Length for range markers, Comment = name, then a newline and the comment).
+Один Composition MOB (UsageCode TopLevel) із: слотом таймкоду (початок `01:00:00:00` за замовчуванням, fps і прапорець drop-frame), одним слотом зображення (picture slot) на відеодоріжку та одним звуковим слотом (sound slot) на аудіодоріжку (стереодоріжка стає слотами L і R, як це робить Premiere), кожен — у вигляді `Sequence` з `SourceClips` і `Fillers`; частота монтажу (edit rate) дорівнює частоті проєкту (23.976, 29.97 тощо у вигляді точного раціонального дробу). Відеокліп, який відтворює власний звук, отримує парний аудіослот, як і в записувачі XMEML. Кожен медіафайл стає `MasterMob`, який посилається на `SourceMob`, чий `ImportDescriptor` містить URL `NetworkLocator` `file://` (шлях та ім’я файлу) і по одному слоту на канал зображення / звуку; медіа ніколи не вбудовуються. Початок і кінець джерела (source in/out) — це `StartTime` і `Length` у `SourceClip` (в одиницях монтажу композиції). Швидкість і реверс кліпу: `OperationGroup` `VideoSpeedControl` зі сталим `SpeedRatio` (від’ємне значення = реверс). Розчинення (dissolves): `Transition` (video dissolve `OperationGroup`) між кліпами із семантикою перекриття AAF (сусідні кліпи запозичують кадри переходу зі своїх запасів — handles; довжина секвенції дорівнює сумі сегментів мінус переходи); розчинення вкорочується, про що повідомляється у звіті, якщо вихідних кадрів недостатньо. Рівень кліпу та рівень доріжки (фейдер доріжки): `OperationGroup` `MonoAudioGain` зі сталою `Amplitude`. Маркери: `EventMobSlot` із `DescriptiveMarkers` (`Position`, `Length` для діапазонних маркерів, `Comment` = назва, потім переведення рядка та коментар).
 
-Import reads those and what pyaaf2 writes for the same things: it follows Composition slots -> SourceClip ->
-MasterMob -> SourceMob (summing StartTime offsets) to the file location, folds stereo mono pairs and a video
-clip's identical audio slot back into one, and imports constant speed, constant gain, dissolves (cut point
-respected), CommentMarkers / DescriptiveMarkers and the start timecode (reported, not stored).
+Імпорт зчитує все це, а також те, що записує pyaaf2 для тих самих сутностей: він проходить ланцюжком `Composition slots -> SourceClip -> MasterMob -> SourceMob` (підсумовуючи зсуви `StartTime`) до розташування файлу, згортає стереопари моноканалів та ідентичний аудіослот відеокліпу назад в один елемент, а також імпортує сталу швидкість, стале підсилення, розчинення (точка склейки зберігається), `CommentMarkers` / `DescriptiveMarkers` і початковий таймкод (показується у звіті, не зберігається).
 
-### Not carried
+### Що не переноситься
 
-* Effects, colour, keyframes, titles, graphics, transforms and opacity (the export report lists them per clip; AAF
-  effect parameters are not interoperable between hosts anyway). Effect operation groups on import are dropped with
-  a warning.
-* Nested sequences: flattened on export (reported); a clip that refers to another composition on import is dropped
-  with a warning. Multicam: flattened to the active angle.
-* Embedded media (essence): never written, and not extracted on import; media is relinked by name or added as an
-  offline placeholder.
-* Audio retiming (audio speed), fades, pan, audio dissolves, keyframed speed and gain (only constants).
-* Marker colour; track lock, targeting, sync lock and track mute / hide flags; EssenceGroup, Selector and
-  NestedScope components on import (left as gaps with a warning).
-* The start timecode on import (OpenReel sequences have none).
+* Ефекти, колір, ключові кадри, титри, графіка, трансформації та непрозорість (звіт експорту перелічує їх для кожного кліпу; параметри ефектів AAF усе одно не є сумісними між різними хостами). Групи операцій ефектів під час імпорту відкидаються з попередженням.
+* Вкладені секвенції: згладжуються під час експорту (позначається у звіті); кліп, що посилається на іншу композицію під час імпорту, відкидається з попередженням. Мультикамера: згладжується до активного ракурсу.
+* Вбудовані медіа (essence): ніколи не записуються і не витягуються під час імпорту; медіа повторно прив’язуються за назвою або додаються як офлайн-заповнювач.
+* Зміна часу аудіо (швидкість аудіо), фейди, панорамування, аудіорозчинення, швидкість і підсилення з ключовими кадрами (лише сталі значення).
+* Колір маркерів; блокування доріжки, таргетинг, блокування синхронізації та прапорці вимкнення звуку / приховування доріжки; компоненти `EssenceGroup`, `Selector` і `NestedScope` під час імпорту (залишаються як прогалини з попередженням).
+* Початковий таймкод під час імпорту (секвенції OpenReel його не мають).
 
-### How it was checked
+### Як це перевірялося
 
-* `aaf/aaf.test.ts`: CFB writer / reader round trip (512 and 4096 byte sectors), the DEFLATE decoder against node
-  zlib, AUID byte layout against bytes copied from a pyaaf2 file, a committed pyaaf2-written fixture
-  (`__fixtures__/pyaaf2-cut.aaf.gz`) read by the importer, export -> import round trips of the shared interchange
-  project at 8 frame rates (clips, speed, reverse, levels, dissolve, markers), timecode / drop-frame, track level
-  and handle clamping.
-* `aaf/aaf-pyaaf2.test.ts`: **pyaaf2 1.7.1** (an independent AAF implementation) reads the exported file through
-  `scripts/aaf-read.py` (composition, edit rate, timecode, slots, clip names and source ranges, transition cut
-  point, speed ratio, gain, markers, media mobs and locators) and writes the fixture the importer must read
-  (`scripts/aaf-make-fixture.py`). It needs `pip install pyaaf2` and is skipped, not run, without it; point
-  `OPENREEL_PYAAF2_PYTHON` at the Python that has it. A second container check, `olefile`, opened an export and read
-  every stream (one-off, not in the tests).
-* e2e `apps/web/e2e/interchange-aaf.spec.ts`: real editor, export to `.aaf`, read back with the core reader and
-  (when installed) pyaaf2, re-import with Replace (one undo step restores it), import of the pyaaf2 fixture with
-  placeholders.
-* **Not verified**: the files were not opened in Avid Media Composer, Premiere Pro or DaVinci Resolve (none is
-  available here). They follow the pyaaf2 layout those tools read, but host-specific behaviour (how a host
-  resolves linked media from an ImportDescriptor, how it reads a dissolve at a clip boundary, stereo as two mono
-  slots) is untested.
+* `aaf/aaf.test.ts`: цикл запису/читання CFB (сектори 512 і 4096 байтів), декодер DEFLATE у порівнянні з node zlib, побайтове представлення AUID у порівнянні з байтами, скопійованими з файлу pyaaf2, зафіксована в репозиторії тестова заготовка, створена pyaaf2 (`__fixtures__/pyaaf2-cut.aaf.gz`), яку зчитує імпортер, цикли експорт -> імпорт спільного проєкту взаємообміну на 8 частотах кадрів (кліпи, швидкість, реверс, рівні, розчинення, маркери), таймкод / drop-frame, рівень доріжки та обмеження запасів (handle clamping).
+* `aaf/aaf-pyaaf2.test.ts`: **pyaaf2 1.7.1** (незалежна реалізація AAF) зчитує експортований файл через `scripts/aaf-read.py` (композиція, частота монтажу, таймкод, слоти, назви кліпів і діапазони джерел, точка склейки переходу, коефіцієнт швидкості, підсилення, маркери, медіа-моби та локатори) і записує тестову заготовку, яку має зчитати імпортер (`scripts/aaf-make-fixture.py`). Потребує `pip install pyaaf2` і пропускається, а не запускається, без нього; спрямуйте `OPENREEL_PYAAF2_PYTHON` на Python, у якому він встановлений. Друга перевірка контейнера, `olefile`, відкрила експорт і прочитала кожен потік (разова перевірка, не в тестах).
+* e2e `apps/web/e2e/interchange-aaf.spec.ts`: реальний редактор, експорт у `.aaf`, зворотне читання базовим читачем і (коли встановлено) pyaaf2, повторний імпорт із Replace (один крок скасування відновлює стан), імпорт тестової заготовки pyaaf2 із заповнювачами.
+* **Не верифіковано**: файли не відкривалися в Avid Media Composer, Premiere Pro або DaVinci Resolve (жоден із них тут не доступний). Вони дотримуються структури pyaaf2, яку читають ці інструменти, проте специфічна поведінка хостів (як хост розв’язує прив’язані медіа з `ImportDescriptor`, як він читає розчинення на межі кліпу, стерео у вигляді двох монослотів) не протестована.
 
-## Premiere Pro project (.prproj), import only
+## Проєкт Premiere Pro (.prproj), лише імпорт
 
-File > Import timeline > Premiere project (.prproj)..., the "Timeline XML..." picker and dropping a `.prproj` on the Project panel all open the same import dialog (sequence picker, import report, offline media list), then commit one undoable `project/applyEditSnapshot` (replace or append). The parser is loaded on demand (`@openreel/core/interchange/prproj`), so it is not part of the editor's first load. There is no `.prproj` export and no agent tool.
+File > Import timeline > Premiere project (.prproj)..., засіб вибору "Timeline XML..." і перетягування `.prproj` на панель Project відкривають той самий діалог імпорту (вибір секвенції, звіт імпорту, список офлайн-медіа), після чого фіксують один скасовуваний `project/applyEditSnapshot` (заміна або додавання). Парсер завантажується на вимогу (`@openreel/core/interchange/prproj`), тому він не входить до початкового завантаження редактора. Експорту в `.prproj` та інструмента агента немає.
 
-A `.prproj` is gzip-compressed XML (`<PremiereData Version="3">`) of flat objects linked by `ObjectID`/`ObjectRef` and `ObjectUID`/`ObjectURef`. The importer walks:
+`.prproj` — це стиснутий gzip XML (`<PremiereData Version="3">`) із плоских об’єктів, пов’язаних через `ObjectID`/`ObjectRef` та `ObjectUID`/`ObjectURef`. Імпортер обходить:
 
 ```
 RootProjectItem / BinProjectItem > ProjectItemContainer > Items > Item        bins and project items
@@ -197,8 +142,8 @@ Sequence > Markers > Marker (Start, Duration, Name, Comment, Type)
 ClipTrack > TransitionItems > VideoTransitionItem
 ```
 
-Times are ticks: 254016000000 per second, parsed as BigInt so a 10 hour sequence keeps its frames (`ticksToFrames` is exact rational arithmetic, rounded to the nearest frame). A stream or track group `FrameRate` is ticks per frame. Out points beyond 2^60 (Premiere's "whole clip" sentinels) are treated as missing. Speed is `(out - in) / (end - start)` unless the item states `Speed` / `PlaybackSpeed`; `Reversed` / `PlayBackwards` or a negative speed reverse.
+Час вимірюється в тіках: 254016000000 на секунду; значення розбираються як `BigInt`, тож 10-годинна секвенція зберігає точність до кадру (`ticksToFrames` виконує точну раціональну арифметику з округленням до найближчого кадру). `FrameRate` потоку або групи доріжок — це кількість тіків на кадр. Точки виходу (out points), більші за 2^60 (маркери Premiere для «цілого кліпу»), трактуються як відсутні. Швидкість обчислюється як `(out - in) / (end - start)`, якщо елемент не задає `Speed` / `PlaybackSpeed`; `Reversed` / `PlayBackwards` або від’ємна швидкість задають реверс.
 
-What each piece becomes is listed in `docs/PREMIERE-GAPS.md` ("`.prproj` import"). The report (`importReport` on the import result) counts dropped and approximated items per clip and carries notes for what is never read.
+У що перетворюється кожна частина, перелічено в `docs/PREMIERE-GAPS.md` ("`.prproj` import"). Звіт (`importReport` у результаті імпорту) підраховує відкинуті та апроксимовані елементи для кожного кліпу й містить примітки щодо того, що ніколи не зчитується.
 
-Verification status: OpenReel's own tests with hand-authored fixtures only (`__fixtures__/main-cut.prproj`, generated by `packages/core/scripts/gen-prproj-fixture.py`; the readable XML sits next to it). A project written by Adobe Premiere Pro has NOT been opened with this importer.
+Статус верифікації: лише власні тести OpenReel із власноруч створеними тестовими заготовками (`__fixtures__/main-cut.prproj`, згенерований `packages/core/scripts/gen-prproj-fixture.py`; поруч лежить читабельний XML). Проєкт, записаний програмою Adobe Premiere Pro, НЕ відкривався цим імпортером.

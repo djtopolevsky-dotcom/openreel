@@ -149,7 +149,7 @@ export const AutomationModeSelect: React.FC<{ trackId: string; trackName: string
       />
       <select
         aria-label={t("Automation mode {trackName}", { trackName })}
-        title={MODE_TITLES[mode]}
+        title={t(MODE_TITLES[mode])}
         data-testid={`automation-mode-${trackId}`}
         value={mode}
         onChange={(event) => void useProjectStore.getState().setTrackAutomationMode(trackId, event.target.value as TrackAutomationMode)}
@@ -157,7 +157,7 @@ export const AutomationModeSelect: React.FC<{ trackId: string; trackName: string
       >
         {TRACK_AUTOMATION_MODES.map((option) => (
           <option key={option} value={option}>
-            {TRACK_AUTOMATION_MODE_LABELS[option]}
+            {t(TRACK_AUTOMATION_MODE_LABELS[option])}
           </option>
         ))}
       </select>

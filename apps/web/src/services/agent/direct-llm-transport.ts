@@ -7,7 +7,7 @@ export function validateAIEndpoint(baseUrl: string): string {
   const url = new URL(baseUrl.trim());
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
   if (url.username || url.password || url.search || url.hash || (url.protocol !== "https:" && !(local && url.protocol === "http:"))) throw new Error("Use an HTTPS base URL, or HTTP on localhost, without credentials, query parameters or fragments.");
-  url.pathname = url.pathname.replace(/\/(?:chat\/completions|messages)\/?$/, "");
+  url.pathname = url.pathname.replace(/\/(?:chat\/completions|v1\/messages|messages)\/?$/, "");
   return url.href.replace(/\/+$/, "");
 }
 export function makeDirectBYOKClient(options: DirectConnection): LLMClient {
@@ -15,11 +15,17 @@ export function makeDirectBYOKClient(options: DirectConnection): LLMClient {
   if (!options.model.trim()) throw new Error("Enter a model ID that supports tools.");
   if (options.apiKey && /[\r\n]/.test(options.apiKey)) throw new Error("Invalid API key.");
   const provider = options.provider === "anthropic" ? "anthropic" : "openai";
+  const endpointPath =
+    provider === "anthropic"
+      ? baseUrl.endsWith("/anthropic")
+        ? "/v1/messages"
+        : "/messages"
+      : "/chat/completions";
   const send = withRetry(async (body: unknown) => {
     options.signal?.throwIfAborted();
     let res: Response;
     try {
-      res = await fetch(`${baseUrl}${provider === "anthropic" ? "/messages" : "/chat/completions"}`, { method: "POST", redirect: "error", credentials: "omit", headers: { "Content-Type": "application/json", ...(provider === "anthropic" ? { "x-api-key": options.apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" } : options.apiKey ? { Authorization: `Bearer ${options.apiKey}` } : {}) }, body: JSON.stringify(body), signal: options.signal });
+      res = await fetch(`${baseUrl}${endpointPath}`, { method: "POST", redirect: "error", credentials: "omit", headers: { "Content-Type": "application/json", ...(provider === "anthropic" ? { "x-api-key": options.apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" } : options.apiKey ? { Authorization: `Bearer ${options.apiKey}` } : {}) }, body: JSON.stringify(body), signal: options.signal });
     } catch (error) {
       if (options.signal?.aborted) throw error;
       if (isOllamaEndpoint(baseUrl)) throw new Error(OLLAMA_ORIGINS_HINT);
