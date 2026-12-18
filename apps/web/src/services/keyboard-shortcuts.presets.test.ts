@@ -13,7 +13,7 @@ beforeEach(() => {
 });
 
 describe("preset diff", () => {
-  it("OpenReel default changes nothing", () => {
+  it("YAROVISION Reels default changes nothing", () => {
     const diff = keyboardShortcuts.presetDiff("openreel");
     expect(diff?.count).toBe(0);
     expect(diff?.searchPaletteMoved).toBe(false);

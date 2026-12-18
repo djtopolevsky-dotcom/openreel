@@ -305,7 +305,7 @@ describe("nested sequence at another frame rate (hand-built, both formats)", () 
 });
 
 describe("foreign and defective nested sequences", () => {
-  it("imports a hand-written OTIO Stack with no source_range and no OpenReel metadata", () => {
+  it("imports a hand-written OTIO Stack with no source_range and no YAROVISION Reels metadata", () => {
     const rt = (value: number, rate: number) => ({ OTIO_SCHEMA: "RationalTime.1", value, rate });
     const tr = (start: number, dur: number, rate: number) => ({ OTIO_SCHEMA: "TimeRange.1", start_time: rt(start, rate), duration: rt(dur, rate) });
     const clipJson = {

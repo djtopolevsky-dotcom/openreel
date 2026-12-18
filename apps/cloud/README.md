@@ -1,6 +1,6 @@
-# OpenReel Cloud API
+# YAROVISION Reels Cloud API
 
-Cloudflare Worker API for OpenReel template storage and sharing.
+Cloudflare Worker API for YAROVISION Reels template storage and sharing.
 
 ## Features
 
@@ -34,7 +34,7 @@ Get API information and available endpoints.
 **Response:**
 ```json
 {
-  "name": "OpenReel Cloud API",
+  "name": "YAROVISION Reels Cloud API",
   "version": "1.0.0",
   "endpoints": {
     "templates": {
@@ -179,4 +179,4 @@ Set in `wrangler.jsonc`:
 - Built-in templates (IDs starting with `builtin-`) cannot be deleted
 - Template IDs must be unique
 - All uploads are validated for required fields (id, name, timeline)
-- CORS is restricted to OpenReel domains only
+- CORS is restricted to YAROVISION Reels domains only

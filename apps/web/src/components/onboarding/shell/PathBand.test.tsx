@@ -103,7 +103,7 @@ describe("PathBand", () => {
     fireEvent.click(tile);
     expect(tile).toHaveAttribute("aria-expanded", "true");
     expect(await screen.findByTestId("onboarding-pro-row")).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole("radio", { name: "OpenReel keys" })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("radio", { name: "YAROVISION Reels keys" })).toHaveFocus());
   });
 
   it("is a roving-focus group: one tab stop, arrows move, Home/End jump", () => {

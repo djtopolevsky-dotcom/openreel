@@ -211,7 +211,7 @@ export function writeDng(o: DngWriteOptions): Uint8Array<ArrayBuffer> {
   }
   add(50706, 1, [1, 4, 0, 0]);
   add(50707, 1, [1, 1, 0, 0]);
-  add(50708, 2, `${o.make ?? "OpenReel"} ${o.model ?? "Synthetic"}`);
+  add(50708, 2, `${o.make ?? "YAROVISION Reels"} ${o.model ?? "Synthetic"}`);
   if (o.frameRate) add(51044, 10, fraction(o.frameRate));
   const black = o.blackLevel ?? 0;
   if (typeof black === "number") add(50714, 3, [black]);

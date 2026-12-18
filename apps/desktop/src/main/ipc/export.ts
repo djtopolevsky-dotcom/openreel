@@ -300,7 +300,7 @@ export function resolveExportArgs(
   if (broadcastEncoder && !usable.includes(broadcastEncoder)) {
     throw new Error(
       broadcastEncoder === "libx264"
-        ? "This ffmpeg build has no libx264 encoder, which AVC-Intra 100 needs. The shipped OpenReel ffmpeg includes it; a custom OPENREEL_FFMPEG_PATH build must be GPL with libx264."
+        ? "This ffmpeg build has no libx264 encoder, which AVC-Intra 100 needs. The shipped YAROVISION Reels ffmpeg includes it; a custom OPENREEL_FFMPEG_PATH build must be GPL with libx264."
         : "This ffmpeg build has no mpeg2video encoder, which XDCAM HD422 needs.",
     );
   }
@@ -689,7 +689,7 @@ function handleJobError(jobId: string, entry: JobEntry, failed: ExportJob, msg: 
   }
   const message = hardwareFailure
     ? entry.strictHardware
-      ? `${msg}\nThe hardware encoder ${encoder} failed on this system. Hardware was chosen explicitly, so OpenReel did not switch to software. Choose Auto or Software and export again.`
+      ? `${msg}\nThe hardware encoder ${encoder} failed on this system. Hardware was chosen explicitly, so YAROVISION Reels did not switch to software. Choose Auto or Software and export again.`
       : hardwareFailureMessage(encoder, msg)
     : msg;
   entry.port.postMessage({ type: "error", message });

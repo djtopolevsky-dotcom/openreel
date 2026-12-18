@@ -326,7 +326,7 @@ export function parseEffectPresets(
   } else if (isRecord(data) && Array.isArray(data.effects)) {
     rawPresets = [data];
   } else {
-    return { ok: false, error: "Not an OpenReel effect preset file" };
+    return { ok: false, error: "Not an YAROVISION Reels effect preset file" };
   }
   if (rawPresets.length === 0) return { ok: false, error: "Preset file is empty" };
   const presets: EffectPreset[] = [];

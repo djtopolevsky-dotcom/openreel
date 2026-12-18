@@ -73,7 +73,7 @@ Float (scene-linear BT.2020, half float на GPU, Float32 в еталоні на
 Модульні тести: `packages/core/src/color/*.test.ts`, `apps/desktop/test/color-output-args.test.ts`, `hdr-export-integration.test.ts`. E2E для Electron: `pnpm --filter @openreel/desktop test:hdr-e2e` під блокуванням важких прогонів (статус див. у known-limitations).
 
 ## Вхід Camera RAW
-Статичні зображення Camera RAW (DNG) проявляються в OpenReel (`packages/core/src/raw/`, див. `docs/raw.md`) у 8-бітне sRGB-кодоване зображення в основних кольорах вихідного колірного простору RAW для цього елемента (sRGB/Rec.709, Display P3 або Rec.2020). `inputSpaceForItem` повертає цей простір для елементів RAW незалежно від шляху декодування, тому вхідне перетворення вище конвертує P3 / Rec.2020 RAW у робоче зображення під час попереднього перегляду та експорту; вивід у sRGB не потребує перетворення. Проявлення в scene-linear Float32 (`developRawLinear`) ще не подається в робочий режим HDR Rec.2020.
+Статичні зображення Camera RAW (DNG) проявляються в YAROVISION Reels (`packages/core/src/raw/`, див. `docs/raw.md`) у 8-бітне sRGB-кодоване зображення в основних кольорах вихідного колірного простору RAW для цього елемента (sRGB/Rec.709, Display P3 або Rec.2020). `inputSpaceForItem` повертає цей простір для елементів RAW незалежно від шляху декодування, тому вхідне перетворення вище конвертує P3 / Rec.2020 RAW у робоче зображення під час попереднього перегляду та експорту; вивід у sRGB не потребує перетворення. Проявлення в scene-linear Float32 (`developRawLinear`) ще не подається в робочий режим HDR Rec.2020.
 
 ## Керування кольором ACES (налаштування проєкту)
 

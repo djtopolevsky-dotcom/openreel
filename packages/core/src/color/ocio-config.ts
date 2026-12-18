@@ -3,7 +3,7 @@ import { FOOTAGE_COLOR_PRESETS, isFootageColorPreset, type FootageColorPreset } 
 /**
  * OCIO configuration import, deliberately partial.
  *
- * OpenReel does not embed OpenColorIO. What it can do honestly is read an `.ocio` file's colour space list and tell the
+ * YAROVISION Reels does not embed OpenColorIO. What it can do honestly is read an `.ocio` file's colour space list and tell the
  * user which of those spaces are the same thing as one of the built-in analytic Interpret Footage presets (sRGB,
  * Rec.709, linear Rec.709 / Rec.2020 / P3, ACEScg, ACES2065-1, ACEScct and the camera log curves), and which are not.
  * Choosing a supported OCIO colour space applies the matching preset; it does not run the config's own transforms.

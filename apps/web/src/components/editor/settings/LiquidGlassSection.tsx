@@ -117,7 +117,7 @@ export function LiquidGlassSection() {
               className="relative flex h-20 items-center justify-center overflow-hidden rounded-lg border border-border"
               style={{
                 background:
-                  "radial-gradient(circle at 20% 30%, #10b981, transparent 55%), radial-gradient(circle at 80% 70%, #6366f1, transparent 55%), linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f766e 100%)",
+                  "radial-gradient(circle at 20% 30%, #C6BFBB, transparent 55%), radial-gradient(circle at 80% 70%, #928477, transparent 55%), linear-gradient(135deg, #061417 0%, #012C3C 55%, #285669 100%)",
               }}
             >
               <LiquidSurface
@@ -128,7 +128,7 @@ export function LiquidGlassSection() {
                 data-testid="liquid-glass-preview"
                 className="px-4 py-2 text-xs font-medium text-fg shadow-md"
               >
-                <span>{t("OpenReel · Liquid Glass")}</span>
+                <span>{t("YV Reels · Liquid Glass")}</span>
               </LiquidSurface>
             </div>
           </div>

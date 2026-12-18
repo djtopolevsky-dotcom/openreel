@@ -187,7 +187,7 @@ describe("placeOutput", () => {
     await expect(fs.stat(path.join(outside, "x.mp4"))).rejects.toThrow();
   });
 
-  it("refuses a source that is not an OpenReel temp export", async () => {
+  it("refuses a source that is not an YAROVISION Reels temp export", async () => {
     const stray = await makeTemp("passwords.txt");
     expect(await placeOutput({ from: stray, to: path.join(root, "x.txt") }, [root], temp)).toMatchObject({ ok: false, code: "INVALID_PARAMS" });
     const elsewhere = path.join(outside, "openreel-export-9.mp4");

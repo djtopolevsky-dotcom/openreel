@@ -9,10 +9,10 @@
   },
   "homepage": "https://open-reel.niiyeboah1996.workers.dev/",
   "author": {
-    "name": "OpenReel",
+    "name": "YAROVISION Reels",
     "email": "support@openreel.video"
   },
-  "description": "OpenReel — open-source professional video editor",
+  "description": "YAROVISION Reels — open-source professional video editor",
   "scripts": {
     "build:main": "node scripts/prepare-aurora-native.mjs && node scripts/build-plughost.mjs && node scripts/build-vst3host.mjs && tsup",
     "build:plughost": "node scripts/build-plughost.mjs",

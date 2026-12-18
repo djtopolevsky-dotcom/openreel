@@ -151,7 +151,7 @@ export async function resolveRackStems<P extends ProjectLike>(project: P, deps: 
       continue;
     }
     if (!deps.hasHost) {
-      out.set(target.id, bypassAll(target.kind, target.id, seconds, steps, "plugin hosting needs the OpenReel desktop app"));
+      out.set(target.id, bypassAll(target.kind, target.id, seconds, steps, "plugin hosting needs the YAROVISION Reels desktop app"));
       continue;
     }
     const stemProject = target.kind === "track" ? buildTrackStemProject(project, target.id, true) : target.kind === "master" ? buildMasterStemProject(project) : buildBusStemProject(project, target.id, deps.audibility);

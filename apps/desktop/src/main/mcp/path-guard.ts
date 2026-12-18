@@ -61,7 +61,7 @@ function outside(p: string): Rejection {
   return reject(
     p,
     "OUTSIDE_ALLOWED_ROOTS",
-    "That path is outside the folders agents may access. Add its folder in OpenReel Settings > MCP > Allowed folders, or move the file into one of them.",
+    "That path is outside the folders agents may access. Add its folder in YAROVISION Reels Settings > MCP > Allowed folders, or move the file into one of them.",
   );
 }
 

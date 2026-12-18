@@ -7,7 +7,7 @@
 - **Date:** 2026-06-18
 - **Status:** Design (architecture approved; pending spec review)
 - **Surfaces:** Web app (`apps/web`), Desktop app (`apps/desktop`), shared core (`packages/core`), cloud (`apps/cloud`)
-- **Goal:** Let users edit their OpenReel projects by chatting with an AI agent of their choice (BYOK). Built-in chat on web and desktop; desktop additionally exposes an MCP server so external agents (Claude Desktop, Cursor, Cline, …) can drive the editor; a headless/cloud agent can edit projects with no app open. The agent has near-unlimited reach over the editing surface — everything a professional editor can do.
+- **Goal:** Let users edit their YAROVISION Reels projects by chatting with an AI agent of their choice (BYOK). Built-in chat on web and desktop; desktop additionally exposes an MCP server so external agents (Claude Desktop, Cursor, Cline, …) can drive the editor; a headless/cloud agent can edit projects with no app open. The agent has near-unlimited reach over the editing surface — everything a professional editor can do.
 
 ## Resolved decisions (driving this design)
 1. **Surfaces:** built-in BYOK chat on web + desktop (one chat UI; desktop reuses the web app) **plus** a desktop MCP server (stdio **and** HTTP) for external agents.
@@ -22,7 +22,7 @@
 
 ## 1. Summary
 
-OpenReel already implements the entire video-editing surface — ~140 store methods plus a typed, namespaced, serializable, **undoable** JSON action system (`packages/core/src/actions/`). Four capability families (video effects, color grading, transitions, core subtitles) already prove the target pattern: **data is the source of truth → edits flow through actions → the engine is a stateless renderer.** No new editing capability is required for the agent itself.
+YAROVISION Reels already implements the entire video-editing surface — ~140 store methods plus a typed, namespaced, serializable, **undoable** JSON action system (`packages/core/src/actions/`). Four capability families (video effects, color grading, transitions, core subtitles) already prove the target pattern: **data is the source of truth → edits flow through actions → the engine is a stateless renderer.** No new editing capability is required for the agent itself.
 
 However, a verified readiness audit (8 auditors + 4 adversarial verifiers) found the app is **not yet plug-and-play**. Three classes of problem would make an agent silently lose edits, desync history, or read wrong state:
 - **Unsound read path:** text/shape/SVG/sticker clips are authoritative in engine memory (`TitleEngine.textClips`, `GraphicsEngine.*Clips` Maps), not in `project`. `store.project` returns stale data; naive save drops overlays.

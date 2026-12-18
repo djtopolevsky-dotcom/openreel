@@ -12,7 +12,7 @@ interface RpcMessage {
 
 type RpcPoster = (message: RpcMessage) => Promise<unknown>;
 
-export const NOT_RUNNING_MESSAGE = "OpenReel isn't running. Start the app and retry.";
+export const NOT_RUNNING_MESSAGE = "YAROVISION Reels isn't running. Start the app and retry.";
 
 /** Carries the HTTP status so the retry layer can tell a stale token from a real failure. */
 export class HttpStatusError extends Error {
@@ -166,7 +166,7 @@ export function createRetryingPoster(deps: RetryingPosterDeps): RpcPoster {
           cached = null;
           const detail = retryError instanceof Error ? retryError.message : String(retryError);
           throw new Error(
-            `${NOT_RUNNING_MESSAGE} Could not reach the OpenReel server at ${fresh.url} (${detail}).`,
+            `${NOT_RUNNING_MESSAGE} Could not reach the YAROVISION Reels server at ${fresh.url} (${detail}).`,
           );
         }
         throw retryError;
@@ -242,11 +242,11 @@ export async function runDoctor(deps: DoctorDeps): Promise<DoctorReport> {
     endpoint = deps.readEndpoint();
   } catch (error) {
     if (error instanceof EndpointMissingError) {
-      return fail(`No endpoint file at ${deps.endpointFile}`, "Start the OpenReel desktop app, then run --doctor again.");
+      return fail(`No endpoint file at ${deps.endpointFile}`, "Start the YAROVISION Reels desktop app, then run --doctor again.");
     }
     return fail(
       `Endpoint file is unreadable: ${error instanceof Error ? error.message : String(error)}`,
-      "Quit and relaunch OpenReel to rewrite it.",
+      "Quit and relaunch YAROVISION Reels to rewrite it.",
     );
   }
   pass(`Endpoint file ${deps.endpointFile}`);
@@ -263,20 +263,20 @@ export async function runDoctor(deps: DoctorDeps): Promise<DoctorReport> {
       },
     })) as { result?: { protocolVersion?: string; serverInfo?: { version?: string } } } | null;
     const result = response?.result;
-    if (!result) return fail("Server answered initialize with no result", "Relaunch OpenReel.");
+    if (!result) return fail("Server answered initialize with no result", "Relaunch YAROVISION Reels.");
     pass(`initialize OK (protocol ${result.protocolVersion ?? "?"}, app ${result.serverInfo?.version ?? "?"})`);
   } catch (error) {
     if (error instanceof HttpStatusError && error.status === 401) {
-      return fail("Server rejected the token (HTTP 401)", "Relaunch OpenReel, or rotate the token in Settings > MCP.");
+      return fail("Server rejected the token (HTTP 401)", "Relaunch YAROVISION Reels, or rotate the token in Settings > MCP.");
     }
     const code = (error as NodeJS.ErrnoException).code;
     if (code === "ECONNREFUSED") {
       return fail(
         `Nothing is listening at ${endpoint.url}`,
-        "The endpoint file is stale. Start OpenReel (it rewrites the file on launch).",
+        "The endpoint file is stale. Start YAROVISION Reels (it rewrites the file on launch).",
       );
     }
-    return fail(`Could not reach the server: ${error instanceof Error ? error.message : String(error)}`, "Relaunch OpenReel.");
+    return fail(`Could not reach the server: ${error instanceof Error ? error.message : String(error)}`, "Relaunch YAROVISION Reels.");
   }
 
   try {
@@ -294,7 +294,7 @@ export async function runDoctor(deps: DoctorDeps): Promise<DoctorReport> {
   } catch (error) {
     return fail(
       `tools/list failed: ${error instanceof Error ? error.message : String(error)}`,
-      "Wait for OpenReel to finish starting, then run --doctor again.",
+      "Wait for YAROVISION Reels to finish starting, then run --doctor again.",
     );
   }
   return { ok: true, lines };

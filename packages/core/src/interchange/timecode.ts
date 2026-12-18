@@ -1,6 +1,6 @@
 /**
  * Frame-accurate SMPTE timecode for timeline interchange. Frames are integer
- * counts of the sequence rate; seconds are only used at the OpenReel boundary.
+ * counts of the sequence rate; seconds are only used at the YAROVISION Reels boundary.
  * Supports 23.976, 24, 25, 29.97 (NDF + DF), 30, 50, 59.94 (NDF + DF) and 60,
  * plus any other integer rate as non-drop.
  */

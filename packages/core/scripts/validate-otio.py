@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Validate OpenReel's OTIO output against the reference `opentimelineio` library.
+Validate YAROVISION Reels's OTIO output against the reference `opentimelineio` library.
 
 Setup (once, anywhere outside the repo):
     python3 -m venv /path/to/otio-venv && /path/to/otio-venv/bin/pip install opentimelineio
@@ -11,7 +11,7 @@ Dump the files the round-trip tests export, then validate them:
 
 For every .otio file it checks that the reference reader loads it and a write/read cycle is
 lossless, that tracks lay out gap-free by item duration, that nested Stacks (nested sequences)
-carry Tracks and a source_range, and that retimes are what the OpenReel metadata says:
+carry Tracks and a source_range, and that retimes are what the YAROVISION Reels metadata says:
 the LinearTimeWarp time_scalar equals speed (negative when reversed), and the media a clip consumes
 (source_range duration * |time_scalar|) ends at the exact out point stored in metadata.openreel.outFrames.
 It also prints what the reference computes for retimed items (OTIO core does not feed time effects into

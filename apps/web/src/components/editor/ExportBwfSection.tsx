@@ -48,7 +48,7 @@ export const ExportBwfSection: React.FC<ExportBwfSectionProps> = ({ onExport }) 
             data-testid="export-bwf-originator"
             className="h-8 text-xs"
             maxLength={32}
-            placeholder={t("OpenReel")}
+            placeholder={t("YV Reels")}
             value={prefs.originator}
             onChange={(e) => update({ originator: e.target.value })}
           />

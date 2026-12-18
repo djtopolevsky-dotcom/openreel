@@ -66,7 +66,7 @@ function createWorkerWindow(sessionId: string, role: "video" | "audio"): Browser
     show: false,
     width: 1280,
     height: 720,
-    title: `OpenReel export worker (${role})`,
+    title: `YAROVISION Reels export worker (${role})`,
     backgroundColor: "#000000",
     webPreferences: {
       preload: path.join(__dirname, "../preload/index.js"),

@@ -14,7 +14,7 @@ interface LessonHubProps {
 const STATE_LABEL = { done: "Done", skipped: "Skipped", todo: "To do" } as const;
 
 /**
- * The Lesson Hub (spec 2.5): every lesson with a tick, resumable from Help > Learn OpenReel. Rows are real
+ * The Lesson Hub (spec 2.5): every lesson with a tick, resumable from Help > Learn YAROVISION Reels. Rows are real
  * buttons, so the whole list is keyboard reachable; nothing here depends on a lesson run being active.
  */
 export function LessonHub({ onLaunch, onStartOver }: LessonHubProps): JSX.Element {
@@ -29,7 +29,7 @@ export function LessonHub({ onLaunch, onStartOver }: LessonHubProps): JSX.Elemen
     <div>
       <div className="mb-5">
         <h1 id="learn-sheet-title" className="text-xl font-semibold tracking-tight text-fg">
-          {t("Learn OpenReel")}
+          {t("Learn YAROVISION Reels")}
         </h1>
         <p className="mt-1 text-sm text-fg-2">
           <span className="tabular-nums">

@@ -57,7 +57,7 @@ export async function importMediaFromPaths(host: ImportHost, options: ImportMedi
   const wantsCopy = options.copyToProject === true || options.ingestPreset === "copy";
   const wantsProxies = options.createProxies === true || options.ingestPreset === "proxies";
   if (wantsCopy && !host.proxies?.desktop) {
-    throw new HostFileError("UNSUPPORTED", "Copy to project is available on the desktop app only.", "Drop copyToProject / ingestPreset copy, or run OpenReel desktop.");
+    throw new HostFileError("UNSUPPORTED", "Copy to project is available on the desktop app only.", "Drop copyToProject / ingestPreset copy, or run YAROVISION Reels desktop.");
   }
   const binId = options.bin ? resolveBinId(useProjectStore.getState().project, options.bin) : undefined;
 
@@ -88,7 +88,7 @@ export async function importMediaFromPaths(host: ImportHost, options: ImportMedi
     }
     const result = await useProjectStore.getState().importMedia(file);
     if (!result.success || !result.actionId) {
-      skipped.push({ path: entry.path, code: "UNSUPPORTED_TYPE", message: result.error?.message ?? "OpenReel could not decode this file." });
+      skipped.push({ path: entry.path, code: "UNSUPPORTED_TYPE", message: result.error?.message ?? "YAROVISION Reels could not decode this file." });
       continue;
     }
     const mediaId = result.actionId;
@@ -176,7 +176,7 @@ export async function openProjectFileByPath(path: string): Promise<ProjectFileRe
   }
   const target = await resolveOne(access, path, "read");
   const bridge = window.openreel?.fs;
-  if (!bridge) throw new HostFileError("UNSUPPORTED", "File access is only available in the OpenReel desktop app.");
+  if (!bridge) throw new HostFileError("UNSUPPORTED", "File access is only available in the YAROVISION Reels desktop app.");
   let content: string;
   try {
     content = await bridge.readFile(target.realPath);
@@ -187,7 +187,7 @@ export async function openProjectFileByPath(path: string): Promise<ProjectFileRe
   try {
     project = await projectManager.parseProjectContent(content);
   } catch (error) {
-    throw new HostFileError("UNSUPPORTED_TYPE", error instanceof Error ? error.message : "Not a valid project file.", "Pass a project file saved by OpenReel (.oreel).");
+    throw new HostFileError("UNSUPPORTED_TYPE", error instanceof Error ? error.message : "Not a valid project file.", "Pass a project file saved by YAROVISION Reels (.oreel).");
   }
   await projectManager.ensureInitialized().catch(() => undefined);
   await activateOpenedProject({ project, fileHandle: { kind: "native", path: target.realPath } });
@@ -216,6 +216,6 @@ export async function saveProjectToFile(path: string, options: { overwrite: bool
     const bytes = new TextEncoder().encode(JSON.stringify(snapshot, null, 2)).byteLength;
     return toProjectFileRef(snapshot, target.path, bytes);
   } catch (error) {
-    throw new HostFileError("UNREADABLE", error instanceof Error ? error.message : "Could not write the project file.", "Check the folder is writable and the file is not open in another OpenReel window.");
+    throw new HostFileError("UNREADABLE", error instanceof Error ? error.message : "Could not write the project file.", "Check the folder is writable and the file is not open in another YAROVISION Reels window.");
   }
 }

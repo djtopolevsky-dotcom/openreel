@@ -58,7 +58,7 @@ describe("ingestIntoOpenProject", () => {
   });
 
   it("fails with the editor's reason when the import is refused", async () => {
-    const c = caller((name) => (name === "list_bins" ? { ok: true, data: { bins: [{ id: "b", name: "Cards" }] } } : { ok: false, error: { code: "UNSUPPORTED_TYPE", message: "OpenReel could not decode this file." } }));
+    const c = caller((name) => (name === "list_bins" ? { ok: true, data: { bins: [{ id: "b", name: "Cards" }] } } : { ok: false, error: { code: "UNSUPPORTED_TYPE", message: "YAROVISION Reels could not decode this file." } }));
     await expect(ingestIntoOpenProject(c, { folder: folder(), file, signal })).rejects.toThrow("could not decode");
   });
 });

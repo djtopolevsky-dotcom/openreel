@@ -525,7 +525,7 @@ export function validateGraphicTemplate(input: unknown): GraphicValidation {
     return { ok: false, errors: ["schemaVersion: must be a positive integer"] };
   }
   if (version > GRAPHIC_TEMPLATE_SCHEMA_VERSION) {
-    return { ok: false, errors: [`schemaVersion: ${version} is newer than this version of OpenReel supports (${GRAPHIC_TEMPLATE_SCHEMA_VERSION}). Update OpenReel to open it.`] };
+    return { ok: false, errors: [`schemaVersion: ${version} is newer than this version of YAROVISION Reels supports (${GRAPHIC_TEMPLATE_SCHEMA_VERSION}). Update YAROVISION Reels to open it.`] };
   }
   if (!Array.isArray(input.layers) || input.layers.length === 0) return { ok: false, errors: ["layers: needs at least one layer"] };
   if (input.layers.length > GRAPHIC_LIMITS.maxLayers) return { ok: false, errors: [`layers: more than ${GRAPHIC_LIMITS.maxLayers} layers`] };

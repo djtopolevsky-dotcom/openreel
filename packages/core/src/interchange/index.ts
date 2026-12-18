@@ -139,7 +139,7 @@ const FCPXML_MULTICAM_NOTE =
   "Multicam cuts are written as multicam clips (mc-clip) over a multicam resource holding every synchronised angle; Final Cut re-creates the angles and the active angle of each cut. Angle audio routing beyond video / video+audio is not carried.";
 
 const XMEML_MULTICAM_NOTE =
-  "Multicam cuts are written as ordinary clips of the active angle plus a multiclip element listing every synchronised angle (offsets and the active angle). Premiere Pro and Resolve play the active angle; OpenReel rebuilds the multicam source on import. The multiclip layout follows Final Cut Pro 7's, with an extra exact-offset field, and was not verified in Premiere Pro.";
+  "Multicam cuts are written as ordinary clips of the active angle plus a multiclip element listing every synchronised angle (offsets and the active angle). Premiere Pro and Resolve play the active angle; YAROVISION Reels rebuilds the multicam source on import. The multiclip layout follows Final Cut Pro 7's, with an extra exact-offset field, and was not verified in Premiere Pro.";
 
 const hasMulticam = (seq: Sequence): boolean =>
   (seq.multicam?.length ?? 0) > 0 || seq.tracks.some((t) => t.clips.some((c) => c.nested && hasMulticam(c.nested)));

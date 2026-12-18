@@ -114,7 +114,7 @@ async function pickProject(event: IpcMainInvokeEvent): Promise<string | null> {
   const owner = dialogOwner(event);
   const options: OpenDialogOptions = {
     title: nativeT("Open project"),
-    filters: [{ name: "OpenReel Project", extensions: ["oreel", "json"] }],
+    filters: [{ name: "YAROVISION Reels Project", extensions: ["oreel", "json"] }],
     properties: ["openFile"],
   };
   const res = await withNativeDialog(() => (owner ? dialog.showOpenDialog(owner, options) : dialog.showOpenDialog(options)));

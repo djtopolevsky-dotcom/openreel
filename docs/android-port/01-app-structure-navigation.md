@@ -1,7 +1,7 @@
-# OpenReel Video — Android Port Spec
+# YAROVISION Reels — Android Port Spec
 ## Part 01: App Structure, Navigation, and Top-Level Screens
 
-This document describes the iOS SwiftUI implementation of OpenReel Video's app shell, navigation graph, theme, and the screens the user sees before entering the editor. The Android team should rebuild these 1:1 in Kotlin (Jetpack Compose recommended).
+This document describes the iOS SwiftUI implementation of YAROVISION Reels's app shell, navigation graph, theme, and the screens the user sees before entering the editor. The Android team should rebuild these 1:1 in Kotlin (Jetpack Compose recommended).
 
 ---
 
@@ -41,7 +41,7 @@ Openreel_VideoApp (Scene)
 
 Modals / overlays presented on top of RootView regardless of the current branch:
   • Sheet:  NewProjectSheet  (presentationDetents = .fraction(0.5), drag indicator visible)
-  • Alert:  "OpenReel" alert with appState.importErrorMessage (OK / cancel role)
+  • Alert:  "YAROVISION Reels" alert with appState.importErrorMessage (OK / cancel role)
   • Confirmation dialog: project deletion (shown from ProjectsView)
 ```
 
@@ -207,7 +207,7 @@ Android: `Modifier.shadow(elevation, shape, ambientColor, spotColor)` — match 
 - **Side effects**:
   - `.task { await appState.bootstrap() }` runs once when the view appears.
   - `.sheet(isPresented:)` shows `NewProjectSheet` with `.presentationDetents([.fraction(0.5)])` and `.presentationDragIndicator(.visible)`. Bound to `appState.isShowingNewProjectSheet`; setting it false calls `appState.dismissNewProjectSheet()`.
-  - `.alert("OpenReel", isPresented:)` shows the global error. The presence of `appState.importErrorMessage` is converted to a `Bool` binding. Body has a single OK (`.cancel` role) button which calls `appState.dismissError()`. The message body is `appState.importErrorMessage ?? ""`.
+  - `.alert("YAROVISION Reels", isPresented:)` shows the global error. The presence of `appState.importErrorMessage` is converted to a `Bool` binding. Body has a single OK (`.cancel` role) button which calls `appState.dismissError()`. The message body is `appState.importErrorMessage ?? ""`.
 - **Edge cases**:
   - If `bootstrap()` is fast, the loading screen may not render at all.
   - If `hasCompletedOnboarding` flips back to false (e.g., logout/reset), the user is re-onboarded immediately.
@@ -246,7 +246,7 @@ Android: `Modifier.shadow(elevation, shape, ambientColor, spotColor)` — match 
 1. **Top bar** (horizontal padding 22, top padding = `max(safeAreaInsets.top, 12)`):
    - `Image("AppLogo")` 28×28, fit aspect.
    - 8pt gap.
-   - `Text("OpenReel")` 17pt bold rounded, `textPrimary`.
+   - `Text("YAROVISION Reels")` 17pt bold rounded, `textPrimary`.
    - `Spacer`.
    - `Button("Skip")` 14pt bold rounded, `textSecondary`. Calls `completeOnboarding()`.
 2. **`TabView`** (page style, no index indicator) containing 3 `OnboardingPageContent` views, each padded `.horizontal, 22`. Page transitions use `.spring(response: 0.42, dampingFraction: 0.86)`.
@@ -326,7 +326,7 @@ Each section's outer padding is given in parentheses.
 1. **Header** `homeHeader` (`.padding(.horizontal, 20).padding(.top, 12)`):
    - `HStack(spacing: 10)`:
      - `Image("AppLogo")` 26×26, fit aspect.
-     - `Text("OpenReel")` 20pt bold rounded, `textPrimary`.
+     - `Text("YAROVISION Reels")` 20pt bold rounded, `textPrimary`.
      - `Spacer`.
      - **Plus button**: 32×32 circle, `accent` background, white `plus` SF symbol 14pt bold. Calls `appState.presentNewProjectSheet()`.
 

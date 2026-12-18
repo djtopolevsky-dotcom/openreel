@@ -77,7 +77,7 @@ export function negotiateProtocolVersion(requested: unknown): string {
 }
 
 export const MCP_INSTRUCTIONS = [
-  "OpenReel is a desktop video editor. You can drive it with no visible window; the app does not need to be open in front of the user.",
+  "YAROVISION Reels is a desktop video editor. You can drive it with no visible window; the app does not need to be open in front of the user.",
   "",
   "Typical workflow:",
   "1. Call get_app_state to see whether a project is open and which paths you may touch.",
@@ -97,7 +97,7 @@ export const MCP_INSTRUCTIONS = [
 /** Default fix suggestions per error code, used when a tool did not supply a `hint`. */
 export const MCP_ERROR_HINTS: Readonly<Record<string, string>> = {
   NO_PROJECT: "Call create_project or open_project_file first, then retry.",
-  NO_WINDOW: "OpenReel could not start its editor surface. Restart the OpenReel app and retry.",
+  NO_WINDOW: "YAROVISION Reels could not start its editor surface. Restart the YAROVISION Reels app and retry.",
   NOT_FOUND: "Check the id or path with a list_* tool or get_app_state, then retry.",
   OUTSIDE_ALLOWED_ROOTS: "Use a path inside the allowed folders (see get_app_state), or ask the user to add the folder in Settings > MCP.",
   UNSUPPORTED_TYPE: "Use a supported media type. See get_capabilities for accepted formats.",
@@ -108,8 +108,8 @@ export const MCP_ERROR_HINTS: Readonly<Record<string, string>> = {
   CONFIRMATION_REQUIRED: "Ask the user to enable 'Allow agents to delete and export without asking' in Settings > MCP.",
   TOOL_ERROR: "Check the arguments with get_capabilities and the project state with get_editor_state, then retry.",
   RENDERER_ERROR: "The editor reported an error while running the tool. Read the message, check the project state with get_editor_state, then retry once.",
-  UNAVAILABLE: "OpenReel is shutting down or restarting. Wait a few seconds and retry.",
-  INTERNAL_ERROR: "Retry once. If it persists, call get_app_state and restart OpenReel.",
+  UNAVAILABLE: "YAROVISION Reels is shutting down or restarting. Wait a few seconds and retry.",
+  INTERNAL_ERROR: "Retry once. If it persists, call get_app_state and restart YAROVISION Reels.",
 };
 
 function defaultHint(code: string): string | undefined {

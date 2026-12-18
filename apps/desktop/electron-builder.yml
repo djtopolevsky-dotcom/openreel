@@ -1,7 +1,7 @@
 appId: video.openreel.desktop
-productName: OpenReel
+productName: YAROVISION Reels
 # Predictable, space-free, arch-suffixed names → clean R2 URLs + a simple
-# manifest (e.g. OpenReel-1.2.3-arm64.dmg, OpenReel-1.2.3-x64.exe).
+# manifest (e.g. YAROVISION Reels-1.2.3-arm64.dmg, YAROVISION Reels-1.2.3-x64.exe).
 artifactName: ${productName}-${version}-${arch}.${ext}
 asar: true
 # The MCP stdio shim must be a real on-disk file so external clients (Claude
@@ -52,15 +52,15 @@ extraResources:
     to: LICENSES
     filter:
       - "**/*"
-# File associations: OpenReel projects (.oreel) and the caption formats the editor imports. macOS gets
+# File associations: YAROVISION Reels projects (.oreel) and the caption formats the editor imports. macOS gets
 # CFBundleDocumentTypes (rank Alternate for captions: never take .srt over from the user's other apps) and an
 # exported type for .oreel; NSIS registers the extensions; Linux gets a MimeType in the desktop entry and the
 # shared-mime-info rules electron-builder generates. The list is generated from src/shared/file-associations.ts
 # and checked against it by test/file-associations.test.ts.
 fileAssociations:
   - ext: oreel
-    name: OpenReel Project
-    description: OpenReel project
+    name: YAROVISION Reels Project
+    description: YAROVISION Reels project
     role: Editor
     rank: Owner
     mimeType: application/vnd.openreel.project+json
@@ -117,11 +117,11 @@ mac:
   hardenedRuntime: true
   # Without these the hardened runtime blocks the microphone silently (voice-over, webcam recording).
   extendInfo:
-    NSMicrophoneUsageDescription: OpenReel uses the microphone to record voice-overs and narration into your project.
-    NSCameraUsageDescription: OpenReel uses the camera to record webcam clips into your project.
+    NSMicrophoneUsageDescription: YAROVISION Reels uses the microphone to record voice-overs and narration into your project.
+    NSCameraUsageDescription: YAROVISION Reels uses the camera to record webcam clips into your project.
     UTExportedTypeDeclarations:
       - UTTypeIdentifier: video.openreel.project
-        UTTypeDescription: OpenReel project
+        UTTypeDescription: YAROVISION Reels project
         UTTypeConformsTo:
           - public.json
           - public.data

@@ -81,7 +81,7 @@ const FORMAT_OPTIONS: FormatOption[] = [
     description: "TikTok, Reels, Shorts",
     dimensions: "1080 × 1920",
     icon: Smartphone,
-    gradient: "from-emerald-500/20 to-teal-500/20",
+    gradient: "from-[#C6BFBB]/25 to-[#928477]/20",
   },
   {
     id: "horizontal",
@@ -90,7 +90,7 @@ const FORMAT_OPTIONS: FormatOption[] = [
     description: "YouTube, Vimeo, Web",
     dimensions: "1920 × 1080",
     icon: Monitor,
-    gradient: "from-blue-500/20 to-cyan-500/20",
+    gradient: "from-[#285669]/45 to-[#012C3C]/35",
   },
   {
     id: "square",
@@ -99,74 +99,29 @@ const FORMAT_OPTIONS: FormatOption[] = [
     description: "Instagram, Facebook",
     dimensions: "1080 × 1080",
     icon: Square,
-    gradient: "from-orange-500/20 to-rose-500/20",
+    gradient: "from-[#c9b188]/25 to-[#47525f]/25",
   },
 ];
 
-const OpenReelLogo: React.FC<{ className?: string }> = ({ className = "" }) => (
+const YarovisionLogo: React.FC<{ className?: string }> = ({ className = "" }) => (
   <svg
-    viewBox="0 0 490 490"
+    viewBox="0 0 48 48"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
     className={className}
   >
-    <path
-      d="M245 24.5C123.223 24.5 24.5 123.223 24.5 245s98.723 220.5 220.5 220.5 220.5-98.723 220.5-220.5S366.777 24.5 245 24.5Z"
-      stroke="currentColor"
-      strokeWidth="30.625"
+    <rect
+      x="1"
+      y="1"
+      width="46"
+      height="46"
+      rx="8"
+      fill="#012C3C"
+      stroke="#285669"
+      strokeWidth="2"
     />
-    <g>
-      <path
-        d="M245 98v73.5"
-        stroke="currentColor"
-        strokeWidth="24.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M392 245h-73.5"
-        stroke="currentColor"
-        strokeWidth="24.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M245 392v-73.5"
-        stroke="currentColor"
-        strokeWidth="24.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M98 245h73.5"
-        stroke="currentColor"
-        strokeWidth="24.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="m348.941 141.059-51.965 51.965"
-        stroke="currentColor"
-        strokeWidth="24.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="m348.941 348.941-51.965-51.965"
-        stroke="currentColor"
-        strokeWidth="24.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="m141.059 348.941 51.965-51.965"
-        stroke="currentColor"
-        strokeWidth="24.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="m141.059 141.059 51.965 51.965"
-        stroke="currentColor"
-        strokeWidth="24.5"
-        strokeLinecap="round"
-      />
-    </g>
     <path
-      d="M294 245a49 49 0 0 1-49 49 49 49 0 0 1-49-49 49 49 0 0 1 98 0"
+      d="M3.5 15.5H13.2L14.8 20.8L16.4 15.5H24.6L18.8 27.2V33H10.8V27.2L3.5 15.5ZM23.8 15.5H32.6L34.4 25L36.2 15.5H44.8L39.2 33H29.6L23.8 15.5Z"
       fill="currentColor"
     />
   </svg>
@@ -376,10 +331,10 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ initialTab }) => {
             >
               <div className={cn("flex items-center gap-3", compact ? "mb-2" : "mb-6")}>
                 <div className={cn("text-primary", compact ? "w-10 h-10" : "w-12 h-12")}>
-                  <OpenReelLogo className="w-full h-full" />
+                  <YarovisionLogo className="w-full h-full" />
                 </div>
-                <span className="font-semibold text-xl text-text-primary tracking-tight">
-                  Open Reel Video
+                <span className="font-semibold text-xl text-text-primary tracking-[0.06em] uppercase">
+                  YAROVISION Reels
                 </span>
               </div>
 

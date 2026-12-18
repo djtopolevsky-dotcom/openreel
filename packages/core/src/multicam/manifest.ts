@@ -25,7 +25,7 @@ export interface MulticamManifestCamera {
   subject: string;
   /** Original file hint used to resolve/relink the camera source. */
   file: string;
-  /** Optional resolved OpenReel timeline clip id. */
+  /** Optional resolved YAROVISION Reels timeline clip id. */
   clipId?: string;
   /** Runtime angle mapping; camera id/file remain the shoot-authored identity. */
   angleId?: string;

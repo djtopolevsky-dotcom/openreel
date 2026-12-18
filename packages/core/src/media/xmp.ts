@@ -334,7 +334,7 @@ export function serializeXmp(doc: XmpDocument): string {
   const body = doc.properties.map((property) => serializeProperty(property, "   ", (ns) => prefixFor.get(ns) ?? assign(ns))).join("");
   return (
     `<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>\n` +
-    `<x:xmpmeta xmlns:x="${XMP_NS.x}" x:xmptk="OpenReel">\n` +
+    `<x:xmpmeta xmlns:x="${XMP_NS.x}" x:xmptk="YAROVISION Reels">\n` +
     ` <rdf:RDF xmlns:rdf="${XMP_NS.rdf}">\n` +
     `  <rdf:Description rdf:about=""${declarations}>\n` +
     body +

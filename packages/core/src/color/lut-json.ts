@@ -34,7 +34,7 @@ function fmt(v: number): string {
 }
 
 function cubeTitle(title: string): string {
-  return title.replace(/["\r\n]/g, " ").trim() || "OpenReel LUT";
+  return title.replace(/["\r\n]/g, " ").trim() || "YAROVISION Reels LUT";
 }
 
 /**
@@ -49,7 +49,7 @@ export function serializeCubeLut(
 ): string {
   const bake = options.bakeIntensity ?? true;
   const k = bake ? Math.min(1, Math.max(0, lut.intensity)) : 1;
-  const lines: string[] = [`TITLE "${cubeTitle(options.title ?? "OpenReel LUT")}"`];
+  const lines: string[] = [`TITLE "${cubeTitle(options.title ?? "YAROVISION Reels LUT")}"`];
 
   if (lut.curve1d) {
     const c = lut.curve1d;

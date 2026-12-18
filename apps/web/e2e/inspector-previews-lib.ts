@@ -270,7 +270,7 @@ export function registerInspectorPreviewTests(): void {
     const slideUp = await poster(page, page.locator('[data-preset="slide-up"] canvas'));
     await inspector.screenshot({ path: `${SHOTS}/${project}-text-rest.png` });
     expect(fadeText.source).toBe("footage");
-    // The user's white title sits on the red footage: white pixels exist (the old tile was a purple gradient with "OpenReel").
+    // The user's white title sits on the red footage: white pixels exist (the old tile was a purple gradient with "YAROVISION Reels").
     expect(fadeText.whiteShare).toBeGreaterThan(0.004);
     expect(fadeText.mean[0]).toBeGreaterThan(fadeText.mean[2]);
     expect(diff(slideUp.signature, fadeText.signature)).toBeGreaterThanOrEqual(0);

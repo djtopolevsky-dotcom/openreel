@@ -1,4 +1,4 @@
-# OpenReel Mobile — On-device Smart Tools, Animation, and Shared Helpers
+# YAROVISION Reels Mobile — On-device Smart Tools, Animation, and Shared Helpers
 
 > **On-device contract (updated 2026-10-17):** Both mobile apps process media
 > locally, without job APIs, uploads, authentication brokers, or cloud fallbacks.

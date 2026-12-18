@@ -364,7 +364,7 @@ function mapLayer(source: PrgLayer, index: number, ctx: Context): Mapped | undef
       const s = shadowStyle(text.shadow, frame.k);
       Object.assign(textStyle, { shadowColor: s.color, shadowBlur: s.blur, shadowOffsetX: s.offsetX, shadowOffsetY: s.offsetY });
     }
-    if (text.allCaps) report.add("approximated", "All caps", "capitalised in the default text; a text edit in OpenReel is not forced to capitals", where);
+    if (text.allCaps) report.add("approximated", "All caps", "capitalised in the default text; a text edit in YAROVISION Reels is not forced to capitals", where);
     if (text.tracking !== undefined && text.tracking !== 0) report.add("info", "Tracking", `${text.tracking}/1000 em converted to ${tracking}px`, where);
     const runs = text.runs ? mapTextRuns(text.runs, textStyle, text, rest.sy * frame.k, where, report) : undefined;
     const content = runs ? runs.map((r) => r.text).join("") : text.allCaps ? text.text.toUpperCase() : text.text;
@@ -610,7 +610,7 @@ function buildParameters(definition: MogrtDefinition, mapped: readonly Mapped[],
         case "color": {
           const wantsStroke = t.property === "strokeColor";
           if (layer.kind === "text") {
-            if (wantsStroke) { reject(t, "text stroke colour cannot be edited in OpenReel; the stroke keeps its imported colour"); break; }
+            if (wantsStroke) { reject(t, "text stroke colour cannot be edited in YAROVISION Reels; the stroke keeps its imported colour"); break; }
             accepted.push({ layerId: layer.id, property: "textColor" });
             defaultValue ??= control.defaultValue !== undefined ? String(control.defaultValue) : layer.text?.style.color ?? "#ffffff";
           } else if (layer.kind === "shape") {
@@ -652,7 +652,7 @@ function buildParameters(definition: MogrtDefinition, mapped: readonly Mapped[],
             defaultValue ??= sliderDefault ?? layer.shape?.style.stroke?.width ?? 0;
             min = control.min ?? 0; max = control.max ?? 50; step = control.step ?? 1;
           } else {
-            reject(t, `a slider bound to "${t.property}" cannot be mapped (OpenReel sliders drive opacity, rotation, font size and shape stroke width)`);
+            reject(t, `a slider bound to "${t.property}" cannot be mapped (YAROVISION Reels sliders drive opacity, rotation, font size and shape stroke width)`);
           }
           break;
         }
@@ -801,7 +801,7 @@ export async function importMogrt(bytes: Uint8Array, options: ImportMogrtOptions
   // Fit the authored composition into the 1920x1080 design frame.
   const k = Math.min(GRAPHIC_DESIGN_WIDTH / graphic.width, GRAPHIC_DESIGN_HEIGHT / graphic.height);
   const frame: Frame = { k, ox: (GRAPHIC_DESIGN_WIDTH - graphic.width * k) / 2, oy: (GRAPHIC_DESIGN_HEIGHT - graphic.height * k) / 2 };
-  if (Math.abs(k - 1) > 1e-6) report.add("approximated", "Frame size", `the graphic was authored at ${graphic.width}x${graphic.height} and is fitted into OpenReel's 1920x1080 design frame`);
+  if (Math.abs(k - 1) > 1e-6) report.add("approximated", "Frame size", `the graphic was authored at ${graphic.width}x${graphic.height} and is fitted into YAROVISION Reels's 1920x1080 design frame`);
 
   const maxKey = Math.max(0, ...graphic.layers.flatMap((l) => [l.position, l.scale, l.rotation, l.opacity].flatMap((p) => p?.keys.map((key) => key.t) ?? [])));
   const duration = clamp(graphic.duration ?? definition?.duration ?? (maxKey > 0 ? maxKey + 1 : 5), 0.1, GRAPHIC_LIMITS.maxDuration);

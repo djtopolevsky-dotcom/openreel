@@ -1,4 +1,4 @@
-# OpenReel Desktop — Phase 4 (BYOK keychain + AI routing + share-link origin) Implementation Plan
+# YAROVISION Reels Desktop — Phase 4 (BYOK keychain + AI routing + share-link origin) Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans (inline) or subagent-driven-development. Steps use checkbox (`- [ ]`).
 

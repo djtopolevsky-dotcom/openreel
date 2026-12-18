@@ -6,7 +6,7 @@ import { translateNow } from "@openreel/i18n/translate";
 /**
  * Caption files brought in from the Project panel (picker or drop) and File > Import captions...:
  * SRT, WebVTT, SBV, TTML / DFXP / iTT, SCC, MCC and EBU-STL. The parsers load on demand. Every file
- * is one undo step. What the format carries that OpenReel's caption model cannot hold is listed in
+ * is one undo step. What the format carries that YAROVISION Reels's caption model cannot hold is listed in
  * the notification, never dropped silently.
  */
 

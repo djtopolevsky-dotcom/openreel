@@ -375,7 +375,7 @@ describe("import validation rejects malicious or oversized content", () => {
     expect(parseGraphicTemplatePackage("[]").ok).toBe(false);
     expect(parseGraphicTemplatePackage(JSON.stringify({ format: "other" })).ok).toBe(false);
     const newer = parseGraphicTemplatePackage(pack(base(), { schemaVersion: 99 }));
-    expect(!newer.ok && newer.errors[0]).toMatch(/newer OpenReel/);
+    expect(!newer.ok && newer.errors[0]).toMatch(/newer YAROVISION Reels/);
   });
 
   it("rejects prototype-pollution keys anywhere in the document", () => {

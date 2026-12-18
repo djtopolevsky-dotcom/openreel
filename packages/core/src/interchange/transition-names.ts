@@ -2,9 +2,9 @@ import type { TransitionType } from "../types/effects";
 import { getDefaultTransitionParams } from "../video/transition-default-params";
 
 /**
- * How OpenReel's transitions are named in other editors. Premiere Pro's built-in transitions are identified by their
+ * How YAROVISION Reels's transitions are named in other editors. Premiere Pro's built-in transitions are identified by their
  * effect name in Premiere / FCP7 XML (xmeml) and are written under those names; OTIO carries the name next to
- * OpenReel's own type so a round trip is exact. Types with no entry (glitch, ripple, ...) have no equivalent and
+ * YAROVISION Reels's own type so a round trip is exact. Types with no entry (glitch, ripple, ...) have no equivalent and
  * are written as a cross dissolve and reported as approximated.
  */
 export interface TransitionName {
@@ -47,7 +47,7 @@ const BY_NAME = new Map<string, TransitionType>(
 );
 BY_NAME.set("barn door", "barnDoor");
 
-/** The transition a Premiere transition name stands for, or null when it is not one OpenReel has. */
+/** The transition a Premiere transition name stands for, or null when it is not one YAROVISION Reels has. */
 export function transitionTypeFromName(name: string): TransitionType | null {
   return BY_NAME.get(name.trim().toLowerCase()) ?? null;
 }

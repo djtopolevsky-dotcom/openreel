@@ -134,7 +134,7 @@ export const VR_TOOLS: RegisteredTool[] = [
     domain: "media",
     title: "Set clip VR properties",
     description:
-      'Immersive video: tell OpenReel how a clip\'s source is projected (Premiere: Interpret Footage > VR Properties), for clipId / clipIds / mediaIds. projection "equirectangular" | "none"; layout "mono" | "over-under" | "side-by-side"; horizontalFov / verticalFov are the captured view in degrees. clear:true goes back to what the file\'s spherical metadata says. Footage with spherical metadata is detected on import (see list_media / get_vr_properties); a 2:1 picture without metadata is only a hint until you set it. One undo step.',
+      'Immersive video: tell YAROVISION Reels how a clip\'s source is projected (Premiere: Interpret Footage > VR Properties), for clipId / clipIds / mediaIds. projection "equirectangular" | "none"; layout "mono" | "over-under" | "side-by-side"; horizontalFov / verticalFov are the captured view in degrees. clear:true goes back to what the file\'s spherical metadata says. Footage with spherical metadata is detected on import (see list_media / get_vr_properties); a 2:1 picture without metadata is only a hint until you set it. One undo step.',
     inputSchema: obj({ clipId: str, clipIds: strings, mediaIds: strings, ...VR_FIELDS, clear: bool }),
     readOnly: false,
     destructive: false,

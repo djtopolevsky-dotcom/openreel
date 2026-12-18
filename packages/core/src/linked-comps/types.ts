@@ -1,7 +1,7 @@
 import type { GraphicTemplate } from "../graphic-templates/types";
 
 /**
- * Live linked compositions (OpenReel's Dynamic Link).
+ * Live linked compositions (YAROVISION Reels's Dynamic Link).
  *
  * A LinkedComposition is the MASTER of a graphic composition: its template (layer
  * stack and exposed parameters) is edited in the composition editor, in its own

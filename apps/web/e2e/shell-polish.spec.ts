@@ -69,13 +69,11 @@ test("the three colour wheels sit inside the inspector", async ({ page }) => {
   }
 });
 
-test("Help offers Documentation, Report an issue and a real About dialog", async ({ page }) => {
+test("Help offers a real About dialog", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Help" }).click();
-  await expect(page.getByRole("menuitem", { name: "Documentation" })).toBeVisible();
-  await expect(page.getByRole("menuitem", { name: "Report an issue" })).toBeVisible();
   // Freeze the real entrance animation so each position can be measured under any runner load.
   await page.addStyleTag({ content: '[data-testid="about-dialog"] { animation-play-state: paused !important; }' });
-  await page.getByRole("menuitem", { name: "About OpenReel" }).click();
+  await page.getByRole("menuitem", { name: "About YAROVISION Reels" }).click();
   const dialog = page.getByTestId("about-dialog");
   await expect(dialog).toBeVisible();
   const centerOffsets = await dialog.evaluate((el) => {
@@ -92,7 +90,6 @@ test("Help offers Documentation, Report an issue and a real About dialog", async
   });
   expect(Math.max(...centerOffsets), "a dialog stays centered throughout its entrance").toBeLessThan(1);
   await expect(dialog.getByTestId("about-version")).toHaveText(/^\d+\.\d+\.\d+/);
-  await expect(dialog.getByRole("link", { name: "Documentation" })).toHaveAttribute("href", /github\.com\/Augani\/openreel-video/);
 });
 
 test("export presets show the cropped current frame, aspect ratios and estimated sizes", async ({ page }) => {

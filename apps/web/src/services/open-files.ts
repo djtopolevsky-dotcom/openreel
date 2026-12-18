@@ -3,7 +3,7 @@ import { toast } from "../stores/notification-store";
 import { translateNow } from "@openreel/i18n/translate";
 
 /**
- * Files the operating system opened with OpenReel (double-click, Open With, a second launch with a file on the
+ * Files the operating system opened with YAROVISION Reels (double-click, Open With, a second launch with a file on the
  * command line): a project file opens as the project, caption files are imported into the open project. When no
  * project is open the user is asked, in an in-app dialog (which-project-prompt.tsx), which project to import them into. The main process finds and classifies the
  * files (apps/desktop/src/main/open-files.ts); this is the renderer half. Loaded on demand, never at startup.
@@ -48,7 +48,7 @@ export async function routeOpenedFiles(items: readonly OpenedFile[], deps: OpenF
     if (await deps.openProject(first.path)) outcome.opened = first.path;
     else outcome.skipped.push({ path: first.path, reason: "The project could not be opened." });
     for (const extra of rest) outcome.skipped.push({ path: extra.path, reason: "Only one project can be open at a time." });
-    if (rest.length) deps.notify("info", "Opened one project", `OpenReel opens one project at a time. ${rest.map((p) => baseName(p.path)).join(", ")} ${rest.length === 1 ? "was" : "were"} not opened.`);
+    if (rest.length) deps.notify("info", "Opened one project", `YAROVISION Reels opens one project at a time. ${rest.map((p) => baseName(p.path)).join(", ")} ${rest.length === 1 ? "was" : "were"} not opened.`);
     // Captions that came with a project that failed to open are not imported into whatever else is open.
     if (projects.length && !outcome.opened && captions.length) {
       for (const file of captions) outcome.skipped.push({ path: file.path, reason: "The project they came with could not be opened." });

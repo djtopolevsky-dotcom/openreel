@@ -7,7 +7,7 @@ search_path: $LUT_DIR
 strictparsing: true
 luma: [0.2126, 0.7152, 0.0722]
 name: openreel-handmade
-description: Hand-made test config for the OpenReel OCIO runtime.
+description: Hand-made test config for the YAROVISION Reels OCIO runtime.
 
 roles:
   scene_linear: Linear

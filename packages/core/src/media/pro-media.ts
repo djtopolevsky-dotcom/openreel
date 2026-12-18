@@ -34,7 +34,7 @@ export function classifyProMedia(name: string | undefined | null, mimeType = "")
 export const PRO_MEDIA_PROXY_PREFIX = "Pro media proxy:";
 
 export function proMediaProxyNotice(label: string): string {
-  return `${PRO_MEDIA_PROXY_PREFIX} ${label} cannot be read by a browser, so OpenReel converted it to an H.264/VP9 proxy for editing in this tab. Exports use the proxy. The OpenReel desktop app edits ${label} directly and exports ProRes and DNxHR masters.`;
+  return `${PRO_MEDIA_PROXY_PREFIX} ${label} cannot be read by a browser, so YAROVISION Reels converted it to an H.264/VP9 proxy for editing in this tab. Exports use the proxy. The YAROVISION Reels desktop app edits ${label} directly and exports ProRes and DNxHR masters.`;
 }
 
 /** Why a pro file could not be brought in on the web build, and what to do. */
@@ -44,5 +44,5 @@ export function proMediaWebMessage(file: { name?: string; type?: string }): stri
   }
   const info = classifyProMedia(file.name, file.type);
   if (!info) return null;
-  return `${info.label} cannot be opened in a browser and the in-browser converter could not read this file. Convert it to H.264 MP4 or ProRes MOV first, or open it in the OpenReel desktop app, which edits ${info.label} directly.`;
+  return `${info.label} cannot be opened in a browser and the in-browser converter could not read this file. Convert it to H.264 MP4 or ProRes MOV first, or open it in the YAROVISION Reels desktop app, which edits ${info.label} directly.`;
 }

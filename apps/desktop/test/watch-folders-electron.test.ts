@@ -221,7 +221,7 @@ d("watch folders in the real app", () => {
   });
 
   it("files the media through undoable actions: undo takes it out of the bin, redo puts it back", async () => {
-    // Importing a file is not an undo step in OpenReel (same as dragging a file in; Delete removes it). Creating the
+    // Importing a file is not an undo step in YAROVISION Reels (same as dragging a file in; Delete removes it). Creating the
     // bin and filing the media in it are, because they run as project actions.
     const binOf = async () => (await library(session.page)).find((m) => m.name === "card-001.mp4")?.binName ?? null;
     expect(await binOf()).toBe("Dropped");

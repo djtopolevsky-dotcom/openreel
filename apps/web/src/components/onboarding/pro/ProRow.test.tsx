@@ -49,7 +49,7 @@ describe("ProRow keys", () => {
 
   it("the caption is the live diff count and never names a preset without a count", () => {
     render(<ProRow onOpenEditor={vi.fn()} />);
-    expect(caption()).toBe("OpenReel defaults. No keys are remapped.");
+    expect(caption()).toBe("YAROVISION Reels defaults. No keys are remapped.");
     fireEvent.click(screen.getByRole("radio", { name: "Premiere keys" }));
     const expected = keyboardShortcuts.presetDiff("premiere")!.count;
     expect(expected).toBeGreaterThan(0);

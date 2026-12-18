@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Real-app performance harness for the OpenReel desktop (Electron) build.
+ * Real-app performance harness for the YAROVISION Reels desktop (Electron) build.
  *
  * Launches the BUILT app (apps/desktop/dist + apps/web/dist, run `pnpm --filter
  * @openreel/desktop build` first) through Playwright's _electron API with a

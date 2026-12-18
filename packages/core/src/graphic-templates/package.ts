@@ -43,19 +43,19 @@ export function parseGraphicTemplatePackage(text: string): GraphicValidation {
   try {
     parsed = JSON.parse(text);
   } catch {
-    return { ok: false, errors: ["file: not a valid OpenReel template (the JSON could not be read)"] };
+    return { ok: false, errors: ["file: not a valid YAROVISION Reels template (the JSON could not be read)"] };
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    return { ok: false, errors: ["file: not an OpenReel template"] };
+    return { ok: false, errors: ["file: not an YAROVISION Reels template"] };
   }
   const envelope = parsed as Record<string, unknown>;
   if (envelope.format !== OPENREEL_TEMPLATE_FORMAT) {
-    return { ok: false, errors: ["file: not an OpenReel template (missing format marker)"] };
+    return { ok: false, errors: ["file: not an YAROVISION Reels template (missing format marker)"] };
   }
   if (typeof envelope.schemaVersion !== "number" || envelope.schemaVersion > GRAPHIC_TEMPLATE_SCHEMA_VERSION) {
     return {
       ok: false,
-      errors: [`file: made by a newer OpenReel (template version ${String(envelope.schemaVersion)}). Update OpenReel to open it.`],
+      errors: [`file: made by a newer YAROVISION Reels (template version ${String(envelope.schemaVersion)}). Update YAROVISION Reels to open it.`],
     };
   }
   return validateGraphicTemplate(envelope.template);

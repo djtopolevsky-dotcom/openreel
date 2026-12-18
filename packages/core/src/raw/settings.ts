@@ -96,7 +96,7 @@ export function rawSettingsKey(s: RawSourceSettings): string {
 
 /** What `MediaItem.raw` stores for a camera RAW still. */
 export interface RawStillInfo {
-  /** Container family: "dng" is developed by OpenReel; the others were converted by the operating system. */
+  /** Container family: "dng" is developed by YAROVISION Reels; the others were converted by the operating system. */
   readonly format: string;
   readonly developedBy: "openreel" | "macos-imageio";
   readonly make?: string;

@@ -8,9 +8,9 @@
 
 ## Summary
 
-OpenReel should stop treating a track's historical type as a restriction on the clips it can contain. A normal timeline track should accept video, image, text, graphics, and audio items. The item itself determines how it is rendered, inspected, mixed, and exported.
+YAROVISION Reels should stop treating a track's historical type as a restriction on the clips it can contain. A normal timeline track should accept video, image, text, graphics, and audio items. The item itself determines how it is rendered, inspected, mixed, and exported.
 
-The interaction must also solve the workflow behind the report: when an editor drops an image or other visual over an occupied video interval, OpenReel should automatically place it on a standard track immediately above the source track. The editor should not need to create and arrange an image-specific track first.
+The interaction must also solve the workflow behind the report: when an editor drops an image or other visual over an occupied video interval, YAROVISION Reels should automatically place it on a standard track immediately above the source track. The editor should not need to create and arrange an image-specific track first.
 
 This should be delivered as a reader-first migration. Rendering, audio, export, inspection, history, and project loading must understand mixed tracks before the UI starts writing mixed-track projects.
 

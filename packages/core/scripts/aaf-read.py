@@ -2,7 +2,7 @@
 """
 Independent AAF reader used by the AAF interchange tests: reads an .aaf with pyaaf2 and prints a
 JSON summary (composition, tracks, components, source mobs, markers). Nothing here shares code with
-the TypeScript writer, so it is a real conformance check of the files OpenReel exports.
+the TypeScript writer, so it is a real conformance check of the files YAROVISION Reels exports.
 
     python3 -I aaf-read.py file.aaf          (needs: pip install pyaaf2)
 """

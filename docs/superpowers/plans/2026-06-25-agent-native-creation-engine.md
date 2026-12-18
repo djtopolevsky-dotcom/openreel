@@ -1,8 +1,8 @@
-# OpenReel Agent-Native Creation Engine Plan
+# YAROVISION Reels Agent-Native Creation Engine Plan
 
 **Date:** 2026-06-25
 **Status:** In progress
-**Goal:** Make OpenReel the place where agents and professionals can create detailed, editable 3D assets, scenes, interfaces, product intros, characters, simulations, and motion experiences without relying on random external GLB downloads or external DCC apps for the normal workflow.
+**Goal:** Make YAROVISION Reels the place where agents and professionals can create detailed, editable 3D assets, scenes, interfaces, product intros, characters, simulations, and motion experiences without relying on random external GLB downloads or external DCC apps for the normal workflow.
 
 ## Implementation Progress
 
@@ -89,7 +89,7 @@
 
 ## 1. Vision
 
-OpenReel should become an agent-native creation engine. Agents should be able to describe intent at a high level, but the result must remain editable by humans and agents. A product intro should not be a baked video. It should be a scene graph, asset recipes, materials, cameras, lights, rigs, animations, constraints, and timeline clips that OpenReel can inspect, modify, render, and export.
+YAROVISION Reels should become an agent-native creation engine. Agents should be able to describe intent at a high level, but the result must remain editable by humans and agents. A product intro should not be a baked video. It should be a scene graph, asset recipes, materials, cameras, lights, rigs, animations, constraints, and timeline clips that YAROVISION Reels can inspect, modify, render, and export.
 
 Example target workflow:
 
@@ -111,15 +111,15 @@ The professional user can then open the product, adjust a lens bevel, change the
 2. **Agents speak intent, engine stores structure.** MCP tools expose product, character, material, layout, rigging, and camera concepts.
 3. **No random-asset dependency.** Online GLBs can still be imported, but the primary path is internal procedural generation and user-provided references.
 4. **Use performance-native cores.** C++ handles geometry, simulation, rigging, import/export, and rendering kernels. TypeScript handles app UI, MCP orchestration, state, and timeline tools.
-5. **Realtime first, high quality second.** Artists and agents iterate in a realtime viewport, then OpenReel can render higher-quality frames with a path tracer when needed.
+5. **Realtime first, high quality second.** Artists and agents iterate in a realtime viewport, then YAROVISION Reels can render higher-quality frames with a path tracer when needed.
 6. **Human and agent parity.** Every agent operation should map to a visible editor concept and be adjustable in the UI.
 7. **Deterministic asset recipes.** Re-running the same recipe with the same inputs should produce the same asset unless randomness is explicitly seeded.
 8. **Graceful levels of detail.** Preview meshes, final meshes, collision meshes, and render meshes can differ, but all derive from one asset recipe.
-9. **Physical plausibility without false claims.** For branded products or internals, OpenReel can create plausible visuals from references. Exact internals require user-provided CAD, teardown references, or approved specs.
+9. **Physical plausibility without false claims.** For branded products or internals, YAROVISION Reels can create plausible visuals from references. Exact internals require user-provided CAD, teardown references, or approved specs.
 
 ## 3. Product Scope
 
-OpenReel should eventually create and edit:
+YAROVISION Reels should eventually create and edit:
 
 - Product cinematics: phones, headphones, cars, watches, laptops, packaging, cosmetics, appliances.
 - Exploded views: product layers, internals, callouts, cross sections, ghosted shells, zoom-throughs.
@@ -134,13 +134,13 @@ OpenReel should eventually create and edit:
 ## 4. High-Level Architecture
 
 ```text
-OpenReel App
+YAROVISION Reels App
   React/Electron UI
   Motion Creator UI
   Timeline and inspector
   MCP agent bridge
 
-OpenReel Creation Runtime
+YAROVISION Reels Creation Runtime
   Scene graph
   Asset recipe graph
   Animation graph
@@ -211,7 +211,7 @@ Use:
 
 Use:
 
-- **OpenReel Asset Recipe** as the internal editable source of truth.
+- **YAROVISION Reels Asset Recipe** as the internal editable source of truth.
 - **glTF/GLB** for web/runtime exchange.
 - **USD** later for high-end scene interchange and product pipelines.
 - **OBJ/STL/FBX import** as compatibility only, not as the internal format.
@@ -386,7 +386,7 @@ Needed for hard-surface assets:
 - Cross sections.
 - Exploded shells.
 
-OpenReel does not need full SolidWorks-level CAD in v1, but it needs predictable hard-surface operations.
+YAROVISION Reels does not need full SolidWorks-level CAD in v1, but it needs predictable hard-surface operations.
 
 ### 7.5 Product Part System
 
@@ -587,7 +587,7 @@ Final renderer:
 - Render passes.
 - AOVs.
 
-Cycles standalone can be an optional future backend, but OpenReel should own the scene format and rendering orchestration.
+Cycles standalone can be an optional future backend, but YAROVISION Reels should own the scene format and rendering orchestration.
 
 ## 8. Agent MCP Tool Families
 
@@ -792,7 +792,7 @@ For a phone launch animation:
 12. Render preview.
 13. Allow user or agent to revise exact dimensions/materials/labels.
 
-Important: if the user says "iPhone 17 Pro" and supplies references, OpenReel can make a high-fidelity product visualization from those references. If exact undisclosed internals are not provided, OpenReel should create plausible abstract internals and label them accordingly.
+Important: if the user says "iPhone 17 Pro" and supplies references, YAROVISION Reels can make a high-fidelity product visualization from those references. If exact undisclosed internals are not provided, YAROVISION Reels should create plausible abstract internals and label them accordingly.
 
 ## 11. Implementation Phases
 
@@ -1059,13 +1059,13 @@ Recreating all of Blender is unrealistic.
 
 Mitigation:
 
-- Build the OpenReel workflow and asset recipe engine first.
+- Build the YAROVISION Reels workflow and asset recipe engine first.
 - Use focused native libraries where useful.
 - Treat external DCC apps as optional import/export paths, not core UX dependencies.
 
 ## 14. Build-vs-Buy Stance
 
-OpenReel should own:
+YAROVISION Reels should own:
 
 - Asset recipes.
 - Agent tools.
@@ -1076,7 +1076,7 @@ OpenReel should own:
 - UI.
 - Preview/render orchestration.
 
-OpenReel can use libraries for:
+YAROVISION Reels can use libraries for:
 
 - Mesh simplification.
 - Image codecs.
@@ -1085,7 +1085,7 @@ OpenReel can use libraries for:
 - Physics kernels.
 - Denoising.
 
-OpenReel should not depend on:
+YAROVISION Reels should not depend on:
 
 - Random asset downloads.
 - Manual Blender UI steps.
@@ -1114,7 +1114,7 @@ hero shot."
 
 Acceptance:
 
-- OpenReel creates an editable product asset.
+- YAROVISION Reels creates an editable product asset.
 - Product has semantic parts.
 - Exploded-view animation exists.
 - Materials look credible.
@@ -1159,7 +1159,7 @@ packages/creation-core/src/
 
 ## 17. Long-Term Outcome
 
-OpenReel becomes an agent-native DCC for motion creation:
+YAROVISION Reels becomes an agent-native DCC for motion creation:
 
 - Agents can create anything from structured intent.
 - Professionals can edit every generated result.

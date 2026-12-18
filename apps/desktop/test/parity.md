@@ -91,6 +91,6 @@ Automated tests + builds are green; these need a real launch / packaged build to
 
 - [ ] Rotating-logo loader appears on project open (PP2 loading screen renders and animates while the project hydrates).
 - [ ] Editor layout (Media / Viewer / Inspector / Timeline) renders with resizable handles between panels and the Export button is present and functional.
-- [ ] OpenReel app icon shows in the macOS dock (packaged build) and in the Windows taskbar / window chrome (`BrowserWindow.icon` on win/linux).
+- [ ] YAROVISION Reels app icon shows in the macOS dock (packaged build) and in the Windows taskbar / window chrome (`BrowserWindow.icon` on win/linux).
 - [ ] SF-Symbols-style icons render correctly across the chrome (title bar, workspace tabs, toolbar, inspector) via the shared Icon system.
 - [ ] Export produces a real file via the native FFmpeg sidecar (end-to-end from the Export button through the native export pipeline).

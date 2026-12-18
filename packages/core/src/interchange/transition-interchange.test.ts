@@ -83,7 +83,7 @@ describe("transition names in interchange", () => {
     expect(transitionsAfterImport(project, "xmeml").map((t) => t.type)).toEqual(["crossfade"]);
   });
 
-  it("settings that Premiere's XML cannot carry are reported, and OTIO says they come back through OpenReel's metadata", () => {
+  it("settings that Premiere's XML cannot carry are reported, and OTIO says they come back through YAROVISION Reels's metadata", () => {
     const custom = withTransition("cubeSpin", { direction: "up", borderWidth: 4 });
     expect(transitionItems(custom, "xmeml")[0]!.detail).toMatch(/settings .* are not carried/);
     expect(transitionItems(custom, "otio")[0]!.detail).toMatch(/restored when this file is imported back/);

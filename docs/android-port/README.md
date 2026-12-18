@@ -1,6 +1,6 @@
 # Openreel Video — Android Port Guide
 
-> **Offline architecture (2026-08-08):** OpenReel's cloud-GPU worker, auth
+> **Offline architecture (2026-08-08):** YAROVISION Reels's cloud-GPU worker, auth
 > broker, and network clients are removed. The mobile apps must remain fully
 > usable offline. Smart tools use platform media APIs and on-device ML only.
 
@@ -84,7 +84,7 @@ We recommend building in this order so each phase has runnable output:
 - **Custom views, every screen**: don't reach for `BottomNavigation`, `Scaffold` defaults, `ModalBottomSheet` defaults if they look Android-ish. Match iOS sheet detents, drag handles, corner radius, blur backgrounds.
 - **Haptics on every interaction iOS hits** — see doc 08, haptic helpers section, for the full event list.
 - **Identical JSON project format**: Android must read/write the same `.openreel` files that iOS produces. Cross-platform projects are a future requirement; the schema must match exactly today.
-- **No OpenReel GPU API**: smart-tool work must stay on-device; the old Worker protocol in doc 08 is historical only.
+- **No YAROVISION Reels GPU API**: smart-tool work must stay on-device; the old Worker protocol in doc 08 is historical only.
 - **Same effect math**: shaders/CIFilter params must produce visually identical output. When in doubt, render the same frame in iOS and Android, side-by-side compare.
 
 ---

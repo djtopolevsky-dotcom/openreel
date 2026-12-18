@@ -4,7 +4,7 @@
   "name": "Prism Aberration",
   "version": "1.2.0",
   "category": "Distort",
-  "author": "OpenReel",
+  "author": "YAROVISION Reels",
   "description": "Splits red and blue along an angle with optional radial falloff from a movable centre.",
   "parameters": [
     { "key": "amount", "label": "Amount", "type": "float", "min": 0, "max": 60, "step": 0.5, "default": 8, "unit": "px" },

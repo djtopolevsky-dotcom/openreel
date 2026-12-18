@@ -513,7 +513,7 @@ function readLook(
       }
       const anchor = c.params.get("anchor point");
       if (anchor && anchor.values.length >= 2 && (Math.abs(anchor.values[0] - 0.5) > 1e-4 || Math.abs(anchor.values[1] - 0.5) > 1e-4) && Math.abs(anchor.values[0]) <= NORMALISED_POSITION_LIMIT) {
-        items.push({ severity: "dropped", feature: "Anchor point", detail: "A moved anchor point is not imported (OpenReel rotates and scales around the centre).", ...where });
+        items.push({ severity: "dropped", feature: "Anchor point", detail: "A moved anchor point is not imported (YAROVISION Reels rotates and scales around the centre).", ...where });
       }
       continue;
     }
@@ -551,7 +551,7 @@ function readLook(
       items.push({
         severity: "approximated",
         feature: "Motion",
-        detail: "Premiere sizes media from its native pixels; OpenReel fits the frame first and then applies the scale, so the framing can differ.",
+        detail: "Premiere sizes media from its native pixels; YAROVISION Reels fits the frame first and then applies the scale, so the framing can differ.",
         ...where,
       });
     }
@@ -701,13 +701,13 @@ function buildSequence(ctx: BuildContext, sequenceEl: XmlElement, isNest: boolea
       if (outTicks === undefined) outTicks = inTicks + durationTicks;
       const reversed = reversedFlag || (explicitSpeed !== undefined && explicitSpeed < 0);
       if (speed < 0.01 || speed > 100) {
-        ctx.items.push({ severity: "approximated", feature: "Extreme speed", detail: `Speed ${speed.toFixed(3)}x is outside OpenReel's range; imported at 1x.`, clipName: label, trackName: where });
+        ctx.items.push({ severity: "approximated", feature: "Extreme speed", detail: `Speed ${speed.toFixed(3)}x is outside YAROVISION Reels's range; imported at 1x.`, clipName: label, trackName: where });
         speed = 1;
       }
 
       const disabled = digBool(item, "Disabled", "IsDisabled") === true || digBool(item, "Enabled", "IsEnabled") === false;
       if (disabled) {
-        ctx.items.push({ severity: "approximated", feature: "Disabled clip", detail: "OpenReel has no clip enable switch; the clip is imported fully transparent and muted so it plays as disabled.", clipName: label, trackName: where });
+        ctx.items.push({ severity: "approximated", feature: "Disabled clip", detail: "YAROVISION Reels has no clip enable switch; the clip is imported fully transparent and muted so it plays as disabled.", clipName: label, trackName: where });
       }
       const look = readLook(componentsOf(doc, item), sizeInfo, label, where, ctx.items);
       const base: Omit<SeqClip, "mediaKey"> = {

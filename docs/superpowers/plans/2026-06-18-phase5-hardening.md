@@ -37,6 +37,6 @@ Implements §9 of [the design spec](../specs/2026-06-18-ai-agent-editing-design.
 ## The initiative, end to end
 Phase 0 app-readiness → Phase 1 shared tool layer → Phase 2 web BYOK chat →
 Phase 3 desktop MCP → Phase 4 headless runner → **Phase 5 hardening**. The agent
-can now edit OpenReel projects from the browser, the desktop app, external MCP
+can now edit YAROVISION Reels projects from the browser, the desktop app, external MCP
 clients, and headless servers — through one capability set, undoably, with
 cost/rate/destructive-op guardrails.

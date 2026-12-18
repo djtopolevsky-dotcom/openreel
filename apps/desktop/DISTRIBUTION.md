@@ -1,4 +1,4 @@
-# OpenReel Desktop — Посібник із розповсюдження
+# YAROVISION Reels Desktop — Посібник із розповсюдження
 
 Як збирати, підписувати, нотаризувати та постачати десктопний застосунок для **macOS, Windows і Linux**.
 
@@ -28,7 +28,7 @@ pnpm --filter @openreel/desktop fetch:ffmpeg          # слоти для хос
 node apps/desktop/scripts/fetch-ffmpeg.mjs --all       # усі слоти
 ```
 
-`fetch-ffmpeg.mjs` завантажує зафіксовані **статично злінковані** GPL-збірки (OSXExperts 7.1 із дзеркала OpenReel для Apple Silicon, реліз `b6.1.1` із `eugeneware/ffmpeg-static` для інших цільових платформ), перевіряє кожен файл за жорстко заданим SHA256, записує їх у `resources/bin/<slot>/` та оновлює `MANIFEST.json`. Скрипт інтегровано в `pnpm pack`/`pnpm dist` і релізний CI. Хост macOS завантажує **обидва** варіанти — `darwin-arm64` і `darwin-x64`, оскільки mac-раннер збирає обидві архітектури. Ці збірки лінкуються лише із системними фреймворками (VideoToolbox/AudioToolbox/AVFoundation) та містять `libx264`/`libx265`/`prores`/AAC — автономність перевірено (`otool -L` не показує `/opt/homebrew`).
+`fetch-ffmpeg.mjs` завантажує зафіксовані **статично злінковані** GPL-збірки (OSXExperts 7.1 із дзеркала YAROVISION Reels для Apple Silicon, реліз `b6.1.1` із `eugeneware/ffmpeg-static` для інших цільових платформ), перевіряє кожен файл за жорстко заданим SHA256, записує їх у `resources/bin/<slot>/` та оновлює `MANIFEST.json`. Скрипт інтегровано в `pnpm pack`/`pnpm dist` і релізний CI. Хост macOS завантажує **обидва** варіанти — `darwin-arm64` і `darwin-x64`, оскільки mac-раннер збирає обидві архітектури. Ці збірки лінкуються лише із системними фреймворками (VideoToolbox/AudioToolbox/AVFoundation) та містять `libx264`/`libx265`/`prores`/AAC — автономність перевірено (`otool -L` не показує `/opt/homebrew`).
 
 **Ліцензування:** це **GPL**-збірки (x264/x265). ffmpeg викликається як окремий процес (не лінкується), тому це сумісно з GPL; додавайте атрибуцію згідно з `LICENSES/FFMPEG.md` (продуктово-юридичне рішення, яке потрібно фіналізувати).
 
@@ -83,7 +83,7 @@ export CSC_KEY_PASSWORD="…"
 
 ## 5. Завантаження та оновлення
 
-Поки ми відновлюємо домен OpenReel, використовуйте [вебсайт на Cloudflare](https://open-reel.niiyeboah1996.workers.dev/) та [останній публічний десктопний реліз](https://github.com/Augani/openreel-video/releases/latest). Реліз містить DMG-образи для Apple Silicon і Intel, інсталятор Windows x64, а також пакети AppImage і Debian для Linux x64. Щоб оновитися зі старішої збірки, яка досі перевіряє попередній домен, встановіть актуальний реліз вручну один раз.
+Поки ми відновлюємо домен YAROVISION Reels, використовуйте [вебсайт на Cloudflare](https://open-reel.niiyeboah1996.workers.dev/) та [останній публічний десктопний реліз](https://github.com/Augani/openreel-video/releases/latest). Реліз містить DMG-образи для Apple Silicon і Intel, інсталятор Windows x64, а також пакети AppImage і Debian для Linux x64. Щоб оновитися зі старішої збірки, яка досі перевіряє попередній домен, встановіть актуальний реліз вручну один раз.
 
 Desktop 1.2.2 і новіші версії використовують універсальний фід electron-updater за адресою `https://github.com/Augani/openreel-video/releases/latest/download`. Публікуйте маніфести платформ, ZIP-архіви оновлень для macOS і blockmap-файли разом з інсталяторами. Застосунок перевіряє наявність новішої версії під час запуску, після чого пропонує **Download** і **Restart & Install**. Перед перезапуском спрацьовує захист від втрати незбережених змін. Оновлення для macOS вимагають підписаної збірки. Внутрішні оновлення в Linux використовують AppImage.
 
@@ -107,7 +107,7 @@ Workflow зчитує такі необов'язкові облікові дан
 
 ## 7. Ідентичність застосунку
 
-- Назва продукту: **OpenReel** · appId: `video.openreel.desktop` · версія: `apps/desktop/package.json`.
+- Назва продукту: **YAROVISION Reels** · appId: `video.openreel.desktop` · версія: `apps/desktop/package.json`.
 - Примітка: ідентифікатор GPU-бандла, зазначений у `src/main/index.ts` (`com.openreel.video`), відрізняється від `video.openreel.desktop` — узгодьте їх, якщо потрібен єдиний ідентифікатор.
 
 ## Що ми (власник продукту) маємо надати

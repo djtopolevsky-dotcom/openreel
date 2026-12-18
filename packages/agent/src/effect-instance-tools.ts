@@ -344,7 +344,7 @@ export const EFFECT_INSTANCE_TOOLS: RegisteredTool[] = [
     domain: "read",
     title: "Export effect presets",
     description:
-      "Return saved effect presets as JSON text (all, or only presetIds) in the portable OpenReel preset file format, for sharing or backup. Import with import_effect_presets.",
+      "Return saved effect presets as JSON text (all, or only presetIds) in the portable YAROVISION Reels preset file format, for sharing or backup. Import with import_effect_presets.",
     inputSchema: obj({ presetIds: { type: "array", items: str } }),
     readOnly: true,
     destructive: false,

@@ -177,7 +177,7 @@ if (!hasSingleInstanceLock) {
   consumeGpuFallbackLaunch();
 }
 
-// Files the OS hands to the app (double-click, Open With, `OpenReel file.srt`, a second launch): held until the
+// Files the OS hands to the app (double-click, Open With, `YAROVISION Reels file.srt`, a second launch): held until the
 // editor renderer asks for them, then sent straight to it. See open-files.ts.
 const openFiles = new OpenFileRouter({
   send: (items) => {

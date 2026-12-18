@@ -4,7 +4,7 @@
   "name": "Film Grain Pro",
   "version": "1.0.0",
   "category": "Stylize",
-  "author": "OpenReel",
+  "author": "YAROVISION Reels",
   "description": "Animated luminance or colour film grain with a midtone-weighted response.",
   "timeDriven": true,
   "parameters": [

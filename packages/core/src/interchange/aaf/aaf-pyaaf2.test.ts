@@ -82,7 +82,7 @@ maybe("pyaaf2 reads the exported AAF", () => {
   };
 
   it("opens as a valid AAF with one composition and the media mobs", () => {
-    expect(state().summary.identification).toBe("OpenReel");
+    expect(state().summary.identification).toBe("YAROVISION Reels");
     expect(state().summary.compositions).toHaveLength(1);
     expect(state().comp.name).toBe("Interchange Test");
     const masters = state().summary.mobs.filter((m) => m.class === "MasterMob").map((m) => m.name).sort();

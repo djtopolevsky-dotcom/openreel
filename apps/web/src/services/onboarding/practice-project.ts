@@ -4,7 +4,7 @@ import { useOnboardingStore } from "../../stores/onboarding-store";
 import type { OpenReelSampleClipInfo } from "../../types/global";
 
 /**
- * Practice project for the Learn path (spec 3.2). The clips are original footage generated for OpenReel and
+ * Practice project for the Learn path (spec 3.2). The clips are original footage generated for YAROVISION Reels and
  * shipped as desktop extraResources; they are only read over IPC when the Learn path starts, so cold start
  * is unaffected. When the pack is missing, `practiceClipsAvailable()` is false and the Learn sheet offers
  * "Use my own clip" only; the lessons work with any footage.

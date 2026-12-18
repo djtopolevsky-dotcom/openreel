@@ -173,7 +173,7 @@ d("Learn path (real Electron)", () => {
 
       // ---- 3. Lesson 2: press the key the bar names, at the playhead -----------------------------------
       const keyName = (await bar(s.page).locator("kbd").first().textContent())!.trim();
-      expect(keyName.toUpperCase()).toBe("S"); // OpenReel's default split key, read from the live binding
+      expect(keyName.toUpperCase()).toBe("S"); // YAROVISION Reels's default split key, read from the live binding
       const clipId: string = await E(s.page, `h.project.getState().project.timeline.tracks.flatMap((t) => t.clips)[0].id`);
       await E(s.page, `h.ui.getState().select({ type: "clip", id: ${JSON.stringify(clipId)} })`);
       await E(s.page, `h.timeline.getState().setPlayheadPosition(2.5)`);
@@ -206,7 +206,7 @@ d("Learn path (real Electron)", () => {
       await s.page.locator('canvas[aria-label^="Program frame"]').waitFor({ timeout: 60_000 });
 
       await E(s.page, `h.learn.openSheet("lessons")`);
-      const hub = s.page.getByRole("dialog", { name: "Learn OpenReel" });
+      const hub = s.page.getByRole("dialog", { name: "Learn YAROVISION Reels" });
       await hub.waitFor({ timeout: 15_000 });
       expect(await hub.getByRole("listitem").count()).toBe(6);
       expect(await hub.textContent()).toContain("2 of 6");

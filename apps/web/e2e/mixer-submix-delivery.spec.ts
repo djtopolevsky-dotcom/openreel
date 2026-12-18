@@ -122,7 +122,7 @@ test.describe("Submix, mixer snapshots and Broadcast WAV", () => {
       const engine = E().audio.getExportEngine();
       await engine.initialize?.();
       const project = E().project.getState().getFullProject();
-      const gen = engine.exportAudio(project, { format: "wav", sampleRate: 48000, bitDepth: 24, channels: 2, bwf: { enabled: true, description: "Submix delivery", originator: "OpenReel E2E" } });
+      const gen = engine.exportAudio(project, { format: "wav", sampleRate: 48000, bitDepth: 24, channels: 2, bwf: { enabled: true, description: "Submix delivery", originator: "YAROVISION Reels E2E" } });
       let step = await gen.next();
       while (!step.done) step = await gen.next();
       if (!step.value.success) throw new Error(step.value.error?.message ?? "export failed");
@@ -146,7 +146,7 @@ test.describe("Submix, mixer snapshots and Broadcast WAV", () => {
     const bext = chunks["bext"];
     const text = (from: number, len: number) => bext.toString("latin1", from, from + len).replace(/\0+$/, "");
     expect(text(0, 256)).toBe("Submix delivery");
-    expect(text(256, 32)).toBe("OpenReel E2E");
+    expect(text(256, 32)).toBe("YAROVISION Reels E2E");
     // 01:00:00:00 at 48 kHz = 172,800,000 samples.
     expect(bext.readUInt32LE(338) + bext.readUInt32LE(342) * 2 ** 32).toBe(3600 * 48000);
     const ixml = chunks["iXML"].toString("utf8");

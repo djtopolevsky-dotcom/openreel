@@ -342,8 +342,8 @@ export interface MediaItem {
   /** Pixel aspect the stored thumbnail/filmstrip frames were stretched for; absent = square (legacy). */
   readonly thumbnailPixelAspect?: number;
   /**
-   * Camera RAW still (DNG decoded by OpenReel, or a proprietary RAW developed by the OS). `blob` is the
-   * camera file; for OpenReel-developed items `raw.settings` drives the pixels in preview and export.
+   * Camera RAW still (DNG decoded by YAROVISION Reels, or a proprietary RAW developed by the OS). `blob` is the
+   * camera file; for YAROVISION Reels-developed items `raw.settings` drives the pixels in preview and export.
    */
   readonly raw?: RawStillInfo;
   /** Containing bin id; undefined means the project root. */

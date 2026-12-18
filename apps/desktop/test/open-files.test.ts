@@ -20,23 +20,23 @@ describe("extractOpenPaths: files named on a command line", () => {
     expect(extractOpenPaths(["electron", "x.oreel"], { cwd })).toEqual([{ kind: "project", path: abs("/work/x.oreel") }]);
   });
   it("resolves a relative path against the launching process's working directory", () => {
-    expect(extractOpenPaths(["OpenReel", "films/A.oreel", "../subs/b.vtt"], { cwd })).toEqual([
+    expect(extractOpenPaths(["YAROVISION Reels", "films/A.oreel", "../subs/b.vtt"], { cwd })).toEqual([
       { kind: "project", path: abs("/work/films/A.oreel") },
       { kind: "captions", path: abs("/subs/b.vtt") },
     ]);
   });
   it("accepts every caption format, in any case, and a quoted path", () => {
     const names = ["a.SRT", "b.vtt", "c.scc", "d.mcc", "e.stl", "f.ttml", "g.dfxp"];
-    expect(extractOpenPaths(["OpenReel", ...names.map((n) => abs("/s", n)), `"${abs("/s/quoted one.srt")}"`], { cwd }).map((i) => i.kind)).toEqual(Array(8).fill("captions"));
+    expect(extractOpenPaths(["YAROVISION Reels", ...names.map((n) => abs("/s", n)), `"${abs("/s/quoted one.srt")}"`], { cwd }).map((i) => i.kind)).toEqual(Array(8).fill("captions"));
   });
   it("drops duplicates and paths that do not exist", () => {
     const exists = (p: string) => !p.includes("gone");
-    const result = extractOpenPaths(["OpenReel", abs("/a/x.srt"), abs("/a/x.srt"), abs("/a/gone.srt")], { cwd, exists });
+    const result = extractOpenPaths(["YAROVISION Reels", abs("/a/x.srt"), abs("/a/x.srt"), abs("/a/gone.srt")], { cwd, exists });
     expect(result).toEqual([{ kind: "captions", path: abs("/a/x.srt") }]);
   });
   it("returns nothing for a plain launch", () => {
-    expect(extractOpenPaths(["OpenReel"], { cwd })).toEqual([]);
-    expect(extractOpenPaths(["OpenReel", "--inspect=9229", ""], { cwd })).toEqual([]);
+    expect(extractOpenPaths(["YAROVISION Reels"], { cwd })).toEqual([]);
+    expect(extractOpenPaths(["YAROVISION Reels", "--inspect=9229", ""], { cwd })).toEqual([]);
   });
 });
 
@@ -63,14 +63,14 @@ describe("OpenFileRouter", () => {
   });
   it("a first launch with files on the command line is queued the same way", () => {
     const { router } = makeRouter();
-    router.addArgv(["OpenReel", abs("/subs/a.srt")], cwd);
+    router.addArgv(["YAROVISION Reels", abs("/subs/a.srt")], cwd);
     expect(router.takePending()).toEqual([{ kind: "captions", path: abs("/subs/a.srt") }]);
   });
   it("after the renderer is ready, files go straight to it and the window comes forward", () => {
     const { router, sent, show } = makeRouter();
     router.takePending();
     show.mockClear();
-    router.addArgv(["OpenReel", abs("/films/B.oreel"), abs("/subs/b.vtt")], cwd);
+    router.addArgv(["YAROVISION Reels", abs("/films/B.oreel"), abs("/subs/b.vtt")], cwd);
     expect(sent).toEqual([[{ kind: "project", path: abs("/films/B.oreel") }, { kind: "captions", path: abs("/subs/b.vtt") }]]);
     expect(show).toHaveBeenCalled();
     expect(router.pendingCount()).toBe(0);
@@ -78,7 +78,7 @@ describe("OpenFileRouter", () => {
   it("second-instance argv: a relative path is resolved against the second process's directory, not ours", () => {
     const { router, sent } = makeRouter();
     router.takePending();
-    router.addArgv(["OpenReel", "cap.scc"], abs("/other/dir"));
+    router.addArgv(["YAROVISION Reels", "cap.scc"], abs("/other/dir"));
     expect(sent[0]).toEqual([{ kind: "captions", path: abs("/other/dir/cap.scc") }]);
   });
   it("holds files again while the page reloads, and does not queue the same file twice", () => {
@@ -100,7 +100,7 @@ describe("OpenFileRouter", () => {
   it("ignores files the app is not associated with and does not even surface the window", () => {
     const { router, show } = makeRouter();
     expect(router.addPaths([abs("/media/a.mov")])).toEqual([]);
-    expect(router.addArgv(["OpenReel", "--foo"], cwd)).toEqual([]);
+    expect(router.addArgv(["YAROVISION Reels", "--foo"], cwd)).toEqual([]);
     expect(show).not.toHaveBeenCalled();
   });
 });

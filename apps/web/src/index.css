@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ============================================================
-   OpenReel Editor — v2 design tokens (cinematic dark, emerald)
+   YAROVISION Reels Editor — v2 design tokens (cinematic dark, emerald)
    All values are CSS variables. Components use Tailwind utilities
    that map to these via tailwind.config.js.
    ============================================================ */
@@ -31,83 +31,81 @@
     --toolnav-h: 64px;
   }
 
-  /* light theme — Claude Design "Editor" mock (emerald brand accent, Inter) */
+  /* light theme — stone, taupe, slate teal & abyssal teal palette */
   :root,
   [data-theme="light"] {
     color-scheme: light;
-    --control-bg: #f7f7f9;
+    --control-bg: #d4cfcc;
     --text-button-bg: var(--bg-2);
-    --bg: #f4f4f6;            /* window / app background */
-    --bg-1: #ffffff;          /* cards & elevated surfaces */
-    --bg-2: #f0f0f3;          /* recessed insets, pills, search fields */
-    --bg-3: #ececed;          /* segmented-control track */
-    --bg-elev: #ffffff;
-    --border: #e7e7ea;        /* card / input borders */
-    --border-strong: #d4d4d8;
-    --fg: #1d1d1f;            /* primary text */
-    --fg-2: #3a3a3c;          /* secondary text */
-    --fg-3: #64646c;          /* tertiary / labels */
-    --fg-muted: #686870;      /* muted / placeholder */
-    --hover: #f0f0f3;
-    --selected: #e6f9f1;      /* emerald-soft selected state */
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
-    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.08);
-    --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.16);
-    --track-bg: #f7f7f9;
-    --tl-bg: #ffffff;
-    --waveform: #8cc79a;
-    /* preview stage: white so the area around the monitor matches the
-       other white surfaces instead of a grey cinema stage */
-    --stage-bg: #ffffff;
-    --screen-bg: #ffffff;
+    --bg: #C6BFBB;            /* window / app background */
+    --bg-1: #d4cfcc;          /* cards & elevated surfaces */
+    --bg-2: #b8b0ab;          /* recessed insets, pills, search fields */
+    --bg-3: #a89f99;          /* segmented-control track */
+    --bg-elev: #d4cfcc;
+    --border: #928477;        /* card / input borders */
+    --border-strong: #285669;
+    --fg: #061417;            /* primary text */
+    --fg-2: #012C3C;          /* secondary text */
+    --fg-3: #285669;          /* tertiary / labels */
+    --fg-muted: #5a5149;      /* muted / placeholder */
+    --hover: #b8b0ab;
+    --selected: #b0a7a1;      /* selected state */
+    --shadow-sm: 0 1px 2px rgba(6, 20, 23, 0.08);
+    --shadow-md: 0 6px 20px rgba(6, 20, 23, 0.12);
+    --shadow-lg: 0 24px 60px rgba(6, 20, 23, 0.2);
+    --track-bg: #bdb5b0;
+    --tl-bg: #d4cfcc;
+    --waveform: #928477;
+    --stage-bg: #C6BFBB;
+    --screen-bg: #d4cfcc;
 
-    /* accent (brand emerald #10b981 — matches the OpenReel logo) */
-    --accent: #10b981;
-    --accent-strong: #059669;
-    --accent-soft: #e6f9f1;
-    --accent-fg: #ffffff;
-    --accent-glow: rgba(16, 185, 129, 0.35);
+    /* accent (Dark Petrol Teal with Warm Stone foreground) */
+    --accent: #012C3C;
+    --accent-strong: #061417;
+    --accent-soft: #b8b0ab;
+    --accent-fg: #C6BFBB;
+    --accent-glow: rgba(1, 44, 60, 0.28);
 
     /* clip palette */
-    --c-video: #6a9bd8;
-    --c-text: #e8a44a;
-    --c-audio: #8cc79a;
-    --c-music: #14b8a6;
+    --c-video: #285669;
+    --c-text: #928477;
+    --c-audio: #012C3C;
+    --c-music: #6e6258;
   }
 
-  /* dark theme — cinematic, near-black like reference */
+  /* dark theme — abyssal teal, petrol, slate teal, taupe & warm stone */
   [data-theme="dark"],
   .dark {
     color-scheme: dark;
-    --bg: oklch(0.12 0.005 240);
-    --bg-1: oklch(0.16 0.006 240);
-    --bg-2: oklch(0.2 0.007 240);
-    --bg-3: oklch(0.24 0.008 240);
-    --bg-elev: oklch(0.22 0.007 240);
-    --border: oklch(0.26 0.008 240);
-    --border-strong: oklch(0.34 0.01 240);
-    --fg: oklch(0.97 0.003 240);
-    --fg-2: oklch(0.78 0.008 240);
-    --fg-3: oklch(0.6 0.012 240);
-    --fg-muted: oklch(0.48 0.012 240);
-    --hover: oklch(0.22 0.009 240);
-    --selected: oklch(0.30 0.03 162);
-    --shadow-sm: 0 1px 0 oklch(0 0 0 / 0.4), 0 1px 2px oklch(0 0 0 / 0.3);
-    --shadow-md: 0 1px 0 oklch(0 0 0 / 0.5), 0 6px 24px oklch(0 0 0 / 0.4);
-    --shadow-lg: 0 1px 0 oklch(0 0 0 / 0.6), 0 24px 60px oklch(0 0 0 / 0.5);
-    --track-bg: oklch(0.12 0.006 240);
-    --tl-bg: oklch(0.1 0.005 240);
-    --waveform: oklch(0.78 0.16 162 / 0.85);
-    --stage-bg: oklch(0.08 0.004 240);
-    /* the preview "screen" itself (canvas + letterbox): black in dark */
-    --screen-bg: oklch(0 0 0);
+    --bg: #061417;
+    --bg-1: #012C3C;
+    --bg-2: #123c4d;
+    --bg-3: #285669;
+    --bg-elev: #012C3C;
+    --border: #285669;
+    --border-strong: #928477;
+    --fg: #C6BFBB;
+    --fg-2: #b8b0ab;
+    --fg-3: #928477;
+    --fg-muted: #928477;
+    --hover: #285669;
+    --selected: #285669;
+    --shadow-sm: 0 1px 0 rgba(6, 20, 23, 0.65), 0 1px 2px rgba(6, 20, 23, 0.55);
+    --shadow-md: 0 1px 0 rgba(6, 20, 23, 0.75), 0 6px 24px rgba(6, 20, 23, 0.65);
+    --shadow-lg: 0 1px 0 rgba(6, 20, 23, 0.85), 0 24px 60px rgba(6, 20, 23, 0.75);
+    --track-bg: #08191d;
+    --tl-bg: #061417;
+    --waveform: #928477;
+    --stage-bg: #061417;
+    /* the preview "screen" itself (canvas + letterbox) */
+    --screen-bg: #061417;
 
-    /* accent (brand emerald — matches the OpenReel logo) */
-    --accent: oklch(0.7 0.15 162);
-    --accent-strong: oklch(0.63 0.16 162);
-    --accent-soft: oklch(0.7 0.15 162 / 0.2);
-    --accent-fg: oklch(0.99 0 0);
-    --accent-glow: oklch(0.7 0.15 162 / 0.45);
+    /* accent (Warm Stone with Abyssal Teal foreground) */
+    --accent: #C6BFBB;
+    --accent-strong: #928477;
+    --accent-soft: #285669;
+    --accent-fg: #061417;
+    --accent-glow: rgba(198, 191, 187, 0.25);
   }
 
   [data-density="compact"] {
@@ -124,47 +122,47 @@
      migrate to the new tokens. */
   :root,
   [data-theme="light"] {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 4%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 4%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 4%;
-    --primary: 160 84% 39%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 240 6% 10%;
-    --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 46%;
-    --accent-hsl: 240 5% 96%;
-    --accent-foreground: 240 6% 10%;
+    --background: 22 8.5% 75.5%;
+    --foreground: 191 59% 5.7%;
+    --card: 22 8.5% 81.5%;
+    --card-foreground: 191 59% 5.7%;
+    --popover: 22 8.5% 81.5%;
+    --popover-foreground: 191 59% 5.7%;
+    --primary: 196 97% 12%;
+    --primary-foreground: 22 8.5% 75.5%;
+    --secondary: 22 8.5% 69.5%;
+    --secondary-foreground: 191 59% 5.7%;
+    --muted: 22 8.5% 69.5%;
+    --muted-foreground: 197 45% 28.4%;
+    --accent-hsl: 22 8.5% 69.5%;
+    --accent-foreground: 191 59% 5.7%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --input: 240 6% 90%;
-    --ring: 160 84% 39%;
+    --input: 29 11.1% 52%;
+    --ring: 196 97% 12%;
     --radius: 0.625rem;
   }
 
   [data-theme="dark"],
   .dark {
-    --background: 220 12% 9%;
-    --foreground: 0 0% 95%;
-    --card: 220 10% 13%;
-    --card-foreground: 0 0% 95%;
-    --popover: 220 10% 13%;
-    --popover-foreground: 0 0% 95%;
-    --primary: 158 64% 52%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 220 8% 18%;
-    --secondary-foreground: 0 0% 95%;
-    --muted: 220 8% 18%;
-    --muted-foreground: 220 8% 65%;
-    --accent-hsl: 220 8% 22%;
-    --accent-foreground: 0 0% 95%;
+    --background: 191 59% 5.7%;
+    --foreground: 22 8.5% 75.5%;
+    --card: 196 97% 12%;
+    --card-foreground: 22 8.5% 75.5%;
+    --popover: 196 62% 18.5%;
+    --popover-foreground: 22 8.5% 75.5%;
+    --primary: 22 8.5% 75.5%;
+    --primary-foreground: 191 59% 5.7%;
+    --secondary: 197 45% 28.4%;
+    --secondary-foreground: 22 8.5% 75.5%;
+    --muted: 196 62% 18.5%;
+    --muted-foreground: 29 11.1% 52%;
+    --accent-hsl: 197 45% 28.4%;
+    --accent-foreground: 22 8.5% 75.5%;
     --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 95%;
-    --input: 220 8% 24%;
-    --ring: 158 64% 52%;
+    --input: 197 45% 28.4%;
+    --ring: 22 8.5% 75.5%;
   }
 
   html,

@@ -153,7 +153,7 @@ export interface BwfExportSettings {
   enabled: boolean;
   /** `bext` description. Omitted = the project name. */
   description?: string;
-  /** `bext` originator. Omitted = "OpenReel". */
+  /** `bext` originator. Omitted = "YAROVISION Reels". */
   originator?: string;
 }
 

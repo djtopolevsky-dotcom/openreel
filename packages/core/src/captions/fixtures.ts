@@ -31,7 +31,7 @@ export const MCC_HELLO = [
   "File Format=MacCaption_MCC V2.0",
   "",
   "UUID=00000000-0000-0000-0000-000000000001",
-  "Creation Program=OpenReel test fixture",
+  "Creation Program=YAROVISION Reels test fixture",
   "Time Code Rate=30DF",
   "",
   "00:00:00;00\tT49S494F43ZZ72F4FC9420FD1520OO74ZZD6AB",

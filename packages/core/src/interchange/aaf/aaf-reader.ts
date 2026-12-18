@@ -578,7 +578,7 @@ export function parseAaf(bytes: Uint8Array): { sequence: Sequence; report: Inter
     startTimecodeFrames = startTc.frames;
   }
   if (startTimecodeFrames) {
-    warnings.push("The sequence's start timecode is not stored by OpenReel; clips keep their offsets from the start of the sequence.");
+    warnings.push("The sequence's start timecode is not stored by YAROVISION Reels; clips keep their offsets from the start of the sequence.");
   }
 
   const sequence: Sequence = {

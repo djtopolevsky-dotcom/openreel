@@ -5,7 +5,7 @@
 //
 // Usage: node scripts/build-manifest.mjs <artifactsDir> <outFile>
 //   <artifactsDir> is searched recursively for the installers; filenames follow
-//   electron-builder's artifactName: OpenReel-<version>-<arch>.<ext>.
+//   electron-builder's artifactName: YAROVISION Reels-<version>-<arch>.<ext>.
 
 import { readdirSync, statSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -35,13 +35,13 @@ function walk(dir) {
   return out;
 }
 
-// Match the exact version: the arch token must directly follow `OpenReel-<version>-`.
+// Match the exact version: the arch token must directly follow `YAROVISION Reels-<version>-`.
 // A bare startsWith would also match prerelease artifacts that share the prefix
-// (OpenReel-1.0.0-alpha.17-arm64.dmg starts with OpenReel-1.0.0-) and could publish
+// (YAROVISION Reels-1.0.0-alpha.17-arm64.dmg starts with YAROVISION Reels-1.0.0-) and could publish
 // an old alpha installer as the 1.0.0 download.
 const escapedVersion = version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const artifactName = new RegExp(
-  `^OpenReel-${escapedVersion}-(arm64|x64|x86_64|amd64|universal)\\.`,
+  `^YAROVISION Reels-${escapedVersion}-(arm64|x64|x86_64|amd64|universal)\\.`,
 );
 const files = walk(artifactsDir).filter((f) =>
   artifactName.test(path.basename(f)),

@@ -47,7 +47,7 @@ function chartDng(options: { frameShift?: number } = {}): Uint8Array {
     colorMatrix1: CM,
     illuminant1: 21,
     asShotNeutral: n.map((v) => v / top),
-    make: "OpenReel",
+    make: "YAROVISION Reels",
     model: "E2E Chart",
     frameRate: 24,
   });

@@ -79,7 +79,7 @@ export function parseSipsSize(output: string): { width: number; height: number }
 
 /**
  * Proprietary camera RAW (CR2/CR3/NEF/ARW/RAF/...): developed by macOS ImageIO through `sips` into a PNG the
- * renderer can decode. Apple's engine picks white balance and tone; OpenReel's RAW Source Settings cannot
+ * renderer can decode. Apple's engine picks white balance and tone; YAROVISION Reels's RAW Source Settings cannot
  * change it. Other platforms have no such decoder and report a clear error (convert to DNG instead).
  */
 export async function developRawStill(args: { srcPath: string }): Promise<{ outPath: string; width: number; height: number }> {

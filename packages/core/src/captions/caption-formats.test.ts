@@ -125,7 +125,7 @@ describe("WebVTT clip metadata note", () => {
   it("writes a NOTE block under the header and leaves other formats alone", async () => {
     const { exportCaptionFile, parseCaptions } = await import("./caption-formats");
     const vtt = new TextDecoder().decode(exportCaptionFile(cues, "vtt", { metadataNote: ["A001: Scene 12A / Take 3", "Keywords: a --> b"] }).bytes);
-    expect(vtt.startsWith("WEBVTT\n\nNOTE OpenReel clip metadata\nA001: Scene 12A / Take 3\nKeywords: a -> b\n")).toBe(true);
+    expect(vtt.startsWith("WEBVTT\n\nNOTE YAROVISION Reels clip metadata\nA001: Scene 12A / Take 3\nKeywords: a -> b\n")).toBe(true);
     expect(parseCaptions(vtt).subtitles.map((c) => c.text)).toEqual(["Hello"]);
     const srt = new TextDecoder().decode(exportCaptionFile(cues, "srt", { metadataNote: ["x"] }).bytes);
     expect(srt).not.toContain("NOTE");

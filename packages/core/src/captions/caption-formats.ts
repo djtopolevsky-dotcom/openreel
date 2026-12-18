@@ -448,7 +448,7 @@ export function withVttNote(vtt: string, lines: readonly string[]): string {
   if (!clean.length) return vtt;
   const match = /^(\uFEFF?WEBVTT[^\n]*\n)/.exec(vtt);
   if (!match) return vtt;
-  return `${match[1]}\nNOTE OpenReel clip metadata\n${clean.join("\n")}\n${vtt.slice(match[1].length)}`;
+  return `${match[1]}\nNOTE YAROVISION Reels clip metadata\n${clean.join("\n")}\n${vtt.slice(match[1].length)}`;
 }
 
 /** Any caption format as file bytes, with the encoder's validation report. */

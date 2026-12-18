@@ -23,7 +23,7 @@ function context(
 ): TextAnimationContext {
   return {
     unit: {
-      text: "OpenReel",
+      text: "YAROVISION Reels",
       index,
       totalUnits,
       x: 0,

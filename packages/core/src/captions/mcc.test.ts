@@ -183,7 +183,7 @@ describe("MCC frame rate round trip", () => {
       expect(withProject.errors).toEqual([]);
       expect(withProject.subtitles.map((s) => s.text)).toEqual(["Hello\nworld", "Fifteen minutes in"]);
       expect(withProject.subtitles[1].startTime).toBeCloseTo(900, 1);
-      // An OpenReel export records the exact rate, so it reads back right even with no project rate.
+      // An YAROVISION Reels export records the exact rate, so it reads back right even with no project rate.
       const bare = parseMcc(content);
       expect(bare.subtitles[1].startTime).toBeCloseTo(900, 1);
     });

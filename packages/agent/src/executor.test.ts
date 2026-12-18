@@ -1493,7 +1493,7 @@ describe("executeTool", () => {
       {
         headline: "Ship motion ads",
         subheadline: "Create launch videos from product screens",
-        ctaText: "Try OpenReel",
+        ctaText: "Try YAROVISION Reels",
         brandColor: "#22c55e",
         duration: 8,
         intensity: 0.9,

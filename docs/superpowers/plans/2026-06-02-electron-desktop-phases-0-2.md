@@ -1,4 +1,4 @@
-# OpenReel Desktop (Electron) — Phases 0–2 Implementation Plan
+# YAROVISION Reels Desktop (Electron) — Phases 0–2 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -302,7 +302,7 @@ function createWindow(): void {
     },
   });
 
-  win.loadURL("data:text/html,<h1 style='color:white;background:%230a0a0a'>OpenReel Desktop boot OK</h1>");
+  win.loadURL("data:text/html,<h1 style='color:white;background:%230a0a0a'>YAROVISION Reels Desktop boot OK</h1>");
 }
 
 app.whenReady().then(() => {
@@ -322,7 +322,7 @@ app.on("window-all-closed", () => {
 - [ ] **Step 3: Build and launch**
 
 Run: `pnpm --filter @openreel/desktop build:main && pnpm --filter @openreel/desktop start`
-Expected: a window opens showing "OpenReel Desktop boot OK". Close it; process exits.
+Expected: a window opens showing "YAROVISION Reels Desktop boot OK". Close it; process exits.
 
 - [ ] **Step 4: Commit**
 
@@ -1078,7 +1078,7 @@ function rendererRoot(): string {
 - [ ] **Step 3: Build the renderer + main and launch**
 
 Run: `pnpm --filter @openreel/desktop build && pnpm --filter @openreel/desktop start`
-Expected: the **OpenReel editor UI** loads in the desktop window (welcome screen / editor). No `MobileBlocker`. Open DevTools (View menu or `win.webContents.openDevTools()` temporarily) and confirm in the console: `crossOriginIsolated === true`, and no failed font/worker/wasm requests (COEP smoke — spec §4.3 / Phase 0).
+Expected: the **YAROVISION Reels editor UI** loads in the desktop window (welcome screen / editor). No `MobileBlocker`. Open DevTools (View menu or `win.webContents.openDevTools()` temporarily) and confirm in the console: `crossOriginIsolated === true`, and no failed font/worker/wasm requests (COEP smoke — spec §4.3 / Phase 0).
 
 - [ ] **Step 4: Commit**
 
@@ -1324,7 +1324,7 @@ Change `RecentProject.fileHandle` (line 44) to `fileHandle?: ProjectFileRef;`, t
     if (isDesktopFs()) {
       const filePath = await window.openreel!.fs.showSaveDialog({
         defaultPath: `${project.name}.oreel`,
-        filters: [{ name: "OpenReel Project", extensions: ["oreel", "json"] }],
+        filters: [{ name: "YAROVISION Reels Project", extensions: ["oreel", "json"] }],
       });
       if (!filePath) return false;
       await window.openreel!.fs.writeFile(filePath, JSON.stringify(project, null, 2));
@@ -1368,7 +1368,7 @@ Change `RecentProject.fileHandle` (line 44) to `fileHandle?: ProjectFileRef;`, t
   async openProject(): Promise<Project | null> {
     if (isDesktopFs()) {
       const filePath = await window.openreel!.fs.showOpenDialog({
-        filters: [{ name: "OpenReel Project", extensions: ["oreel", "json"] }],
+        filters: [{ name: "YAROVISION Reels Project", extensions: ["oreel", "json"] }],
       });
       if (!filePath) return null;
       const content = await window.openreel!.fs.readFile(filePath);

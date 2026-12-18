@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make OpenReel's editing surface fully reachable through one undoable, serialized action seam with a plug-and-play action registry, a single capability manifest, a correct unified undo facade, headless-capable core, and `project` as the single source of truth — the prerequisites for the AI agent / MCP layer.
+**Goal:** Make YAROVISION Reels's editing surface fully reachable through one undoable, serialized action seam with a plug-and-play action registry, a single capability manifest, a correct unified undo facade, headless-capable core, and `project` as the single source of truth — the prerequisites for the AI agent / MCP layer.
 
 **Architecture:** Introduce an action-handler **registry** that the executor/validator/inverse-generator consult first (legacy `switch` as fallback), so new and migrated actions live in one place. Add the missing actions and persisted clip schema there. Build a typed **capability manifest**. Replace `project-store`'s tri-stack undo arbitration with a single timestamp-ordered **HistoryFacade**. Make the core run in pure Node. Migrate text/graphics/overlay state out of engine memory onto real timeline tracks so `project` is authoritative.
 

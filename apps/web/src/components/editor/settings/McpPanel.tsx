@@ -202,7 +202,7 @@ export const McpPanel: React.FC = () => {
           {t("Desktop only")}
         </span>
         <span className="block text-fg-2 font-normal mt-1 max-w-sm text-xs">
-          {t("The MCP server runs inside the OpenReel desktop app, letting external AI clients (Claude Desktop, Cursor, Cline) edit your project. Open OpenReel on desktop to configure it.")}
+          {t("The MCP server runs inside the YAROVISION Reels desktop app, letting external AI clients (Claude Desktop, Cursor, Cline) edit your project. Open YAROVISION Reels on desktop to configure it.")}
         </span>
       </div>
     );
@@ -248,7 +248,7 @@ export const McpPanel: React.FC = () => {
           <div role="alert" className="flex gap-2 rounded-md border border-border bg-background px-3 py-2.5 text-xs text-fg">
             <TriangleAlert size={14} className="mt-0.5 shrink-0 text-fg-2" aria-hidden />
             <span>
-              {t("The server could not start:")} <span className="font-mono">{startError}</span>. Quit and reopen OpenReel, or set
+              {t("The server could not start:")} <span className="font-mono">{startError}</span>. Quit and reopen YAROVISION Reels, or set
               OPENREEL_MCP_PORT to a free port.
             </span>
           </div>
@@ -350,7 +350,7 @@ export const McpPanel: React.FC = () => {
             {t("Client Setup")}
           </span>
           <span className="block text-fg-2 font-normal mt-0.5 text-xs">
-            {t("Pick your client. The shim connects to the running app automatically and survives token rotation and app restarts. OpenReel does not need to be open in front.")}
+            {t("Pick your client. The shim connects to the running app automatically and survives token rotation and app restarts. YAROVISION Reels does not need to be open in front.")}
           </span>
         </div>
         <ConnectSnippets status={status} />

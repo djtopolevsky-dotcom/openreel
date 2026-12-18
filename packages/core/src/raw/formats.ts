@@ -1,8 +1,8 @@
 /**
- * Which camera formats OpenReel can import, and why the others cannot.
+ * Which camera formats YAROVISION Reels can import, and why the others cannot.
  *
  * DNG is an open, documented specification (and CinemaDNG is a sequence of DNG
- * files), so OpenReel decodes it itself on every platform. The proprietary
+ * files), so YAROVISION Reels decodes it itself on every platform. The proprietary
  * still formats are undocumented and change per camera body; decoding them
  * needs a maintained library (LibRaw) whose WebAssembly build is not shipped
  * here, so they are handled by the operating system on desktop macOS and
@@ -11,7 +11,7 @@
  */
 
 export type RawSupport =
-  /** Decoded by OpenReel on web and desktop; the RAW Source Settings panel applies. */
+  /** Decoded by YAROVISION Reels on web and desktop; the RAW Source Settings panel applies. */
   | "native"
   /** Desktop macOS only: developed by Apple's ImageIO (via `sips`); the panel cannot change the development. */
   | "macos-imageio"
@@ -30,7 +30,7 @@ const PROPRIETARY_REASON =
   "Undocumented, per-camera-model format. Decoding needs LibRaw (or the vendor SDK), which is not bundled.";
 
 export const RAW_FORMATS: readonly RawFormatInfo[] = [
-  { id: "dng", label: "Adobe DNG / CinemaDNG", extensions: ["dng"], support: "native", reason: "Open specification; decoded by OpenReel (CFA and LinearRaw, uncompressed and lossless JPEG)." },
+  { id: "dng", label: "Adobe DNG / CinemaDNG", extensions: ["dng"], support: "native", reason: "Open specification; decoded by YAROVISION Reels (CFA and LinearRaw, uncompressed and lossless JPEG)." },
   { id: "cr2", label: "Canon CR2", extensions: ["cr2"], support: "macos-imageio", reason: PROPRIETARY_REASON },
   { id: "cr3", label: "Canon CR3", extensions: ["cr3"], support: "macos-imageio", reason: PROPRIETARY_REASON },
   { id: "nef", label: "Nikon NEF / NRW", extensions: ["nef", "nrw"], support: "macos-imageio", reason: PROPRIETARY_REASON },
@@ -75,7 +75,7 @@ export function rawImportBlocker(format: RawFormatInfo, canUseMacImageIO: boolea
   if (format.support === "native") return null;
   if (format.support === "macos-imageio" && canUseMacImageIO) return null;
   if (format.support === "macos-imageio") {
-    return `${format.label} files are not decoded by OpenReel: ${format.reason} Convert to DNG (Adobe DNG Converter is free), or use the OpenReel desktop app on macOS.`;
+    return `${format.label} files are not decoded by YAROVISION Reels: ${format.reason} Convert to DNG (Adobe DNG Converter is free), or use the YAROVISION Reels desktop app on macOS.`;
   }
   return `${format.label} is not supported: ${format.reason}`;
 }

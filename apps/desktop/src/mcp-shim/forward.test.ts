@@ -119,7 +119,7 @@ describe("createRetryingPoster", () => {
       throw new EndpointMissingError();
     });
     const poster = createRetryingPoster({ readEndpoint, post: vi.fn(), sleep: vi.fn() });
-    await expect(poster({ id: 1, method: "ping" })).rejects.toThrow("OpenReel isn't running. Start the app and retry.");
+    await expect(poster({ id: 1, method: "ping" })).rejects.toThrow("YAROVISION Reels isn't running. Start the app and retry.");
   });
 
   it("does not retry other HTTP errors", async () => {
@@ -163,7 +163,7 @@ describe("runDoctor", () => {
       post: vi.fn(),
     });
     expect(report.ok).toBe(false);
-    expect(report.lines.join("\n")).toMatch(/Start the OpenReel desktop app/);
+    expect(report.lines.join("\n")).toMatch(/Start the YAROVISION Reels desktop app/);
   });
 
   it("flags a stale endpoint file when nothing is listening", async () => {

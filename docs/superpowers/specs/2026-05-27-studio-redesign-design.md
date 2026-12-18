@@ -1,4 +1,4 @@
-# OpenReel Studio — Ground-Up Redesign
+# YAROVISION Reels Studio — Ground-Up Redesign
 
 **Date:** 2026-05-27
 **Status:** Draft — sections walked through and approved in brainstorming; awaiting final review of this written spec
@@ -12,7 +12,7 @@
 
 The current studio (`apps/studio`, branch `feat/studio-app`) is built around a raw node-graph canvas as its primary authoring surface. In practice this is too low-level — creators land on the editor and don't know how to start, and even the project's own author can't build a working effect or filter without friction. The complaint isn't about missing features; it's about navigation, discoverability, and mental model.
 
-The reference point is Snap Lens Studio's authoring experience, where creators think in terms of "track this subject, apply these behaviors". The output of OpenReel Studio is still `.fxpkg` video-VFX artifacts (per `STUDIO_PLAN.md`), but the **authoring experience** is being redesigned to be subject-first instead of graph-first.
+The reference point is Snap Lens Studio's authoring experience, where creators think in terms of "track this subject, apply these behaviors". The output of YAROVISION Reels Studio is still `.fxpkg` video-VFX artifacts (per `STUDIO_PLAN.md`), but the **authoring experience** is being redesigned to be subject-first instead of graph-first.
 
 `packages/fxpkg`, `apps/cloud`, and `infra/gpu-worker` are out of scope structurally — the redesign generates the same `.fxpkg` format the existing infrastructure consumes. The change is the studio UX and the new internal scene-store that drives it.
 
@@ -249,7 +249,7 @@ See §7.5. Filtering by selected subject's `kind` happens against `acceptsSubjec
 - `DetectorPool.ts` — lazily instantiates only the detectors the current Scene needs (MediaPipe Tasks Vision: `FaceLandmarker`, `ImageSegmenter`); tears down when a subject is removed.
 - `RenderLoop.ts` — `requestVideoFrameCallback` (fallback `requestAnimationFrame`); each frame: pull video frame → run detectors → execute compiled pipeline → composite.
 
-The pipeline execution itself uses the existing `packages/fxpkg` runtime — WebGPU primary path, WebGL2/Canvas2D fallback as already established for the OpenReel core. The preview engine is the studio-side host; the rendering primitives are shared with the rest of OpenReel.
+The pipeline execution itself uses the existing `packages/fxpkg` runtime — WebGPU primary path, WebGL2/Canvas2D fallback as already established for the YAROVISION Reels core. The preview engine is the studio-side host; the rendering primitives are shared with the rest of YAROVISION Reels.
 
 **Recompile vs. uniform update:**
 - Scene mutations (add/remove subject/behavior, reorder) → debounced 250ms → `sceneToGraph()` runs → pipeline rebuilt.

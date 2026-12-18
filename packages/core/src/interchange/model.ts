@@ -87,7 +87,7 @@ export interface SeqClip {
    */
   readonly nested?: Sequence;
   /**
-   * Set when this clip is the cut of one multicam angle (OpenReel keeps a multicam cut as ordinary
+   * Set when this clip is the cut of one multicam angle (YAROVISION Reels keeps a multicam cut as ordinary
    * clips of the active angle's media). FCPXML turns it into an `mc-clip`; the other formats ignore it.
    */
   readonly multicam?: { readonly sourceId: string; readonly angleId: string };
@@ -106,7 +106,7 @@ export interface SeqClip {
    * `scale` is a multiplier (1 = 100%). Absent = untouched. Only .prproj import fills it.
    */
   readonly motion?: { readonly x: number; readonly y: number; readonly scale: number; readonly rotation?: number };
-  /** The source file had the clip disabled. OpenReel has no clip enable flag: it is imported muted / transparent. */
+  /** The source file had the clip disabled. YAROVISION Reels has no clip enable flag: it is imported muted / transparent. */
   readonly disabled?: boolean;
   /** Extra clip metadata kept as `clip.metadata.<key>` (for example the .prproj origin). */
   readonly metadata?: Readonly<Record<string, unknown>>;
@@ -129,7 +129,7 @@ export interface SeqMulticam {
 
 export interface SeqTransition {
   readonly kind: SeqTransitionKind;
-  /** The specific OpenReel transition when the formats can name it (Premiere's transition names); `kind` is then "dissolve", what the others get. */
+  /** The specific YAROVISION Reels transition when the formats can name it (Premiere's transition names); `kind` is then "dissolve", what the others get. */
   readonly type?: TransitionType;
   /** The transition had settings (direction, border, ...) the formats do not carry. */
   readonly settingsLost?: boolean;
@@ -146,7 +146,7 @@ export interface SeqTrack {
   /** Hidden (video) or muted (audio). */
   readonly disabled: boolean;
   readonly locked: boolean;
-  /** Sync-lock state; undefined means "not stated" (treated as ON, the OpenReel default). */
+  /** Sync-lock state; undefined means "not stated" (treated as ON, the YAROVISION Reels default). */
   readonly syncLock?: boolean;
   /** Premiere-style track targeting. */
   readonly targeted?: boolean;
@@ -166,7 +166,7 @@ export interface SeqMarker {
 }
 
 export interface Sequence {
-  /** Id of the OpenReel sequence this was built from (nests): lets a format share one definition between instances. */
+  /** Id of the YAROVISION Reels sequence this was built from (nests): lets a format share one definition between instances. */
   readonly id?: string;
   readonly name: string;
   readonly rate: FrameRate;
@@ -190,7 +190,7 @@ export interface InterchangeReport {
   readonly warnings: string[];
   /** Dropped / approximated features, per clip (export side only). */
   readonly items?: ReportItem[];
-  /** Interchange track name ("V1", "A1") -> the OpenReel track's own name. */
+  /** Interchange track name ("V1", "A1") -> the YAROVISION Reels track's own name. */
   readonly trackNames?: Record<string, string>;
 }
 
@@ -212,7 +212,7 @@ export const KIND_TO_TRANSITION: Record<SeqTransitionKind, TransitionType> = {
   slide: "slide",
 };
 
-/** Sequence marker from an OpenReel marker. Optional fields appear only when set, so point markers stay `{ frame, name }`. */
+/** Sequence marker from an YAROVISION Reels marker. Optional fields appear only when set, so point markers stay `{ frame, name }`. */
 export function markerToSeq(m: Marker, rate: FrameRate): SeqMarker {
   const frame = Math.max(0, secondsToFrames(m.time, rate));
   const durationFrames = m.duration ? secondsToFrames(m.time + m.duration, rate) - frame : 0;
@@ -226,7 +226,7 @@ export function markerToSeq(m: Marker, rate: FrameRate): SeqMarker {
   };
 }
 
-/** OpenReel marker fields from a sequence marker (time/duration in seconds at `fps`). */
+/** YAROVISION Reels marker fields from a sequence marker (time/duration in seconds at `fps`). */
 export function seqToMarkerFields(
   m: SeqMarker,
   fps: number,
@@ -276,7 +276,7 @@ function fileUrlFor(media: MediaItem): string {
 
 const isVisualTrack = (track: Track): boolean => track.type === "video" || track.type === "image";
 
-/** Build the neutral sequence from an OpenReel project. */
+/** Build the neutral sequence from an YAROVISION Reels project. */
 export function projectToSequence(
   project: Project,
   options: ProjectToSequenceOptions = {},
@@ -520,7 +520,7 @@ export function projectToSequence(
       );
     }
   }
-  // OpenReel composites the FIRST track on top; interchange V1 is the bottom.
+  // YAROVISION Reels composites the FIRST track on top; interchange V1 is the bottom.
   const visual = all.filter(isVisualTrack).reverse();
   const audio = all.filter((t) => t.type === "audio");
   const tracks: SeqTrack[] = [
@@ -538,7 +538,7 @@ export function projectToSequence(
 
   return {
     sequence: {
-      name: project.name || "OpenReel Sequence",
+      name: project.name || "YAROVISION Reels Sequence",
       rate,
       width: project.settings.width,
       height: project.settings.height,
@@ -609,7 +609,7 @@ export interface ImportReport {
   readonly approximated: number;
 }
 
-/** A compound clip from an interchange file, converted to OpenReel tracks; becomes a project sequence on commit. */
+/** A compound clip from an interchange file, converted to YAROVISION Reels tracks; becomes a project sequence on commit. */
 export interface ImportedNest {
   /** The id the sequence will have in the project. */
   readonly id: string;
@@ -728,7 +728,7 @@ const DEFAULT_TRANSFORM = (opacity: number, motion?: SeqClip["motion"]): Clip["t
 
 export const DEFAULT_IMPORTED_MARKER_COLOR = "#3b82f6";
 
-/** Turn a neutral sequence into OpenReel tracks/markers, relinking media. */
+/** Turn a neutral sequence into YAROVISION Reels tracks/markers, relinking media. */
 export function sequenceToTimeline(
   seq: Sequence,
   options: SequenceToTimelineOptions,
@@ -988,7 +988,7 @@ export function sequenceToTimeline(
     };
   };
 
-  // Interchange V1 is the bottom layer; OpenReel lists the top layer first.
+  // Interchange V1 is the bottom layer; YAROVISION Reels lists the top layer first.
   function convertTracks(source: Sequence, sourceFps: number, stack: readonly unknown[]): Track[] {
     const video = source.tracks.filter((t) => t.kind === "video").map((t) => buildTrack(t, sourceFps, stack)).reverse();
     const audio = source.tracks.filter((t) => t.kind === "audio").map((t) => buildTrack(t, sourceFps, stack));

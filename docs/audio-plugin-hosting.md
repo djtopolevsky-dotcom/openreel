@@ -126,7 +126,7 @@ pnpm --filter @openreel/core exec vitest run src/audio/native-plugin/live       
 
 ## Ліцензування
 
-OpenReel поширюється за ліцензією MIT. Swift-хелпер — оригінальний код, написаний під системні фреймворки Apple; сторонній код не лінкується.
+YAROVISION Reels поширюється за ліцензією MIT. Swift-хелпер — оригінальний код, написаний під системні фреймворки Apple; сторонній код не лінкується.
 
 `openreel-vst3host` лінкує код зі Steinberg VST 3 SDK. Перевірено за першоджерелами 2026-11-20:
 

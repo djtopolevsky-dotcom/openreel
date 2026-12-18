@@ -294,7 +294,7 @@ export function checkExportRequest(request: ExportRequestInput, catalog: ExportO
 export async function preflightOutputPath(host: EditingHost, request: ExportRequestInput): Promise<ExportRequestIssue | null> {
   if (request.outputPath === undefined) return null;
   if (!host.files) {
-    return issue("UNSUPPORTED", "outputPath needs the desktop app.", "Omit outputPath and use the returned path, or run OpenReel desktop.");
+    return issue("UNSUPPORTED", "outputPath needs the desktop app.", "Omit outputPath and use the returned path, or run YAROVISION Reels desktop.");
   }
   const result = await host.files.resolve([request.outputPath], { mode: "write" });
   const rejected = result.rejected[0];

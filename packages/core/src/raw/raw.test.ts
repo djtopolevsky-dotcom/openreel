@@ -95,7 +95,7 @@ function chartOptions(overrides: Partial<DngWriteOptions> = {}): DngWriteOptions
     colorMatrix1: CM_D65,
     illuminant1: 21,
     asShotNeutral: neutralOf(CM_D65),
-    make: "OpenReel",
+    make: "YAROVISION Reels",
     model: "Test Chart",
     ...overrides,
   };
@@ -188,7 +188,7 @@ describe("DNG decode", () => {
     expect(dng.illuminant1).toBe(21);
     expect(dng.illuminant2).toBe(17);
     expect(dng.colorMatrix1?.[0]).toBeCloseTo(CM_D65[0], 5);
-    expect(dng.make).toBe("OpenReel");
+    expect(dng.make).toBe("YAROVISION Reels");
     expect(dng.model).toBe("Test Chart");
   });
 

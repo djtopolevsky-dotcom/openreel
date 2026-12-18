@@ -102,7 +102,7 @@ const near = (a: number, b: number) => Math.abs(a - b) < 0.01;
  * whether "24" means 24 or 23.976 fps (or "30" 30 or 29.97, "60" 60 or 59.94): MacCaption and ffmpeg both
  * write 23.976 as "24". Reading it as exactly 24 drifts about 1 s per 15 minutes on 23.976 media, so an
  * ambiguous label takes the project / sequence rate when that is one of the two candidates, then the exact
- * `OpenReel Frame Rate` header an OpenReel export records, and only then the literal integer rate.
+ * `YAROVISION Reels Frame Rate` header an YAROVISION Reels export records, and only then the literal integer rate.
  */
 function mccRate(
   label: string | undefined,
@@ -196,7 +196,7 @@ export function parseMcc(content: string, options: MccParseOptions = {}): MccPar
     const kv = /^\s*([A-Za-z][^=/]*?)\s*=\s*(.*)$/.exec(l);
     if (kv) header[kv[1].trim()] = kv[2].trim();
   }
-  const { rate } = mccRate(header["Time Code Rate"], hasDrop, options.frameRate, options.projectFrameRate, header["OpenReel Frame Rate"], issues);
+  const { rate } = mccRate(header["Time Code Rate"], hasDrop, options.frameRate, options.projectFrameRate, header["YAROVISION Reels Frame Rate"], issues);
   const decoder = new Cea608Decoder({ channel: options.ccChannel ?? 1, keepTags: options.styleTags === "keep" });
   const stats = { packets: 0, badChecksum: 0, badPacket: 0, dtvcc: 0, dtvccPackets: 0, timecodeJumps: 0 };
   let lastFrame = -1;
@@ -377,9 +377,9 @@ export function encodeMcc(subtitles: readonly Subtitle[], options: SccOptions = 
   const fractional = near(rate.fps, rate.nominal * FRACTIONAL);
   const rateKey = fractional ? ({ 24: "23.976", 30: "29.97", 60: "59.94" } as Record<number, string>)[rate.nominal] : String(rate.nominal);
   const rateCode = CDP_RATE_CODE[rateKey] ?? CDP_RATE_CODE[String(rate.nominal)] ?? 5;
-  const header = ["UUID=" + stableUuid(scc.content), "Creation Program=OpenReel", `Time Code Rate=${label}`];
+  const header = ["UUID=" + stableUuid(scc.content), "Creation Program=YAROVISION Reels", `Time Code Rate=${label}`];
   // The label cannot say 23.976 / 29.97 / 59.94 without drop-frame; record the real rate for readers that look.
-  if (fractional && !rate.dropFrame) header.push(`OpenReel Frame Rate=${Math.round(rate.nominal * 1000)}/1001`);
+  if (fractional && !rate.dropFrame) header.push(`YAROVISION Reels Frame Rate=${Math.round(rate.nominal * 1000)}/1001`);
   const lines: string[] = [...MCC_HEADER, ...header, ""];
   const step = Math.max(1, Math.round(rate.nominal / sccRate.nominal));
   let seq = 0;

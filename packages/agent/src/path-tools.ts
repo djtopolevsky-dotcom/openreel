@@ -29,13 +29,13 @@ const genId = (): string =>
 
 const DEFAULT_HINTS: Record<HostFileErrorCode, string> = {
   NO_PROJECT: "Call create_project (or open_project_file) first.",
-  NO_WINDOW: "Open the OpenReel window and retry.",
+  NO_WINDOW: "Open the YAROVISION Reels window and retry.",
   NOT_FOUND: "Check the path: pass an absolute path to an existing file or folder.",
   OUTSIDE_ALLOWED_ROOTS:
-    "Move the file into an allowed folder (get_app_state lists them in mcp.allowedRoots) or add its folder in OpenReel Settings > MCP > Allowed folders.",
+    "Move the file into an allowed folder (get_app_state lists them in mcp.allowedRoots) or add its folder in YAROVISION Reels Settings > MCP > Allowed folders.",
   UNSUPPORTED_TYPE: "Pass a video, audio, image or camera RAW file (or a folder of them).",
   UNREADABLE: "The file exists but cannot be read. Check its permissions and that it is not locked by another app.",
-  UNSUPPORTED: "This needs the OpenReel desktop app.",
+  UNSUPPORTED: "This needs the YAROVISION Reels desktop app.",
   INVALID_PARAMS: "Check the arguments against the tool's input schema.",
 };
 
@@ -53,7 +53,7 @@ function fromError(error: unknown): ToolResult {
   if (error instanceof HostFileError) return fileFailure(error.code, error.message, error.hint);
   const message = error instanceof Error ? error.message : "The operation failed";
   if (/no project is open/i.test(message)) return fileFailure("NO_PROJECT", "No project is open");
-  return fileFailure("UNREADABLE", message, "Retry; if it keeps failing, check the file and the OpenReel window.");
+  return fileFailure("UNREADABLE", message, "Retry; if it keeps failing, check the file and the YAROVISION Reels window.");
 }
 
 const noProject = (): ToolResult => fileFailure("NO_PROJECT", "No project is open");
@@ -109,7 +109,7 @@ export const PATH_TOOLS: RegisteredTool[] = [
     expensive: true,
     handler: async (args, host) => {
       if (typeof host.importMediaFromPath !== "function") {
-        return fileFailure("UNSUPPORTED", "import_media_from_path is not available in this host.", "It needs the OpenReel desktop app.");
+        return fileFailure("UNSUPPORTED", "import_media_from_path is not available in this host.", "It needs the YAROVISION Reels desktop app.");
       }
       const paths = args.paths;
       if (!Array.isArray(paths) || paths.length === 0 || paths.length > 500 || paths.some((p) => typeof p !== "string" || !p.trim())) {
@@ -158,7 +158,7 @@ export const PATH_TOOLS: RegisteredTool[] = [
     expensive: false,
     handler: async (args, host) => {
       if (typeof host.openProjectFile !== "function") {
-        return fileFailure("UNSUPPORTED", "open_project_file is not available in this host.", "It needs the OpenReel desktop app.");
+        return fileFailure("UNSUPPORTED", "open_project_file is not available in this host.", "It needs the YAROVISION Reels desktop app.");
       }
       const requested = readPath(args);
       if (!requested.ok) return requested.result;
@@ -188,7 +188,7 @@ export const PATH_TOOLS: RegisteredTool[] = [
     expensive: false,
     handler: async (args, host) => {
       if (typeof host.saveProjectAs !== "function") {
-        return fileFailure("UNSUPPORTED", "save_project_as is not available in this host.", "It needs the OpenReel desktop app.");
+        return fileFailure("UNSUPPORTED", "save_project_as is not available in this host.", "It needs the YAROVISION Reels desktop app.");
       }
       const requested = readPath(args);
       if (!requested.ok) return requested.result;
@@ -225,7 +225,7 @@ export const PATH_TOOLS: RegisteredTool[] = [
     expensive: false,
     handler: async (args, host) => {
       if (!host.files) {
-        return fileFailure("UNSUPPORTED", "import_timeline_from_path is not available in this host.", "It needs the OpenReel desktop app.");
+        return fileFailure("UNSUPPORTED", "import_timeline_from_path is not available in this host.", "It needs the YAROVISION Reels desktop app.");
       }
       const requested = readPath(args);
       if (!requested.ok) return requested.result;
@@ -252,7 +252,7 @@ export const PATH_TOOLS: RegisteredTool[] = [
         } catch (error) {
           return fileFailure(
             "UNSUPPORTED_TYPE",
-            error instanceof Error ? error.message : "The file is not a timeline OpenReel can import.",
+            error instanceof Error ? error.message : "The file is not a timeline YAROVISION Reels can import.",
             "Supported: xmeml (Premiere / Resolve / FCP7 XML), FCPXML, OTIO and AAF.",
           );
         }

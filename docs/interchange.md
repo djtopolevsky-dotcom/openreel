@@ -12,8 +12,8 @@ Cross dissolve, dip to black / white, wipe, push та slide завжди зап�
 
 | Формат | Як записується | Звіт |
 |--------|----------------|------|
-| XMEML  | `<transitionitem>` із назвою Premiere як `<name>` / `<effectid>` та її кошиком (bin) як `<effectcategory>` (Film Dissolve, Additive Dissolve, Iris Round / Box / Cross / Diamond, Band Wipe, Barn Doors, Clock Wipe, Gradient Wipe, Radial Wipe, Venetian Blinds, Checkerboard, Checker Wipe, Inset, Wedge Wipe, Random Blocks, Random Wipe, Split, Cube Spin, Flip Over, Cross Zoom, Page Peel, Page Turn). Ті самі назви імпортуються як той самий тип OpenReel із налаштуваннями за замовчуванням. | Апроксимовано лише тоді, коли перехід має нестандартні налаштування (напрямок, рамка, seed...): XMEML їх не зберігає. |
-| OTIO   | `Transition.1` `Custom_Transition` із назвою, як зазначено вище, а також точним типом, різновидом (kind) і вирівнюванням OpenReel у `metadata.openreel`; тип зчитується назад із метаданих (або з точної назви Premiere з іншого інструмента). | Апроксимовано лише для нестандартних налаштувань, які залишаються в метаданих і відновлюються під час зворотного імпорту в OpenReel. |
+| XMEML  | `<transitionitem>` із назвою Premiere як `<name>` / `<effectid>` та її кошиком (bin) як `<effectcategory>` (Film Dissolve, Additive Dissolve, Iris Round / Box / Cross / Diamond, Band Wipe, Barn Doors, Clock Wipe, Gradient Wipe, Radial Wipe, Venetian Blinds, Checkerboard, Checker Wipe, Inset, Wedge Wipe, Random Blocks, Random Wipe, Split, Cube Spin, Flip Over, Cross Zoom, Page Peel, Page Turn). Ті самі назви імпортуються як той самий тип YAROVISION Reels із налаштуваннями за замовчуванням. | Апроксимовано лише тоді, коли перехід має нестандартні налаштування (напрямок, рамка, seed...): XMEML їх не зберігає. |
+| OTIO   | `Transition.1` `Custom_Transition` із назвою, як зазначено вище, а також точним типом, різновидом (kind) і вирівнюванням YAROVISION Reels у `metadata.openreel`; тип зчитується назад із метаданих (або з точної назви Premiere з іншого інструмента). | Апроксимовано лише для нестандартних налаштувань, які залишаються в метаданих і відновлюються під час зворотного імпорту в YAROVISION Reels. |
 | FCPXML | Cross dissolve. Final Cut зіставляє переходи за власними ідентифікаторами ефектів, які не записуються. | Апроксимовано, із зазначенням найближчого переходу Final Cut для застосування вручну. |
 | EDL / AAF | Dissolve (EDL додає `* EFFECT NAME: <NAME>` як коментар). | Апроксимовано. |
 
@@ -43,11 +43,11 @@ Cross dissolve, dip to black / white, wipe, push та slide завжди зап�
 | FCPXML  | `<media><multicam>` з кожним ракурсом та `<mc-clip>` для кожної склейки. Імпорт зчитує лише вибраний ракурс (інші ракурси не зберігаються; про це повідомляється у звіті). |
 | OTIO, EDL | Згладжується до кліпу активного ракурсу; один запис у звіті на кожну склейку. |
 
-Структура multiclip в XMEML відтворює формат `multiclip > angle` із Final Cut Pro 7 по пам’яті; `offsetseconds` — це доповнення OpenReel (субкадрові зсуви синхронізації мають зберігатися). Вона перевірена структурно (`validateXmeml`, `xmllint`) і через цикл експорт-імпорт (round trip), але НЕ відкривалася в Premiere Pro або Resolve. Якщо хост ігнорує multiclip, він усе одно отримує коректні кліпи активного ракурсу.
+Структура multiclip в XMEML відтворює формат `multiclip > angle` із Final Cut Pro 7 по пам’яті; `offsetseconds` — це доповнення YAROVISION Reels (субкадрові зсуви синхронізації мають зберігатися). Вона перевірена структурно (`validateXmeml`, `xmllint`) і через цикл експорт-імпорт (round trip), але НЕ відкривалася в Premiere Pro або Resolve. Якщо хост ігнорує multiclip, він усе одно отримує коректні кліпи активного ракурсу.
 
 ## Зміна часу — Retime (OTIO)
 
-Кліп або вкладена секвенція зі зміною часу записується з ефектом `LinearTimeWarp.1` (`time_scalar`, знаковий: від’ємне значення відтворює у зворотному напрямку, ніколи не 0). `source_range` кліпу починається в часі медіа (кадри з частотою медіа; для вкладеної секвенції — у власному часі вкладеної секвенції), а його `duration` — це довжина, яку елемент займає на батьківській доріжці (час таймлайну), тож спожитий обсяг медіа дорівнює `duration * |time_scalar|`. Ядро OTIO не враховує часові ефекти в `Item.duration()` / `range_in_parent`, тому зайняття довжини на таймлайні є домовленістю, за якою читачі виконують компонування. Точна кінцева точка також зберігається в `metadata.openreel.outFrames`, тож OpenReel виконує цикл експорт-імпорт точно.
+Кліп або вкладена секвенція зі зміною часу записується з ефектом `LinearTimeWarp.1` (`time_scalar`, знаковий: від’ємне значення відтворює у зворотному напрямку, ніколи не 0). `source_range` кліпу починається в часі медіа (кадри з частотою медіа; для вкладеної секвенції — у власному часі вкладеної секвенції), а його `duration` — це довжина, яку елемент займає на батьківській доріжці (час таймлайну), тож спожитий обсяг медіа дорівнює `duration * |time_scalar|`. Ядро OTIO не враховує часові ефекти в `Item.duration()` / `range_in_parent`, тому зайняття довжини на таймлайні є домовленістю, за якою читачі виконують компонування. Точна кінцева точка також зберігається в `metadata.openreel.outFrames`, тож YAROVISION Reels виконує цикл експорт-імпорт точно.
 `validateOtio` відхиляє відсутній, нескінченний або нульовий `time_scalar`.
 
 ## Зміна часу — Retime (XMEML)
@@ -60,13 +60,13 @@ Cross dissolve, dip to black / white, wipe, push та slide завжди зап�
 
 | Формат | Верифіковано | НЕ верифіковано |
 |--------|--------------|-----------------|
-| XMEML | Власний імпортер OpenReel (round trip, `nest-roundtrip.test.ts`); `validateXmeml`; коректність синтаксису `xmllint --noout` | Відкриття в Adobe Premiere Pro або DaVinci Resolve. Розкладка multiclip відтворює Final Cut Pro 7 по пам’яті. |
-| FCPXML | Власний імпортер OpenReel (round trip) та структурні тести | Відкриття у Final Cut Pro або Resolve. Валідація за DTD не запускається. |
-| OTIO | Власний імпортер OpenReel; `validateOtio`; еталонний Python-читач `opentimelineio` (0.18.1, один ручний запуск на машині розробника, 7 файлів із вкладеннями/retime; не в CI) | Відкриття в NLE, що читає OTIO. |
-| EDL (CMX3600) | Власний імпортер OpenReel та тести формату | Імпорт у Premiere, Resolve або Avid. |
-| AAF | Власний AAF-читач OpenReel та структурні тести | Відкриття в Avid Media Composer, Premiere Pro або Resolve. |
+| XMEML | Власний імпортер YAROVISION Reels (round trip, `nest-roundtrip.test.ts`); `validateXmeml`; коректність синтаксису `xmllint --noout` | Відкриття в Adobe Premiere Pro або DaVinci Resolve. Розкладка multiclip відтворює Final Cut Pro 7 по пам’яті. |
+| FCPXML | Власний імпортер YAROVISION Reels (round trip) та структурні тести | Відкриття у Final Cut Pro або Resolve. Валідація за DTD не запускається. |
+| OTIO | Власний імпортер YAROVISION Reels; `validateOtio`; еталонний Python-читач `opentimelineio` (0.18.1, один ручний запуск на машині розробника, 7 файлів із вкладеннями/retime; не в CI) | Відкриття в NLE, що читає OTIO. |
+| EDL (CMX3600) | Власний імпортер YAROVISION Reels та тести формату | Імпорт у Premiere, Resolve або Avid. |
+| AAF | Власний AAF-читач YAROVISION Reels та структурні тести | Відкриття в Avid Media Composer, Premiere Pro або Resolve. |
 
-Коротко: кожен формат перевірено власним імпортером OpenReel і нашими валідаторами специфікацій. Цикл експорт-імпорт через інші NLE (Premiere Pro, DaVinci Resolve, Final Cut Pro, Avid) НЕ верифіковано. Діалог експорту показує те саме зауваження. Коли цикл експорт-імпорт у певному NLE буде фактично протестовано, зафіксуйте тут програму, версію та результат, перш ніж змінювати формулювання.
+Коротко: кожен формат перевірено власним імпортером YAROVISION Reels і нашими валідаторами специфікацій. Цикл експорт-імпорт через інші NLE (Premiere Pro, DaVinci Resolve, Final Cut Pro, Avid) НЕ верифіковано. Діалог експорту показує те саме зауваження. Коли цикл експорт-імпорт у певному NLE буде фактично протестовано, зафіксуйте тут програму, версію та результат, перш ніж змінювати формулювання.
 
 ## Тести циклічного експорту-імпорту (round-trip)
 
@@ -114,7 +114,7 @@ File > Export timeline > AAF (Avid/Premiere/Resolve) записує `.aaf`; File
 * Вбудовані медіа (essence): ніколи не записуються і не витягуються під час імпорту; медіа повторно прив’язуються за назвою або додаються як офлайн-заповнювач.
 * Зміна часу аудіо (швидкість аудіо), фейди, панорамування, аудіорозчинення, швидкість і підсилення з ключовими кадрами (лише сталі значення).
 * Колір маркерів; блокування доріжки, таргетинг, блокування синхронізації та прапорці вимкнення звуку / приховування доріжки; компоненти `EssenceGroup`, `Selector` і `NestedScope` під час імпорту (залишаються як прогалини з попередженням).
-* Початковий таймкод під час імпорту (секвенції OpenReel його не мають).
+* Початковий таймкод під час імпорту (секвенції YAROVISION Reels його не мають).
 
 ### Як це перевірялося
 
@@ -146,4 +146,4 @@ ClipTrack > TransitionItems > VideoTransitionItem
 
 У що перетворюється кожна частина, перелічено в `docs/PREMIERE-GAPS.md` ("`.prproj` import"). Звіт (`importReport` у результаті імпорту) підраховує відкинуті та апроксимовані елементи для кожного кліпу й містить примітки щодо того, що ніколи не зчитується.
 
-Статус верифікації: лише власні тести OpenReel із власноруч створеними тестовими заготовками (`__fixtures__/main-cut.prproj`, згенерований `packages/core/scripts/gen-prproj-fixture.py`; поруч лежить читабельний XML). Проєкт, записаний програмою Adobe Premiere Pro, НЕ відкривався цим імпортером.
+Статус верифікації: лише власні тести YAROVISION Reels із власноруч створеними тестовими заготовками (`__fixtures__/main-cut.prproj`, згенерований `packages/core/scripts/gen-prproj-fixture.py`; поруч лежить читабельний XML). Проєкт, записаний програмою Adobe Premiere Pro, НЕ відкривався цим імпортером.

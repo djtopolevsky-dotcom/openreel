@@ -19,7 +19,7 @@ import { nearestMarkerColorName } from "./marker-export";
  * OpenTimelineIO (.otio JSON). Written with the current core schemas
  * (Timeline.1, Stack.1, Track.1, Clip.2, Gap.1, Transition.1, Marker.2,
  * ExternalReference.1, LinearTimeWarp.1); read accepts Clip.1 / Clip.2 and
- * ExternalReference / MissingReference. OpenReel-only facts that OTIO has no
+ * ExternalReference / MissingReference. YAROVISION Reels-only facts that OTIO has no
  * field for (opacity, level, sync lock, targeting, link ids, exact out points)
  * live under `metadata.openreel`, which every OTIO tool preserves.
  */
@@ -498,7 +498,7 @@ export function parseOtio(source: string): { sequence: Sequence; report: Interch
     available?: JsonObject;
   }
   const mediaMap = new Map<string, MutableMedia>();
-  /** Nested sequences by the OpenReel sequence id they were written from, so every instance shares one definition. */
+  /** Nested sequences by the YAROVISION Reels sequence id they were written from, so every instance shares one definition. */
   const nestById = new Map<string, Sequence>();
 
   interface ParsedClip {
@@ -771,7 +771,7 @@ export function parseOtio(source: string): { sequence: Sequence; report: Interch
       parsedTracks.push(parseTrack(t, kind, kind === "video" ? vi++ : ai++));
     }
 
-    // Fold OpenReel's synthesized linked-audio tracks back into their video clips.
+    // Fold YAROVISION Reels's synthesized linked-audio tracks back into their video clips.
     const videoByLink = new Map<string, SeqClip>();
     for (const p of parsedTracks) {
       if (p.track.kind !== "video") continue;

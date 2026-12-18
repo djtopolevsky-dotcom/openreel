@@ -35,7 +35,7 @@ export async function placeOutput(
     source = await fs.realpath(args.from);
     const tempReal = await fs.realpath(tempRoot);
     if (path.dirname(source) !== tempReal || !path.basename(source).startsWith(EXPORT_TEMP_PREFIX)) {
-      return { ok: false, code: "INVALID_PARAMS", message: "The source is not an OpenReel export file." };
+      return { ok: false, code: "INVALID_PARAMS", message: "The source is not an YAROVISION Reels export file." };
     }
     if (!(await fs.stat(source)).isFile()) {
       return { ok: false, code: "NOT_FOUND", message: "The exported file is missing." };

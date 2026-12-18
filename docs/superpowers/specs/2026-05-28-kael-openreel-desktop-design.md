@@ -1,4 +1,4 @@
-# OpenReel Desktop — Design Spec
+# YAROVISION Reels Desktop — Design Spec
 
 > **⚠️ SUPERSEDED (2026-06-02).** This native Rust + wgpu + kael plan has been superseded by
 > [`2026-06-02-electron-desktop-native-offload-design.md`](./2026-06-02-electron-desktop-native-offload-design.md),
@@ -15,15 +15,15 @@
 
 ## 1. Context
 
-OpenReel already ships a native iOS app and a native Android app, and runs a TypeScript editor in the browser via `apps/web` + `packages/core`. The mobile apps are in real users' hands and define the feature floor the desktop must match. The previously written desktop plan recommended **Tauri 2 + React** to reuse the web editor. This spec replaces that plan: the desktop is being rebuilt **natively in Rust on top of the `kael` UI framework** (just published as 0.1.2) with a single **wgpu** render graph. The decision is irreversible at the architectural level — there is no WebView fallback path in any phase.
+YAROVISION Reels already ships a native iOS app and a native Android app, and runs a TypeScript editor in the browser via `apps/web` + `packages/core`. The mobile apps are in real users' hands and define the feature floor the desktop must match. The previously written desktop plan recommended **Tauri 2 + React** to reuse the web editor. This spec replaces that plan: the desktop is being rebuilt **natively in Rust on top of the `kael` UI framework** (just published as 0.1.2) with a single **wgpu** render graph. The decision is irreversible at the architectural level — there is no WebView fallback path in any phase.
 
-The goal of this document is to be the canonical build guide for OpenReel Desktop, sequenced from Phase 0 through Phase 6. It is intentionally agnostic to team size: the order of phases and the dependencies between them apply whether one engineer or ten are working on them.
+The goal of this document is to be the canonical build guide for YAROVISION Reels Desktop, sequenced from Phase 0 through Phase 6. It is intentionally agnostic to team size: the order of phases and the dependencies between them apply whether one engineer or ten are working on them.
 
 ## 2. Goal & positioning
 
 ### Goal
 
-Build **OpenReel Desktop**, a native Rust video editor on top of **kael 0.1.2+**, that ships in stages from a minimum-viable editor loop to a tool that can replace DaVinci Resolve and CapCut for desktop users. The public beta target is **feature parity with the iOS app**, since iOS's `TimelineSourceMapper` is the cross-platform reference for timeline math. The long-term target is to combine DaVinci's pro density with CapCut's creator-grade AI features (transcription, auto-caption, background removal, object tracking, beat detection) inherited from the existing OpenReel mobile feature set.
+Build **YAROVISION Reels Desktop**, a native Rust video editor on top of **kael 0.1.2+**, that ships in stages from a minimum-viable editor loop to a tool that can replace DaVinci Resolve and CapCut for desktop users. The public beta target is **feature parity with the iOS app**, since iOS's `TimelineSourceMapper` is the cross-platform reference for timeline math. The long-term target is to combine DaVinci's pro density with CapCut's creator-grade AI features (transcription, auto-caption, background removal, object tracking, beat detection) inherited from the existing YAROVISION Reels mobile feature set.
 
 ### Why kael + wgpu (not Tauri + React)
 
@@ -36,7 +36,7 @@ Build **OpenReel Desktop**, a native Rust video editor on top of **kael 0.1.2+**
 
 - **Pro-density timeline** (DaVinci/Premiere style) from v1 — signals "serious tool" on first open.
 - **Single workspace v1, workspace tabs in v2** (Edit / Color / Audio / Captions / Deliver) — the panel system is designed for workspace switching from day one.
-- **CapCut-tier AI features inherited from mobile** — runs through the existing OpenReel cloud, never bundled credentials.
+- **CapCut-tier AI features inherited from mobile** — runs through the existing YAROVISION Reels cloud, never bundled credentials.
 - **Cross-platform `.openreel` round-trip** — a project authored on desktop opens and renders identically on iOS, Android, and web within tolerance.
 
 ## 3. Non-goals (across all phases)
@@ -170,7 +170,7 @@ Top-level menus: **File / Edit / Project / Clip / Timeline / Text / Effects / Au
 ### Theme
 
 - **Dark-first** (matches mobile parity rule, matches mockup, matches pro-tool norms).
-- **Single accent**, OpenReel brand color by default, per-user override later.
+- **Single accent**, YAROVISION Reels brand color by default, per-user override later.
 - **Light theme deferred to Phase 5+**; not in the public-beta surface.
 - **Accessibility**: AA contrast minimum, 16 px base font, focus rings always visible, full keyboard navigation across the window by Phase 3.
 
@@ -292,7 +292,7 @@ Seven phases. Each names its goal, what it ships, and the exit criterion that un
 
 ### Phase 6 — Collaboration, sync, studio (platform play)
 
-**Goal:** The features that make OpenReel a platform, not just an app.
+**Goal:** The features that make YAROVISION Reels a platform, not just an app.
 
 **Ships:**
 
@@ -300,7 +300,7 @@ Seven phases. Each names its goal, what it ships, and the exit criterion that un
 - Review/approval links: browser-based read-only render shared via short-lived URL.
 - Team libraries: shared assets, templates, brand kits, LUTs, fonts, AI presets.
 - Creator marketplace (aligned with `STUDIO_PLAN.md`): authors publish `.fxpkg` effects/templates from desktop; consumers install via in-app catalog; signed packages with creator royalties.
-- Render farm hooks: optional cloud GPU export for long projects (existing OpenReel cloud worker pool).
+- Render farm hooks: optional cloud GPU export for long projects (existing YAROVISION Reels cloud worker pool).
 - Plugin SDK v1: third-party effects, exporters, panels. Sandboxed.
 - Localization (10+ languages, translation infrastructure).
 - Telemetry & crash reporting (opt-in, privacy-forward).
@@ -331,7 +331,7 @@ These don't get their own phase — they're built in incrementally:
 
 These do not block starting Phase 0. They need concrete answers no later than the phase that depends on them.
 
-- **AI cloud auth concrete protocol.** Mobile uses App Attest (iOS) and Play Integrity (Android) to mint short-lived JWTs. Desktop equivalent likely a browser-based OAuth code-flow with the existing OpenReel cloud, then short-lived JWT swap. Needs design before Phase 3.
+- **AI cloud auth concrete protocol.** Mobile uses App Attest (iOS) and Play Integrity (Android) to mint short-lived JWTs. Desktop equivalent likely a browser-based OAuth code-flow with the existing YAROVISION Reels cloud, then short-lived JWT swap. Needs design before Phase 3.
 - **Updater strategy.** Sparkle / WinSparkle / AppImage check — needs codesign/notarisation infrastructure stand-up before Phase 4.
 - **Plugin / effect format (`.fxpkg`).** Already specified in `STUDIO_PLAN.md` at a high level. Needs Rust ABI shape before Phase 5.
 - **Telemetry/crash reporting choice.** Sentry vs custom — needs privacy review before Phase 6.

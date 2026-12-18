@@ -117,7 +117,7 @@ describe("Lesson Hub", () => {
     const onClose = vi.fn();
     render(<Sheet onClose={onClose} />);
 
-    expect(screen.getByRole("dialog", { name: "Learn OpenReel" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Learn YAROVISION Reels" })).toBeTruthy();
     expect(screen.getAllByRole("listitem")).toHaveLength(6);
     expect(screen.getByText("2 of 6", { exact: false })).toBeTruthy();
     expect(screen.getByText("Up next")).toBeTruthy();

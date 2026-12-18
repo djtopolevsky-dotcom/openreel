@@ -84,7 +84,7 @@ export async function renderCacheDirInfo(root: string, projectId: string): Promi
 export function parseProject(json: string): Project {
   const parsed = JSON.parse(json) as Project | { project?: Project };
   const project = (parsed as { project?: Project }).project && !(parsed as Project).mediaLibrary ? (parsed as { project: Project }).project : (parsed as Project);
-  if (!project?.mediaLibrary || !Array.isArray(project.mediaLibrary.items)) throw new Error("That is not an OpenReel project.");
+  if (!project?.mediaLibrary || !Array.isArray(project.mediaLibrary.items)) throw new Error("That is not an YAROVISION Reels project.");
   return project;
 }
 

@@ -22,9 +22,9 @@ export function buildMenuTemplate(platform: string, locale: Locale = "en"): Menu
   const template: MenuNode[] = [];
   if (isMac) {
     template.push({
-      label: translate(locale, "OpenReel"),
+      label: translate(locale, "YAROVISION Reels"),
       submenu: [
-        { label: translate(locale, "About OpenReel"), role: "about" },
+        { label: translate(locale, "About YAROVISION Reels"), role: "about" },
         { label: translate(locale, "Settings…"), accelerator: "Cmd+,", actionId: "settings" },
         { label: translate(locale, "Quit"), role: "quit", accelerator: "Cmd+Q" },
       ],
@@ -82,7 +82,7 @@ export function buildMenuTemplate(platform: string, locale: Locale = "en"): Menu
     label: translate(locale, "Help"),
     submenu: [
       { label: translate(locale, "Welcome & Setup…"), actionId: "showWelcomeSetup" },
-      { label: translate(locale, "Learn OpenReel…"), actionId: "openLessons" },
+      { label: translate(locale, "Learn YAROVISION Reels…"), actionId: "openLessons" },
       { label: translate(locale, "Connect an AI Agent…"), actionId: "connectAgent" },
       { label: translate(locale, "Open Source Licenses"), actionId: "openLicenses" },
     ],

@@ -1,5 +1,5 @@
 /**
- * Files the desktop app registers with the operating system (File > Open With, double-click, `OpenReel file.srt`).
+ * Files the desktop app registers with the operating system (File > Open With, double-click, `YAROVISION Reels file.srt`).
  * One list drives the open-file routing, the electron-builder `fileAssociations` and the tests that keep the two
  * in step. Pure: no electron import.
  */
@@ -25,7 +25,7 @@ export interface FileAssociation {
 }
 
 export const FILE_ASSOCIATIONS: readonly FileAssociation[] = [
-  { ext: "oreel", name: "OpenReel Project", description: "OpenReel project", role: "Editor", rank: "Owner", mimeType: "application/vnd.openreel.project+json" },
+  { ext: "oreel", name: "YAROVISION Reels Project", description: "YAROVISION Reels project", role: "Editor", rank: "Owner", mimeType: "application/vnd.openreel.project+json" },
   { ext: "srt", name: "SubRip Captions", description: "SubRip (.srt) captions", role: "Viewer", rank: "Alternate", mimeType: "application/x-subrip" },
   { ext: "vtt", name: "WebVTT Captions", description: "WebVTT captions", role: "Viewer", rank: "Alternate", mimeType: "text/vtt" },
   { ext: "scc", name: "Scenarist Closed Captions", description: "SCC closed captions", role: "Viewer", rank: "Alternate", mimeType: "text/x-scc" },

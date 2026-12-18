@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Give the OpenReel desktop app a native shell (frameless window + per-platform chrome + native menu), a DaVinci Resolve-style charcoal/teal theme, a desktop-only boot path with an Edit/Color/Deliver workspace scaffold, AND slim it down (strip the 62MB ffmpeg.wasm on desktop, trim fonts, add electron-builder packaging).
+**Goal:** Give the YAROVISION Reels desktop app a native shell (frameless window + per-platform chrome + native menu), a DaVinci Resolve-style charcoal/teal theme, a desktop-only boot path with an Edit/Color/Deliver workspace scaffold, AND slim it down (strip the 62MB ffmpeg.wasm on desktop, trim fonts, add electron-builder packaging).
 
 **Architecture:** A desktop-only view layer under `apps/web/src/desktop/` (gated on `window.openreel?.platform === "desktop"`, tree-shaken out of the web bundle) that reuses all shared stores/engines/hooks. Native chrome lives in the Electron main process (`apps/desktop`). The theme is a `.openreel-desktop` CSS-variable override that retints the existing token system. Slimming is a build-time ffmpeg.wasm exclusion + font curation + electron-builder.
 
@@ -396,7 +396,7 @@ export function DesktopTitleBar({ platform, children }: { platform: string; chil
       style={{ WebkitAppRegion: "drag" } as React.CSSProperties}
     >
       <div className="flex items-center gap-3" style={{ paddingLeft: isMac ? 76 : 12 }}>
-        <span className="text-xs font-semibold tracking-wide text-fg-2">OpenReel</span>
+        <span className="text-xs font-semibold tracking-wide text-fg-2">YAROVISION Reels</span>
       </div>
       <div className="flex items-center" style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}>
         {children}
@@ -562,7 +562,7 @@ describe("DesktopApp", () => {
   });
   it("renders the title bar and workspace", () => {
     const { getByText, getByRole } = render(<DesktopApp />);
-    expect(getByText("OpenReel")).toBeTruthy();
+    expect(getByText("YAROVISION Reels")).toBeTruthy();
     expect(getByRole("tablist")).toBeTruthy();
   });
 });
@@ -649,7 +649,7 @@ import { buildMenuTemplate } from "../src/main/app-menu";
 describe("buildMenuTemplate", () => {
   it("includes the app menu first on mac and not on others", () => {
     const mac = buildMenuTemplate("darwin");
-    expect(mac[0].label).toBe("OpenReel");
+    expect(mac[0].label).toBe("YAROVISION Reels");
     const win = buildMenuTemplate("win32");
     expect(win[0].label).toBe("File");
   });
@@ -683,8 +683,8 @@ export function buildMenuTemplate(platform: string): MenuNode[] {
   const template: MenuNode[] = [];
   if (isMac) {
     template.push({
-      label: "OpenReel",
-      submenu: [{ label: "About OpenReel", role: "about" }, { label: "Quit", role: "quit", accelerator: "Cmd+Q" }],
+      label: "YAROVISION Reels",
+      submenu: [{ label: "About YAROVISION Reels", role: "about" }, { label: "Quit", role: "quit", accelerator: "Cmd+Q" }],
     });
   }
   template.push({
@@ -707,7 +707,7 @@ export function buildMenuTemplate(platform: string): MenuNode[] {
   });
   template.push({ label: "View", submenu: [{ label: "Toggle Full Screen", role: "togglefullscreen" }] });
   template.push({ label: "Window", submenu: [{ label: "Minimize", role: "minimize" }, { label: "Close", role: "close" }] });
-  template.push({ label: "Help", submenu: [{ label: "OpenReel Help" }] });
+  template.push({ label: "Help", submenu: [{ label: "YAROVISION Reels Help" }] });
   return template;
 }
 
@@ -954,7 +954,7 @@ Run `pnpm install` from the repo root to fetch electron-builder.
 - [ ] **Step 2: Create `apps/desktop/electron-builder.yml`**
 ```yaml
 appId: video.openreel.desktop
-productName: OpenReel
+productName: YAROVISION Reels
 asar: true
 directories:
   output: release

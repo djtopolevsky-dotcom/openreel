@@ -410,7 +410,7 @@ There is no explicit background task or `UIApplication.beginBackgroundTask` hand
 `makeOutputURL`:
 ```
 extension = mov | mp4 | gif (from container)
-sanitized = project.name keeping only alphanumeric runs joined by '-'  (fallback "OpenReel-Export")
+sanitized = project.name keeping only alphanumeric runs joined by '-'  (fallback "YAROVISION Reels-Export")
 timestamp = ISO8601 with ':' replaced by '-'
 url = FileManager.default.temporaryDirectory / "<sanitized>-<timestamp>.<ext>"
 ```
@@ -432,7 +432,7 @@ Tiny `enum` wrapping Photos save logic.
 
 ```
 enum SaveError: LocalizedError {
-  case permissionDenied  -> "OpenReel needs Photos access to save exports."
+  case permissionDenied  -> "YAROVISION Reels needs Photos access to save exports."
   case creationFailed    -> "The export could not be saved to Photos."
 }
 ```
@@ -452,7 +452,7 @@ Three async functions:
    - `PHAssetCreationRequest.forAsset().addResource(with: .photo, data: data, options: nil)`.
 
 **Notes**:
-- No album creation. The asset goes straight to the "All Photos" / camera roll. No "OpenReel" album is created on iOS today.
+- No album creation. The asset goes straight to the "All Photos" / camera roll. No "YAROVISION Reels" album is created on iOS today.
 - Permission is requested with `.addOnly` (Photos add-only API; doesn't require full library access).
 - No retries, no progress, no thumbnail generation.
 
@@ -492,7 +492,7 @@ What's included in the share payload: **only the file URL**. No metadata, no cap
 | ProRes on devices without HW encoder | Falls through to whatever AVFoundation reports; surfaces as writer error. No explicit pre-flight check. |
 | Bitrate above device capability | Same; relies on AVFoundation. |
 | Memory pressure (4K @ 60 fps with many effects) | No guards; CIContext is Metal-backed which helps, but no frame-rate throttling or quality fallback. |
-| Empty title sanitization | `"OpenReel-Export"` is used. |
+| Empty title sanitization | `"YAROVISION Reels-Export"` is used. |
 | Filename collision | Timestamped per-export, so unlikely; pre-write `removeItem` ensures clean slate. |
 | GIF with quality 0.2 and frameRate 60 | Effective GIF fps = min(60, round(8)) = 8 fps. |
 | GIF with quality 1.0 and frameRate 24 | Effective GIF fps = min(24, round(15)) = 15 fps. |
@@ -563,7 +563,7 @@ Pipeline: decode each source frame via Media3 `FrameProcessor` -> Bitmap (or rea
 ### 8.5 Saving to "Photos" (MediaStore)
 
 Replace `PhotoLibraryExportSaver` with **MediaStore**:
-- Video: `MediaStore.Video.Media.EXTERNAL_CONTENT_URI`, ContentValues with `DISPLAY_NAME`, `MIME_TYPE = "video/mp4"` (or `video/quicktime` for .mov), `RELATIVE_PATH = "Movies/OpenReel"` (this creates the "OpenReel" album equivalent), `IS_PENDING = 1` while writing, then set to `0`.
+- Video: `MediaStore.Video.Media.EXTERNAL_CONTENT_URI`, ContentValues with `DISPLAY_NAME`, `MIME_TYPE = "video/mp4"` (or `video/quicktime` for .mov), `RELATIVE_PATH = "Movies/OpenReel"` (this creates the "YAROVISION Reels" album equivalent), `IS_PENDING = 1` while writing, then set to `0`.
 - GIF: `MediaStore.Images.Media.EXTERNAL_CONTENT_URI`, MIME `image/gif`, `RELATIVE_PATH = "Pictures/OpenReel"`.
 
 Permissions:

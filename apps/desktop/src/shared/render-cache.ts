@@ -7,7 +7,7 @@ import { z } from "zod";
  * renderer-supplied strings.
  */
 
-export const RENDER_CACHE_FOLDER = "OpenReel Render Cache";
+export const RENDER_CACHE_FOLDER = "YAROVISION Reels Render Cache";
 export const RENDER_CACHE_MIN_CAP_BYTES = 512 * 1024 * 1024;
 export const RENDER_CACHE_DEFAULT_CAP_BYTES = 20 * 1024 * 1024 * 1024;
 export const RENDER_CACHE_MAX_CAP_BYTES = 2 * 1024 * 1024 * 1024 * 1024;

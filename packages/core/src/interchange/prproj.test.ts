@@ -312,7 +312,7 @@ describe("relink and import into a project", () => {
     expect(names[overlay.binId!]).toMatchObject({ name: "Graphics", parentId: interview.binId });
   });
 
-  it("turns tracks into OpenReel tracks with motion, opacity, volume, speed and disabled state", async () => {
+  it("turns tracks into YAROVISION Reels tracks with motion, opacity, volume, speed and disabled state", async () => {
     const result = await importPrproj(gz, opts());
     const clips = result.tracks.flatMap((t) => t.clips);
     const broll = clips.find((c) => c.speed === 2)!;

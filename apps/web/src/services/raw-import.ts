@@ -12,7 +12,7 @@ import { nativePathForFile } from "./native-path";
 /**
  * Camera RAW stills -> media items.
  *
- *  - DNG: decoded and developed by OpenReel (any platform). The media item keeps
+ *  - DNG: decoded and developed by YAROVISION Reels (any platform). The media item keeps
  *    the camera file as its blob and the development settings in `item.raw`.
  *  - Other camera formats: on the desktop app for macOS, developed by ImageIO
  *    (`sips`) into a PNG that becomes the item's blob; there are no editable

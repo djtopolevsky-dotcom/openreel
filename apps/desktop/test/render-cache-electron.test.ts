@@ -183,7 +183,7 @@ afterAll(async () => {
 });
 
 const scratchProjectDirs = () => {
-  const base = path.join(profile, "render-cache", "OpenReel Render Cache");
+  const base = path.join(profile, "render-cache", "YAROVISION Reels Render Cache");
   return fs.existsSync(base) ? fs.readdirSync(base).map((name) => path.join(base, name)) : [];
 };
 const frameFiles = (dir: string) => fs.readdirSync(dir).filter((n) => /^f\d+\.frm$/.test(n));

@@ -1,4 +1,4 @@
-# OpenReel Desktop — Phase 0 / Plan 2: `openreel-project` schema + JSON round-trip
+# YAROVISION Reels Desktop — Phase 0 / Plan 2: `openreel-project` schema + JSON round-trip
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -81,7 +81,7 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
-description = "OpenReel project model: schema types, .openreel JSON I/O, migrations."
+description = "YAROVISION Reels project model: schema types, .openreel JSON I/O, migrations."
 
 [dependencies]
 serde = { workspace = true }
@@ -100,7 +100,7 @@ workspace = true
 Use this exact content:
 
 ```rust
-//! OpenReel project model: schema types, `.openreel` JSON I/O, migrations.
+//! YAROVISION Reels project model: schema types, `.openreel` JSON I/O, migrations.
 //!
 //! This crate is the canonical Rust mirror of the `.openreel` v1.1.0 JSON
 //! schema. Scope in Plan 2 is the minimum set of types reachable from a

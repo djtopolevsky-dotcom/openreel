@@ -146,7 +146,7 @@ export function MenuReferenceDialog({ open, onOpenChange }: MenuReferenceDialogP
               {t("Menu reference")}
             </DialogTitle>
             <DialogDescription className="mt-1 text-[12px] leading-4 text-fg-muted">
-              {t("Complete guide to every menu item and toolbar button in OpenReel.")}
+              {t("Complete guide to every menu item and toolbar button in YAROVISION Reels.")}
             </DialogDescription>
           </div>
           <DialogClose asChild>

@@ -1,9 +1,9 @@
-# OpenReel Native Render Engine — Build Plan ("Aurora")
+# YAROVISION Reels Native Render Engine — Build Plan ("Aurora")
 
 > **Architecture update (2026-07-31):** Any cloud render-farm/GPU-worker stage in
 > this plan is cancelled. Aurora, if implemented, must run as a local desktop sidecar.
 
-> Goal: a Blender-class 3D renderer **built into the OpenReel desktop app** (Electron, macOS-first, Windows next). Months-long, greenfield, native. Codename **Aurora** (placeholder).
+> Goal: a Blender-class 3D renderer **built into the YAROVISION Reels desktop app** (Electron, macOS-first, Windows next). Months-long, greenfield, native. Codename **Aurora** (placeholder).
 >
 > Canonical references to keep on the desk: *Physically Based Rendering* (Pharr/Jakob/Humphreys, pbrt), Blender **Cycles** (path tracer) and **EEVEE** (realtime) source, Intel **OIDN**, **OpenColorIO/ACES**, **OpenUSD/Hydra**.
 
@@ -14,21 +14,21 @@
 **What "Blender-class" means *for us*** (we are not cloning a full DCC):
 - A **physically-based, path-traced final renderer** (Cycles-equivalent): global illumination, real area/HDRI lights, a Principled BSDF (metal/glass/SSS/clearcoat/emission), volumetrics, denoising, physical camera (DOF/motion blur), ACES color.
 - A **real-time PBR viewport** (EEVEE-equivalent) for instant editor feedback that converges to the final look.
-- Purpose-built for **OpenReel content**: cinematic product/sports/motion scenes assembled from our creation engine + imported assets.
+- Purpose-built for **YAROVISION Reels content**: cinematic product/sports/motion scenes assembled from our creation engine + imported assets.
 
 **In scope:** rendering, scene/material/light/volume systems, geometry+acceleration, texture pipeline, color management, denoise, camera/lens, animation sampling, AOVs/compositor hooks, the Electron + cloud-GPU-worker integration, an asset/HDRI library.
 
 **Out of scope (we already have it or don't need it):** modeling/sculpt/rig/UV **authoring UI** — the existing creation engine authors scenes; we *consume* creation-scene JSON + glTF/USD. No node editor reinvention beyond compiling our material graph.
 
-**Success criteria (north star):** pick 3 OpenReel scenes (incl. the Ghana-vs-Croatia stadium), render each in Blender Cycles as reference, and match within a perceptual tolerance — real GI, soft shadows, glass/metal balls, volumetric floodlight god-rays, DOF + motion blur, OIDN-clean — at a usable time/frame on Apple Silicon at 1080p.
+**Success criteria (north star):** pick 3 YAROVISION Reels scenes (incl. the Ghana-vs-Croatia stadium), render each in Blender Cycles as reference, and match within a perceptual tolerance — real GI, soft shadows, glass/metal balls, volumetric floodlight god-rays, DOF + motion blur, OIDN-clean — at a usable time/frame on Apple Silicon at 1080p.
 
 ---
 
 ## 1. Strategic decisions (with rationale)
 
 ### 1.0 Build vs embed — **DECISION: embed Cycles** (settled 2026-06-27)
-The fastest route to genuine Blender quality is to **embed an existing open renderer** rather than build a path tracer from scratch — and we are going with **Cycles** (quality + pace). Host language follows: **C++** (§1.1). A concrete Cycles-embedding integration plan (build, the C++ Scene/Session API, Metal device, the creation-scene→Cycles bridge, OIDN/AOVs/output, licensing/distribution) is being written from verified research; the from-scratch material below (§2 modules, §4 roadmap) is retained as the fallback / for the parts we still build ourselves (the bridge, the realtime preview viewport, the OpenReel + cloud-farm integration).
-- **Embed Cycles — CHOSEN.** Cycles *is* Blender's renderer: **Apache-2.0** (commercially embeddable), C++, builds as a **standalone library**, has a **Metal GPU backend for Apple Silicon** (+ OptiX/CUDA/HIP/oneAPI), **OIDN** built in, the **Principled BSDF**, OSL, volumetrics. Embedding it collapses Phases 1–2 (and much of 4) into "**integrate Cycles + write the creation-scene→Cycles bridge + drive it from OpenReel**." Output is Blender-class *by definition*; months saved. **Trade-offs:** a large C++ dependency to build/sign/ship, less low-level control, tied to Cycles' GPU backends.
+The fastest route to genuine Blender quality is to **embed an existing open renderer** rather than build a path tracer from scratch — and we are going with **Cycles** (quality + pace). Host language follows: **C++** (§1.1). A concrete Cycles-embedding integration plan (build, the C++ Scene/Session API, Metal device, the creation-scene→Cycles bridge, OIDN/AOVs/output, licensing/distribution) is being written from verified research; the from-scratch material below (§2 modules, §4 roadmap) is retained as the fallback / for the parts we still build ourselves (the bridge, the realtime preview viewport, the YAROVISION Reels + cloud-farm integration).
+- **Embed Cycles — CHOSEN.** Cycles *is* Blender's renderer: **Apache-2.0** (commercially embeddable), C++, builds as a **standalone library**, has a **Metal GPU backend for Apple Silicon** (+ OptiX/CUDA/HIP/oneAPI), **OIDN** built in, the **Principled BSDF**, OSL, volumetrics. Embedding it collapses Phases 1–2 (and much of 4) into "**integrate Cycles + write the creation-scene→Cycles bridge + drive it from YAROVISION Reels**." Output is Blender-class *by definition*; months saved. **Trade-offs:** a large C++ dependency to build/sign/ship, less low-level control, tied to Cycles' GPU backends.
 - Other embeddable open renderers if Cycles doesn't fit: **pbrt-v4** (reference; great to port/learn, not production-tuned), **LuxCore**, **Mitsuba 3** (research/differentiable), **Appleseed** (less active).
 - **Build from scratch** only if you want full ownership / no Blender dependency / a unified realtime+final pipeline. Then §1.1 applies.
 
@@ -79,7 +79,7 @@ Do **not** load libcycles in-process in Electron (heavy native lib, TBB threads,
 8. `BufferParams{ width, height }`; `session->start()`; `session->wait()` (background) — a custom **`OutputDriver`** (like `OIIOOutputDriver`) hands float buckets back over IPC as they converge.
 
 ### The real work: the **creation-scene → Cycles Scene bridge**
-A C++ translator from our serialized creation-scene (objects/transforms, the **material graph**, lights, camera, HDRI) → Cycles `Scene` nodes; our material graph → Cycles `ShaderGraph` (Principled params + image/texture nodes); animation = sample our keyframes per frame and update the Scene (Cycles supports incremental edits + motion-blur motion steps). **Wrap all of Cycles behind our own stable interface** (a thin C ABI / job schema) so OpenReel never touches Cycles' unstable C++ classes directly.
+A C++ translator from our serialized creation-scene (objects/transforms, the **material graph**, lights, camera, HDRI) → Cycles `Scene` nodes; our material graph → Cycles `ShaderGraph` (Principled params + image/texture nodes); animation = sample our keyframes per frame and update the Scene (Cycles supports incremental edits + motion-blur motion steps). **Wrap all of Cycles behind our own stable interface** (a thin C ABI / job schema) so YAROVISION Reels never touches Cycles' unstable C++ classes directly.
 
 ### GPU / Metal
 - Metal is first-class, default-ON on Apple Silicon, works from the embedded build (`Device::type_from_string("METAL")`). **Apple-Silicon-only from Cycles 4.3+** (AMD/Intel Metal dropped) — fine for us; GPU-arch detection string-matches ~through M3, so newer chips may need a Cycles bump (pin + test).
@@ -89,7 +89,7 @@ A C++ translator from our serialized creation-scene (objects/transforms, the **m
 - Cycles emits **scene-linear float**; **color management is host-side** — apply the OCIO view transform (Filmic/**AgX**) in our pipeline (this is where "the Blender look" lives; don't skip it). OIDN with albedo+normal guides = highest quality; on Apple Silicon OIDN can share the Metal queue (`oidnNewMetalDevice`). Output: pull the float buffer → multilayer **EXR** (beauty+AOVs) + tonemapped PNG → existing ffmpeg mux.
 
 ### License & distribution — verified commercially shippable
-- **Cycles is Apache-2.0** (relicensed from GPL 2013; LICENSE is verbatim Apache-2.0). Full dep stack permissive — OIIO/OIDN/Embree/oneTBB/OpenVDB(v12+) Apache-2.0, OCIO/OSL/OpenEXR/Imath BSD-3 — **zero copyleft**. Ship inside closed-source OpenReel **without open-sourcing it.**
+- **Cycles is Apache-2.0** (relicensed from GPL 2013; LICENSE is verbatim Apache-2.0). Full dep stack permissive — OIIO/OIDN/Embree/oneTBB/OpenVDB(v12+) Apache-2.0, OCIO/OSL/OpenEXR/Imath BSD-3 — **zero copyleft**. Ship inside closed-source YAROVISION Reels **without open-sourcing it.**
 - **Boundaries:** only the Cycles *renderer library* is Apache — **never link a GPL Blender module** (bpy etc.); `WITH_CYCLES_OSL=OFF` avoids LLVM bloat; use **OpenVDB v12+** (Apache, not the older MPL-2.0); OptiX commercial use is fine.
 - Ship: helper binary + GPU kernels + OIDN weights per platform, **signed/notarized** (Developer ID — already wired), via electron-builder `extraResources` or first-run download; same binary on the cloud GPU worker.
 
@@ -103,12 +103,12 @@ A C++ translator from our serialized creation-scene (objects/transforms, the **m
 
 ### Cycles-path roadmap (replaces the from-scratch §4 for the renderer core)
 - **P0 (2–3 wk):** pin + build libcycles for macOS arm64; `aurora-host` links it and renders the bundled **monkey/XML scene** headless → PNG shown in the desktop app. De-risk Metal + codesigning + IPC frame handoff.
-- **P1 (4–6 wk):** the **creation-scene→Cycles bridge** (mesh + transform + Principled material + camera + HDRI + lights) → render an OpenReel scene (the stadium) via the C++ API, OIDN + AgX, progressive buckets over IPC. **Exit: beats the current realtime, end-to-end.**
+- **P1 (4–6 wk):** the **creation-scene→Cycles bridge** (mesh + transform + Principled material + camera + HDRI + lights) → render an YAROVISION Reels scene (the stadium) via the C++ API, OIDN + AgX, progressive buckets over IPC. **Exit: beats the current realtime, end-to-end.**
 - **P2 (3–5 wk):** full material-graph→ShaderGraph mapping (glass/metal/SSS/emission/textures/UDIM), AOVs/EXR, motion blur + animation sampling.
-- **P3 (4–6 wk):** OpenReel integration — "Final Render" → job → progressive → export/ffmpeg; **cloud render farm** (same binary on the GPU worker, R2, auth-broker, per-frame distribution); local-vs-cloud routing.
+- **P3 (4–6 wk):** YAROVISION Reels integration — "Final Render" → job → progressive → export/ffmpeg; **cloud render farm** (same binary on the GPU worker, R2, auth-broker, per-frame distribution); local-vs-cloud routing.
 - **P4 (ongoing):** Windows (CUDA/OptiX/HIP), asset/HDRI library, perf (kernel cache, adaptive sampling), and the realtime preview viewport (keep Three.js short-term; a wgpu EEVEE-class viewport later). **Cycles is the *final* renderer, not the interactive one.**
 
-> The §2 module list and §4 from-scratch roadmap below are retained as the fallback and for the parts we build regardless (the bridge, the realtime viewport, color management, the OpenReel + cloud-farm integration).
+> The §2 module list and §4 from-scratch roadmap below are retained as the fallback and for the parts we build regardless (the bridge, the realtime viewport, color management, the YAROVISION Reels + cloud-farm integration).
 
 ---
 
@@ -145,7 +145,7 @@ A C++ translator from our serialized creation-scene (objects/transforms, the **m
 | Material interchange | **MaterialX** (optional) | Principled BSDF closures |
 | Node↔native bridge | **napi-rs** | — |
 
-**What we genuinely build:** the integrator (PT kernels, MIS/NEE/RR, volumetrics, adaptive sampling), the Principled BSDF closures + their sampling, light importance sampling + light tree, the realtime viewport, the scene/material bridge, and the OpenReel integration.
+**What we genuinely build:** the integrator (PT kernels, MIS/NEE/RR, volumetrics, adaptive sampling), the Principled BSDF closures + their sampling, light importance sampling + light tree, the realtime viewport, the scene/material bridge, and the YAROVISION Reels integration.
 
 **Strategic option to evaluate in Phase 0:** build Aurora as a **USD Hydra render delegate** (like Karma / Cycles-via-Hydra / Storm). You'd inherit scene management, instancing, and DCC interchange "for free" and align with the industry — at the cost of adopting OpenUSD's build + the Hydra API. Likely outcome: adopt **USD as the interchange + Hydra as the integration boundary in Phase 4+**, but don't block Phase 1 on it.
 
@@ -155,13 +155,13 @@ A C++ translator from our serialized creation-scene (objects/transforms, the **m
 
 > Each phase is **independently shippable**. We get a better-than-realtime renderer from Phase 1.
 >
-> **If you choose to embed Cycles (§1.0), this roadmap compresses hard:** Phases 1–2 (and much of 4's cinematic FX) become "**integrate + ship Cycles standalone + write the creation-scene→Cycles bridge**," and the engineering shifts to the bridge, the realtime viewport (Phase 3), and the OpenReel/cloud-farm integration (Phase 4). The from-scratch roadmap below applies if you build your own path tracer.
+> **If you choose to embed Cycles (§1.0), this roadmap compresses hard:** Phases 1–2 (and much of 4's cinematic FX) become "**integrate + ship Cycles standalone + write the creation-scene→Cycles bridge**," and the engineering shifts to the bridge, the realtime viewport (Phase 3), and the YAROVISION Reels/cloud-farm integration (Phase 4). The from-scratch roadmap below applies if you build your own path tracer.
 
 - **Phase 0 — Foundations & spike (3–4 wks).** Lock Rust + wgpu + sidecar. Stand up `aurora-host` + IPC + the creation-scene→aurora-scene bridge. Render one HDRI-lit triangle + sphere, path-traced, OIDN-denoised, displayed **progressively in the desktop app**. De-risk: Metal compute on Apple Silicon, IOSurface frame handoff, napi spawn, golden-image CI harness. **Exit:** a path-traced sphere beats the Three.js sphere, end-to-end.
 - **Phase 1 — Offline path-tracer MVP (6–8 wks).** GPU wavefront PT: diffuse + GGX metal/dielectric, area + HDRI lights, SAH BVH + instancing, MIS+NEE+RR, thin-lens DOF, OIDN, ACEScg + AgX, AOVs (beauty/albedo/normal/depth), adaptive sampling + progressive buckets. **Exit:** the stadium rendered photoreal-ish (GI, soft shadows, glossy balls) clearly beating realtime.
 - **Phase 2 — Full materials & textures (6–8 wks).** Complete Principled BSDF (transmission/glass + IOR, clearcoat, sheen, SSS, anisotropy, emission, alpha); texture pipeline (all maps, UDIM, mip/aniso, procedurals); the creation material-graph → closure compiler; physical sun+sky. **Exit:** real glass/metal/wet-grass/emissive-facade — material parity with Blender Principled.
 - **Phase 3 — Realtime viewport (6–10 wks).** EEVEE-class deferred raster (CSM/RT shadows, GTAO, SSR, area-light, bloom, TAA, DOF, volumetrics), converging to progressive PT; replace Three.js for the HQ preview. **Exit:** interactive near-final viewport at editor framerates.
-- **Phase 4 — Cinematic & OpenReel integration (6–8 wks).** Volumetrics (god-rays/fog/smoke), motion blur (sub-frame), lens (bokeh shapes/distortion/exposure), **light tree**; full wiring — timeline-driven animation sampling, the **Final Render** job → tiled/progressive → export/ffmpeg, the **cloud render farm on the GPU worker** (same binary, R2 frame storage, the auth-broker + job queue you already have), local-vs-cloud routing, per-frame distribution. **Exit:** export a finished animated cinematic from the timeline, local or cloud.
+- **Phase 4 — Cinematic & YAROVISION Reels integration (6–8 wks).** Volumetrics (god-rays/fog/smoke), motion blur (sub-frame), lens (bokeh shapes/distortion/exposure), **light tree**; full wiring — timeline-driven animation sampling, the **Final Render** job → tiled/progressive → export/ffmpeg, the **cloud render farm on the GPU worker** (same binary, R2 frame storage, the auth-broker + job queue you already have), local-vs-cloud routing, per-frame distribution. **Exit:** export a finished animated cinematic from the timeline, local or cloud.
 - **Phase 5 — Library, import, optimization, polish (ongoing).** glTF/USD/FBX import; an **asset + HDRI + material library** (the Tier-3 realism item); HW-RT backends (Metal RT / Vulkan RT); out-of-core for huge scenes; sampler/denoiser tuning; profiling.
 
 **Cross-cutting every phase:** golden-image **visual-regression CI** (compare to reference renders within tolerance), per-kernel microbenchmarks, **deterministic seeded** renders for tests, crash/leak guards, signed per-platform binaries (Developer ID already wired), telemetry.
@@ -179,7 +179,7 @@ A C++ translator from our serialized creation-scene (objects/transforms, the **m
 
 ## 6. Risks & mitigations
 
-- **Scope/time** — a true Cycles is multi-person-*years*. Mitigate: scope to OpenReel content, leverage OIDN/OCIO/Embree/wgpu, and ship every phase.
+- **Scope/time** — a true Cycles is multi-person-*years*. Mitigate: scope to YAROVISION Reels content, leverage OIDN/OCIO/Embree/wgpu, and ship every phase.
 - **macOS GPU / RT parity** — no Vulkan/HW-RT on Mac. Mitigate: wgpu + Metal **compute** BVH first; Metal RT later.
 - **Color/look fidelity** — get OCIO/ACES + AgX right in Phase 1, or nothing reads "Blender."
 - **Maintenance burden** — Rust + a deliberately small surface (no DCC) keeps it tractable; FFI to mature C libs for the hard non-render bits.
@@ -216,7 +216,7 @@ The first end-to-end desktop engine slice now exists in the repo as a real, app-
 - The web renderer now uses Aurora on desktop for the **Creation stage fallback preview** when playback is idle: it draws the deterministic CPU preview immediately, then refines it with the Aurora render result once the sidecar responds.
 - Verification landed across the native C++ test, bindings tests, desktop IPC tests, desktop preview-host test, desktop typecheck, web typecheck, and the desktop bundle build.
 
-This is the shipped **P0/P1 vertical slice**: OpenReel can serialize a semantic creation scene, bake it, render it through the new native path, and surface the result inside the desktop app. The remaining roadmap items above still stand for Cycles-grade final rendering, richer material/light parity, progressive buckets/AOVs, and full Final Render/export/cloud integration.
+This is the shipped **P0/P1 vertical slice**: YAROVISION Reels can serialize a semantic creation scene, bake it, render it through the new native path, and surface the result inside the desktop app. The remaining roadmap items above still stand for Cycles-grade final rendering, richer material/light parity, progressive buckets/AOVs, and full Final Render/export/cloud integration.
 
 ### Slice 2 — Shared motion preview + export Aurora path — LANDED 2026-06-27
 

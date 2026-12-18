@@ -53,7 +53,7 @@ describe.skipIf(!enabled)("MCP shim token rotation and relaunch (real Electron)"
       await sleep(300);
       const down = await shim.request({ method: "tools/list" });
       expect(down.error?.code).toBe(-32000);
-      expect(String(down.error?.message)).toContain("OpenReel isn't running. Start the app and retry.");
+      expect(String(down.error?.message)).toContain("YAROVISION Reels isn't running. Start the app and retry.");
 
       // Relaunch (new port, new token): the same shim process recovers by itself.
       app = await launchApp(work, endpointFile);
@@ -79,7 +79,7 @@ describe.skipIf(!enabled)("MCP shim token rotation and relaunch (real Electron)"
         encoding: "utf8",
       });
       expect(down.status).toBe(1);
-      expect(down.stdout).toContain("Start the OpenReel desktop app");
+      expect(down.stdout).toContain("Start the YAROVISION Reels desktop app");
 
       const app = await launchApp(work, endpointFile);
       try {

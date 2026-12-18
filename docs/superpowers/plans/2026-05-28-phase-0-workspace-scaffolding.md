@@ -1,4 +1,4 @@
-# OpenReel Desktop — Phase 0 / Plan 1: Workspace Scaffolding
+# YAROVISION Reels Desktop — Phase 0 / Plan 1: Workspace Scaffolding
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -107,7 +107,7 @@ members = [
 version = "0.0.1"
 edition = "2024"
 rust-version = "1.95"
-authors = ["OpenReel Desktop Authors"]
+authors = ["YAROVISION Reels Desktop Authors"]
 license = "MIT"
 repository = "https://github.com/Augani/openreel-video"
 homepage = "https://openreel.com"
@@ -221,7 +221,7 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
-description = "OpenReel project model: schema types, .openreel JSON I/O, migrations."
+description = "YAROVISION Reels project model: schema types, .openreel JSON I/O, migrations."
 
 [lints]
 workspace = true
@@ -232,7 +232,7 @@ workspace = true
 Create `apps/desktop/crates/openreel-project/src/lib.rs` with this exact content:
 
 ```rust
-//! OpenReel project model: schema types, `.openreel` JSON I/O, migrations.
+//! YAROVISION Reels project model: schema types, `.openreel` JSON I/O, migrations.
 //!
 //! This crate is the source of truth for the desktop's view of a project.
 //! See `docs/superpowers/specs/2026-05-28-kael-openreel-desktop-design.md`.
@@ -738,7 +738,7 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
-description = "Desktop auth flow + GPU job submission/polling against the existing OpenReel cloud."
+description = "Desktop auth flow + GPU job submission/polling against the existing YAROVISION Reels cloud."
 
 [lints]
 workspace = true
@@ -750,7 +750,7 @@ Create `apps/desktop/crates/openreel-ai-client/src/lib.rs`:
 
 ```rust
 //! Desktop auth flow + GPU job submission/polling against the existing
-//! OpenReel cloud (transcription, auto-caption, multilang, background
+//! YAROVISION Reels cloud (transcription, auto-caption, multilang, background
 //! removal, object tracking, beat detection, photo enhance).
 
 #![cfg_attr(not(test), warn(missing_docs))]
@@ -811,7 +811,7 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
-description = "OpenReel Desktop application binary — kael UI host that ties together all engine crates."
+description = "YAROVISION Reels Desktop application binary — kael UI host that ties together all engine crates."
 
 [[bin]]
 name = "openreel-desktop"
@@ -826,7 +826,7 @@ workspace = true
 Create `apps/desktop/crates/openreel-app/src/main.rs`:
 
 ```rust
-//! OpenReel Desktop application entry point.
+//! YAROVISION Reels Desktop application entry point.
 //!
 //! In Plan 1 this is a smoke binary that prints the desktop version and
 //! exits. The kael window + view tree land in a later plan.
@@ -1048,7 +1048,7 @@ Run:
 gh pr create --base main --head feat/desktop-workspace-scaffolding --title "feat(desktop): scaffold Cargo workspace at apps/desktop (Phase 0 / Plan 1)" --body "$(cat <<'EOF'
 ## Summary
 
-Plan 1 of Phase 0 of the OpenReel Desktop spec (`docs/superpowers/specs/2026-05-28-kael-openreel-desktop-design.md`). Stands up the empty Cargo workspace at `apps/desktop/` with all nine crates scaffolded (each compiling, each with one passing test) and a Rust CI workflow that runs fmt + clippy + workspace tests + binary build across macOS, Linux, and Windows. No engine logic yet — that lands in Plans 2 through N as each crate gets real implementations.
+Plan 1 of Phase 0 of the YAROVISION Reels Desktop spec (`docs/superpowers/specs/2026-05-28-kael-openreel-desktop-design.md`). Stands up the empty Cargo workspace at `apps/desktop/` with all nine crates scaffolded (each compiling, each with one passing test) and a Rust CI workflow that runs fmt + clippy + workspace tests + binary build across macOS, Linux, and Windows. No engine logic yet — that lands in Plans 2 through N as each crate gets real implementations.
 
 ## Test plan
 

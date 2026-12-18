@@ -21,13 +21,13 @@ import { TRANSITION_NAMES } from "./transition-names";
  *
  * Nests are compound clips: each nested sequence becomes a `<media>` resource
  * holding its own `<sequence>`, and every instance is a `<ref-clip>` (so editing
- * the nest in Final Cut changes every instance, like in OpenReel). A multicam cut
+ * the nest in Final Cut changes every instance, like in YAROVISION Reels). A multicam cut
  * becomes `<mc-clip>` references into a `<media><multicam>` resource whose angles
  * hold the synchronised camera media.
  */
 
 export const FCPXML_VERSION = "1.10";
-/** FCPXML names of a clip's output channels, by OpenReel clip channel format. */
+/** FCPXML names of a clip's output channels, by YAROVISION Reels clip channel format. */
 const FCP_OUT_CHANNELS = { mono: ["C"], stereo: ["L", "R"], "5.1": ["L", "R", "C", "LFE", "Ls", "Rs"] } as const;
 const FCP_OUT_TO_FORMAT = (outCh: readonly string[]): "mono" | "stereo" | "5.1" =>
   outCh.some((name) => name === "LFE" || name === "Ls" || name === "Rs" || (name === "C" && outCh.length > 1))
@@ -791,7 +791,7 @@ export function parseFcpxml(source: string): { sequence: Sequence; report: Inter
       walkChildren(el, offsetAbs, parseFcpTime(el.attrs.start), lane);
     };
 
-    /** A multicam clip: OpenReel keeps multicam as cuts of one angle's media, so import the selected angle. */
+    /** A multicam clip: YAROVISION Reels keeps multicam as cuts of one angle's media, so import the selected angle. */
     const placeMcClip = (el: XmlElement, offsetAbs: number, lane: number): void => {
       const label = el.attrs.name ?? "Multicam clip";
       const resource = mediaResources.get(el.attrs.ref ?? "");

@@ -1107,8 +1107,8 @@ const DEFAULT_SHORTCUTS: ShortcutDefinition[] = [
 const PRESETS: ShortcutPreset[] = [
   {
     id: "openreel",
-    name: "OpenReel Default",
-    description: "Default OpenReel shortcuts",
+    name: "YAROVISION Reels Default",
+    description: "Default YAROVISION Reels shortcuts",
     shortcuts: {},
   },
   {
@@ -1210,7 +1210,7 @@ export interface PresetDiffEntry {
 export interface PresetDiff {
   presetId: string;
   presetName: string;
-  /** Number of commands whose binding differs from the OpenReel default. */
+  /** Number of commands whose binding differs from the YAROVISION Reels default. */
   count: number;
   changes: PresetDiffEntry[];
   /** Binding the search palette uses under this preset. */
@@ -1484,7 +1484,7 @@ class KeyboardShortcutsManager {
     return PRESETS;
   }
 
-  /** What applying `presetId` would change versus the OpenReel defaults. Does not touch the live bindings. */
+  /** What applying `presetId` would change versus the YAROVISION Reels defaults. Does not touch the live bindings. */
   presetDiff(presetId: string): PresetDiff | null {
     return buildPresetDiff(presetId);
   }
@@ -1500,7 +1500,7 @@ class KeyboardShortcutsManager {
     this.resetAllShortcuts();
 
     // A preset override takes precedence over the default binding it replaces. The displaced command is
-    // relocated so both stay reachable (Final Cut uses [ / ] for trimming, OpenReel uses them for clip navigation).
+    // relocated so both stay reachable (Final Cut uses [ / ] for trimming, YAROVISION Reels uses them for clip navigation).
     const { keys } = computePresetBindings(preset);
     keys.forEach((key, id) => {
       const shortcut = this.shortcuts.get(id);

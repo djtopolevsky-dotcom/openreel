@@ -6,7 +6,7 @@
 
 ## 1. Goal
 
-Make the OpenReel desktop app (a) feel like a **properly designed native video editor** rather than the web app in a window, in a **DaVinci Resolve-style** aesthetic, and (b) **lightweight** in size and performance. Stay on Electron (no runtime rewrite); deliver both the redesign and the slimming as one combined effort.
+Make the YAROVISION Reels desktop app (a) feel like a **properly designed native video editor** rather than the web app in a window, in a **DaVinci Resolve-style** aesthetic, and (b) **lightweight** in size and performance. Stay on Electron (no runtime rewrite); deliver both the redesign and the slimming as one combined effort.
 
 ## 2. Decisions (locked with the user)
 
@@ -47,7 +47,7 @@ The single most important rule: **fork the views, never the logic.**
 
 ## 5. DaVinci Resolve-style UI
 
-- **Workspace pages** (Resolve's signature page model), reduced to OpenReel's needs:
+- **Workspace pages** (Resolve's signature page model), reduced to YAROVISION Reels's needs:
   - **Edit** — Media Pool (left) · Viewer (center) · Inspector (right) · Timeline (bottom).
   - **Color** — Scopes + Color Wheels · Viewer · (node/clip strip if applicable).
   - **Deliver** — export/render settings + a render queue (ties into the export engine + GPU cloud jobs).

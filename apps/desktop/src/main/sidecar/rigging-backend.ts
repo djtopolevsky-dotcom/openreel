@@ -264,7 +264,7 @@ def bind_meshes_to_armature(meshes, armature_obj, warnings):
         except Exception as exc:
             warnings.append(warning("AUTO_WEIGHTS_FAILED", "warning", f"{obj.name}: {exc}"))
             if not any(mod.type == "ARMATURE" and mod.object == armature_obj for mod in obj.modifiers):
-                mod = obj.modifiers.new("OpenReel Armature", "ARMATURE")
+                mod = obj.modifiers.new("YAROVISION Reels Armature", "ARMATURE")
                 mod.object = armature_obj
 
 

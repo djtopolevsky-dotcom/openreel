@@ -36,7 +36,7 @@ app.route('/', crash);
 
 app.get('/', (c) => {
   return c.json({
-    name: 'OpenReel Cloud API',
+    name: 'YAROVISION Reels Cloud API',
     version: '1.0.0',
     endpoints: {
       marketplace: {

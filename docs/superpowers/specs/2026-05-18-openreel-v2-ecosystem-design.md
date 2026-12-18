@@ -1,4 +1,4 @@
-# OpenReel v2 Ecosystem Design
+# YAROVISION Reels v2 Ecosystem Design
 
 > **Historical only (retired 2026-07-31):** All cloud-GPU worker, Spot-instance,
 > auth-broker, and token-for-cloud-access proposals in this design are cancelled.
@@ -6,7 +6,7 @@
 
 ## Overview
 
-OpenReel v2 transforms the iOS video editor into a full creator platform competing with CapCut. The app remains fully functional offline with on-device AI, enhanced by cloud GPU power, a token-based economy ($ORC on Solana), a creator marketplace, and real-time collaboration.
+YAROVISION Reels v2 transforms the iOS video editor into a full creator platform competing with CapCut. The app remains fully functional offline with on-device AI, enhanced by cloud GPU power, a token-based economy ($ORC on Solana), a creator marketplace, and real-time collaboration.
 
 **Core principle: the app works fully without internet. Cloud enhances, never gates.**
 
@@ -27,7 +27,7 @@ OpenReel v2 transforms the iOS video editor into a full creator platform competi
 │  Durable Objects     │                                   │
 │  (collab sessions)   │                                   │
 ├──────────────────────┴──────────────────────────────────┤
-│              Solana (OpenReel Coin — $ORC)                │
+│              Solana (YAROVISION Reels Coin — $ORC)                │
 │  SPL token, marketplace escrow, creator earnings         │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -143,7 +143,7 @@ A creator-to-creator marketplace where assets are sold for $ORC with instant Sol
 ### Revenue split
 
 - Creator: 70%
-- Platform (OpenReel treasury): 30%
+- Platform (YAROVISION Reels treasury): 30%
 - Enforced on-chain via the escrow program
 
 ### Purchase flow
@@ -241,7 +241,7 @@ Figma-style multiplayer editing — multiple people editing the same project sim
 - iOS ↔ Web collaboration works (same DO, same WebSocket protocol)
 - Same project format — no conversion needed
 
-## 5. OpenReel Coin ($ORC) — Token Economics
+## 5. YAROVISION Reels Coin ($ORC) — Token Economics
 
 ### Token properties
 

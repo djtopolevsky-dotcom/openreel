@@ -40,7 +40,7 @@ export const AgentConnectCard: React.FC<AgentConnectCardProps> = ({ className, h
           <Plug size={18} aria-hidden />
         </div>
         <h2 id={headingId} className="text-xl font-semibold tracking-tight text-fg">
-          {t("Let your agent drive OpenReel.")}
+          {t("Let your agent drive YAROVISION Reels.")}
         </h2>
         <p className="text-sm text-fg-2">
           {t("Claude Code, Claude Desktop, Cursor and Cline can create projects, import media, edit and export through the same tools as the built-in chat.")}
@@ -85,7 +85,7 @@ export const AgentConnectCard: React.FC<AgentConnectCardProps> = ({ className, h
         >
           <TriangleAlert size={14} className="mt-0.5 shrink-0 text-fg-2" aria-hidden />
           <span>
-            {t("The MCP server could not start:")} <span className="font-mono">{startError}</span>. Quit and reopen OpenReel, or set
+            {t("The MCP server could not start:")} <span className="font-mono">{startError}</span>. Quit and reopen YAROVISION Reels, or set
             a different port with OPENREEL_MCP_PORT.
           </span>
         </div>

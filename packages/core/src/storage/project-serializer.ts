@@ -158,7 +158,7 @@ function assertReaderCompatibility(projectFile: ProjectFile): void {
     compareVersions(minimumReaderVersion, SUPPORTED_READER_VERSION) > 0
   ) {
     throw new Error(
-      `This project requires OpenReel project reader ${minimumReaderVersion} or newer. Current reader: ${SUPPORTED_READER_VERSION}.`,
+      `This project requires YAROVISION Reels project reader ${minimumReaderVersion} or newer. Current reader: ${SUPPORTED_READER_VERSION}.`,
     );
   }
 }

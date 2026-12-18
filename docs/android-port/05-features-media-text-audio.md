@@ -665,7 +665,7 @@ All sheets use `presentationDetents([.fraction(0.5)])`. In Compose use `ModalBot
 - Camera photo: `Camera-{unixSeconds}.jpg` (JPEG q=0.9).
 - Camera video: `Camera-{unixSeconds}.mov`.
 - Voiceover: `Voiceover-{unixSeconds}.m4a` (AAC mono 44.1k, high quality).
-- Sound effect: `OpenReel-{effectId}-{unixSeconds}.wav` (16-bit PCM mono 44.1k).
+- Sound effect: `YAROVISION Reels-{effectId}-{unixSeconds}.wav` (16-bit PCM mono 44.1k).
 - Document picker copies: `{UUID}.{originalExt}`.
 
 Reproduce these exactly on Android so logs, telemetry, and any user-facing filenames match.

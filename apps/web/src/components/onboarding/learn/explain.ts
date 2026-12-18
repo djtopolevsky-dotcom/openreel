@@ -17,7 +17,7 @@ export function isAiConnected(): boolean {
 export function buildExplainPrompt(lesson: LessonDef): string {
   const step = lessonTextToString(lesson.instruction, resolveLessonKeys());
   return [
-    "I'm learning OpenReel. Please only explain. Do not edit, add, move or delete anything in my project, and do not use any editing tools.",
+    "I'm learning YAROVISION Reels. Please only explain. Do not edit, add, move or delete anything in my project, and do not use any editing tools.",
     `In two or three short, plain sentences, tell me ${lesson.explainTopic}.`,
     `The lesson I'm on says: "${step}"`,
   ].join(" ");
@@ -32,7 +32,7 @@ export async function askAiToExplain(lesson: LessonDef): Promise<void> {
 /** "Do this step for me": a scoped edit request. The chat shows the change summary with Undo. */
 export function buildDoStepPrompt(lesson: LessonDef): string | null {
   if (!lesson.doPrompt) return null;
-  return `I'm learning OpenReel and want you to do just this one step for me, then stop and tell me in one sentence what you changed: ${lesson.doPrompt} Do not make any other changes.`;
+  return `I'm learning YAROVISION Reels and want you to do just this one step for me, then stop and tell me in one sentence what you changed: ${lesson.doPrompt} Do not make any other changes.`;
 }
 
 /** Opens the chat panel and asks the AI to perform the lesson step. The project change completes the lesson. */

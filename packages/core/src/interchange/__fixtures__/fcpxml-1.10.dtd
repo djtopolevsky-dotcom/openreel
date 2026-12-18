@@ -1,5 +1,5 @@
 <!--
-  FCPXML 1.10 document type definition used to validate OpenReel's FCPXML export.
+  FCPXML 1.10 document type definition used to validate YAROVISION Reels's FCPXML export.
 
   PROVENANCE (read this): Apple publishes the authoritative DTD inside the Final Cut
   Pro application bundle (Contents/Frameworks/Interchange.framework/.../FCPXMLv1_10.dtd)

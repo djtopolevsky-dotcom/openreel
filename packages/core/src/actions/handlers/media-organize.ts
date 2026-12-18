@@ -216,7 +216,7 @@ function validate(action: Action, project: Project): ValidationResult {
     }
     if (patch.rawSettings !== undefined) {
       const target = project.mediaLibrary.items.find((i) => i.id === id);
-      if (!target?.raw?.settings) return fail("RAW Source Settings apply only to camera RAW stills developed by OpenReel.", "INVALID_PARAMS");
+      if (!target?.raw?.settings) return fail("RAW Source Settings apply only to camera RAW stills developed by YAROVISION Reels.", "INVALID_PARAMS");
     }
   }
   if (p.retimeClips && p.itemPatches) {

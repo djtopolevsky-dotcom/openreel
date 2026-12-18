@@ -2,7 +2,7 @@ import { keyboardShortcuts } from "../../../services/keyboard-shortcuts";
 
 /**
  * Lesson text reads the live key bindings (spec 2.5), so it is right under any preset: split is `S` in
- * OpenReel, but `Cmd+K` under the Premiere preset. Nothing in the lesson copy hardcodes a key.
+ * YAROVISION Reels, but `Cmd+K` under the Premiere preset. Nothing in the lesson copy hardcodes a key.
  */
 export interface LessonKeys {
   splitKey: string;

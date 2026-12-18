@@ -11,7 +11,7 @@ import {
 
 /**
  * Pure marker exporters: YouTube chapters, Premiere-style marker CSV and
- * EDL `* LOC:` locator lines. They take OpenReel markers (seconds) and know
+ * EDL `* LOC:` locator lines. They take YAROVISION Reels markers (seconds) and know
  * nothing about the editor.
  */
 
@@ -236,7 +236,7 @@ export function edlLocLines(markers: readonly SeqMarker[], rate: FrameRate, star
     );
 }
 
-/** `* LOC:` lines for OpenReel markers at `fps`. */
+/** `* LOC:` lines for YAROVISION Reels markers at `fps`. */
 export function markersEdlLocs(markers: readonly Marker[], fps: number, options: EdlLocOptions = {}): string[] {
   const rate = markerFrameRate(fps, options.dropFrame);
   return edlLocLines(

@@ -7,7 +7,7 @@ import { expectedMemberIds } from "../graphic-templates/instances";
 import { isBakeStale } from "../linked-comps/linked-comps";
 
 /**
- * The export report: every OpenReel feature that an interchange export drops
+ * The export report: every YAROVISION Reels feature that an interchange export drops
  * or approximates, per clip, so nothing disappears silently. `projectUnsupported`
  * lists what NO interchange format can carry (the neutral sequence has no slot
  * for it); `formatItems` adds what one particular format cannot carry.
@@ -264,7 +264,7 @@ const closestFcp = (tr: SeqTransition): string => (tr.type ? ` The closest Final
 export function formatItems(
   format: ExportFormatId,
   seq: Sequence,
-  /** Interchange track name ("V1") -> the track's name in the OpenReel project. */
+  /** Interchange track name ("V1") -> the track's name in the YAROVISION Reels project. */
   trackNames: Readonly<Record<string, string>> = {},
 ): ReportItem[] {
   const out: ReportItem[] = [];
@@ -306,9 +306,9 @@ export function formatItems(
     for (const t of videoTracks) {
       for (const tr of t.transitions) {
         if (tr.type === "morphCut") {
-          out.push(item("approximated", "Transition", `Morph Cut at frame ${tr.startFrame} is written by name ("Morph Cut") ${format === "otio" ? "and as a cross dissolve for readers that do not know it" : "and imports into Premiere as its own Morph Cut"}; OpenReel's analysis is not exported, so the other editor analyses the cut itself (a cross dissolve until it has).`, { trackName: label(t) }));
+          out.push(item("approximated", "Transition", `Morph Cut at frame ${tr.startFrame} is written by name ("Morph Cut") ${format === "otio" ? "and as a cross dissolve for readers that do not know it" : "and imports into Premiere as its own Morph Cut"}; YAROVISION Reels's analysis is not exported, so the other editor analyses the cut itself (a cross dissolve until it has).`, { trackName: label(t) }));
         } else if (tr.type && tr.settingsLost) {
-          out.push(item("approximated", "Transition", `${transitionLabel(tr)} at frame ${tr.startFrame} is written by name; its settings (direction, border, feather, ...) ${format === "otio" ? "stay in OpenReel's own metadata and are restored when this file is imported back" : "are not carried, the other editor applies its own defaults"}.`, { trackName: label(t) }));
+          out.push(item("approximated", "Transition", `${transitionLabel(tr)} at frame ${tr.startFrame} is written by name; its settings (direction, border, feather, ...) ${format === "otio" ? "stay in YAROVISION Reels's own metadata and are restored when this file is imported back" : "are not carried, the other editor applies its own defaults"}.`, { trackName: label(t) }));
         }
       }
     }
@@ -393,7 +393,7 @@ export function formatItems(
       }
       perClip(t, (c) =>
         c.opacity !== 1 || c.volume !== 1
-          ? item("approximated", "Opacity / level", "Opacity and audio level are stored in OpenReel metadata; other tools ignore them.")
+          ? item("approximated", "Opacity / level", "Opacity and audio level are stored in YAROVISION Reels metadata; other tools ignore them.")
           : null,
       );
     }

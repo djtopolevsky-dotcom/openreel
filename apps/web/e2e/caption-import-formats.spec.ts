@@ -8,7 +8,7 @@ import { chooseFileMenu, importInput, openEditor, press, undo } from "./helpers"
 /**
  * Caption files (SCC, EBU-STL, MCC) dropped on / picked in the Project panel and imported from
  * File > Import captions: cues land on the timeline with their timing, position and colour, the
- * notification lists what the format carried that OpenReel cannot show, and the import is one undo step.
+ * notification lists what the format carried that YAROVISION Reels cannot show, and the import is one undo step.
  * The fixtures are hand-built byte for byte (packages/core/src/captions/fixtures.ts).
  */
 

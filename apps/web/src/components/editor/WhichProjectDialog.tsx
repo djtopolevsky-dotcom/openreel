@@ -10,7 +10,7 @@ interface WhichProjectDialogProps {
 }
 
 /**
- * Shown when the operating system opens caption files with OpenReel and no project is open: the files need a
+ * Shown when the operating system opens caption files with YAROVISION Reels and no project is open: the files need a
  * project to go into, so the user picks one (the project file picker opens) or backs out. Loaded on demand by
  * `askWhichProject` in services/open-files.ts, never at startup.
  */

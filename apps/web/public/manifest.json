@@ -1,11 +1,11 @@
 {
-  "name": "OpenReel",
-  "short_name": "OpenReel",
+  "name": "YAROVISION Reels",
+  "short_name": "YV Reels",
   "description": "Professional browser-based video, audio, and photo editing application",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1C1C1E",
-  "theme_color": "#3b82f6",
+  "background_color": "#061417",
+  "theme_color": "#012C3C",
   "orientation": "landscape",
   "icons": [
     {

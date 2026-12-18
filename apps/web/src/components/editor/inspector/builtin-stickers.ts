@@ -28,7 +28,7 @@ interface BuiltInSticker {
 const stroke = (color: string, width: number) =>
   `fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"`;
 
-/** Original vector stickers drawn for OpenReel: no text, so they render identically everywhere and export crisply at any size. */
+/** Original vector stickers drawn for YAROVISION Reels: no text, so they render identically everywhere and export crisply at any size. */
 export const BUILT_IN_STICKERS: readonly BuiltInSticker[] = [
   { id: "builtin-arrow-right", name: "Arrow", category: "arrows", tags: ["pointer", "next"], body: `<path d="M12 50h66V26l38 38-38 38V78H12z" fill="${WHITE}"/>` },
   { id: "builtin-arrow-curved", name: "Swoosh", category: "arrows", tags: ["pointer", "swoosh"], body: `<path d="M18 104C18 56 48 34 92 36" ${stroke(YELLOW, 14)}/><path d="M82 12l34 26-36 22z" fill="${YELLOW}"/>` },

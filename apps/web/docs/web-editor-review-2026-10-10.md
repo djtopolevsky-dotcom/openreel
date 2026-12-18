@@ -1,8 +1,8 @@
-# OpenReel web editor review and improvements
+# YAROVISION Reels web editor review and improvements
 
 Screenshots, test footage, and local QA evidence are retained outside Git; this report records their findings and validation limits.
 
-Reviewed, implemented, verified, and deployed on October 10, 2026. This pass covers everyday editing, longer projects, and social videos. OpenReel already exposes many editing tools; the most valuable gaps in this review were dependable project portability, precise navigation, efficient caption correction, and agreement between preview and export.
+Reviewed, implemented, verified, and deployed on October 10, 2026. This pass covers everyday editing, longer projects, and social videos. YAROVISION Reels already exposes many editing tools; the most valuable gaps in this review were dependable project portability, precise navigation, efficient caption correction, and agreement between preview and export.
 
 The improvements are live at [app.openreel.video](https://app.openreel.video/#/editor). Production deployment: [0c57a7ca](https://0c57a7ca.openreel-3pq.pages.dev), branch `main`. Public HTML and the JavaScript entry match the tested build, and the required cross-origin isolation headers are present.
 

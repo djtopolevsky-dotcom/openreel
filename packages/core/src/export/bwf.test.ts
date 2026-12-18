@@ -46,18 +46,18 @@ describe("bext chunk", () => {
   it("is the 602-byte EBU Tech 3285 v1 layout and parses back field for field", () => {
     const chunk = buildBextChunk({
       description: "Reel 3 final mix",
-      originator: "OpenReel",
+      originator: "YAROVISION Reels",
       originatorReference: "OR123",
       originationDate: "2026-11-23",
       originationTime: "09:15:42",
       timeReference: 3600 * 48000 + 17,
-      codingHistory: "A=PCM,F=48000,W=24,M=stereo,T=OpenReel\r\n",
+      codingHistory: "A=PCM,F=48000,W=24,M=stereo,T=YAROVISION Reels\r\n",
     });
-    expect(chunk.length).toBe(602 + "A=PCM,F=48000,W=24,M=stereo,T=OpenReel\r\n".length);
+    expect(chunk.length).toBe(602 + "A=PCM,F=48000,W=24,M=stereo,T=YAROVISION Reels\r\n".length);
     const parsed = parseBextChunk(chunk);
     expect(parsed).toMatchObject({
       description: "Reel 3 final mix",
-      originator: "OpenReel",
+      originator: "YAROVISION Reels",
       originatorReference: "OR123",
       originationDate: "2026-11-23",
       originationTime: "09:15:42",
@@ -168,7 +168,7 @@ describe("time reference from the sequence start timecode", () => {
     const parsed = parseBwf(out);
     expect(parsed.bext).toMatchObject({
       description: "Feature Film",
-      originator: "OpenReel",
+      originator: "YAROVISION Reels",
       originationDate: "2026-11-23",
       originationTime: "09:05:07",
       timeReference: 3600 * 48000,

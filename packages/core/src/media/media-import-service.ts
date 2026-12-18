@@ -4,7 +4,7 @@ import { classifyProMedia, proMediaProxyNotice, proMediaWebMessage } from "./pro
 
 /** Import warning for a video the browser cannot decode (ProRes, DNxHD...); the UI shows it as a toast. */
 export const CODEC_UNSUPPORTED_WARNING =
-  "This browser cannot decode this video's codec (for example ProRes or DNxHD), so it can only play through a proxy. The OpenReel desktop app plays it directly.";
+  "This browser cannot decode this video's codec (for example ProRes or DNxHD), so it can only play through a proxy. The YAROVISION Reels desktop app plays it directly.";
 import type { MediaItem, MediaMetadata } from "../types/project";
 import type {
   ProcessedMedia,

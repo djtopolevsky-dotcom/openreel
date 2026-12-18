@@ -1,5 +1,5 @@
 /*
- * OpenReel Creation Core - C ABI boundary.
+ * YAROVISION Reels Creation Core - C ABI boundary.
  *
  * This header defines the stable C ABI that the native (C++20) creation engine
  * exposes to the TypeScript/Electron host via @openreel/creation-bindings.

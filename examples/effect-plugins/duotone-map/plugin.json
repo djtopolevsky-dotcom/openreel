@@ -4,7 +4,7 @@
   "name": "Duotone Map",
   "version": "1.0.0",
   "category": "Color",
-  "author": "OpenReel",
+  "author": "YAROVISION Reels",
   "description": "CPU-only plugin: maps luminance onto a shadow-to-highlight colour ramp. Runs in a sandboxed Worker.",
   "parameters": [
     { "key": "shadows", "label": "Shadows", "type": "color", "default": "#1b1b3a" },

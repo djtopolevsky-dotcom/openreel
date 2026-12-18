@@ -108,7 +108,7 @@ export function deserializeOrma(serialized: string): OrmaArtifact {
     !value.drift ||
     typeof value.drift !== "object"
   ) {
-    throw new Error("Invalid OpenReel multicam activity artifact");
+    throw new Error("Invalid YAROVISION Reels multicam activity artifact");
   }
   return value as OrmaArtifact;
 }

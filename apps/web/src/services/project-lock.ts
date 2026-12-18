@@ -32,9 +32,9 @@ function bridge(): FsBridge | null {
 
 export function describeHolder(holder: ProjectLockHolder | null): string {
   if (!holder) return "another window";
-  if (holder.sameApp) return "another OpenReel window";
-  const who = holder.user ? `${holder.user}${holder.sameHost ? "" : ` on ${holder.host}`}` : holder.sameHost ? "another OpenReel instance" : holder.host;
-  return holder.sameHost && holder.user ? `another OpenReel instance (${who})` : who;
+  if (holder.sameApp) return "another YAROVISION Reels window";
+  const who = holder.user ? `${holder.user}${holder.sameHost ? "" : ` on ${holder.host}`}` : holder.sameHost ? "another YAROVISION Reels instance" : holder.host;
+  return holder.sameHost && holder.user ? `another YAROVISION Reels instance (${who})` : who;
 }
 
 export function readOnlyMessage(holder: ProjectLockHolder | null = useProjectLockStore.getState().holder): string {

@@ -348,12 +348,12 @@ export function applyBwfMetadata(wav: Uint8Array, options: BwfExportOptions): Ui
   const timeReference = startTimecodeToSamples(options.startTimecode, options.frameRate, options.sampleRate);
   const bext = buildBextChunk({
     description: options.description ?? options.projectName,
-    originator: options.originator ?? "OpenReel",
+    originator: options.originator ?? "YAROVISION Reels",
     originatorReference: `OR${now.getTime().toString(36).toUpperCase()}`.slice(0, 32),
     originationDate: `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`,
     originationTime: `${two(now.getHours())}:${two(now.getMinutes())}:${two(now.getSeconds())}`,
     timeReference,
-    codingHistory: `A=PCM,F=${options.sampleRate},W=${options.bitDepth},M=${options.channelNames.length === 1 ? "mono" : "stereo"},T=OpenReel\r\n`,
+    codingHistory: `A=PCM,F=${options.sampleRate},W=${options.bitDepth},M=${options.channelNames.length === 1 ? "mono" : "stereo"},T=YAROVISION Reels\r\n`,
   });
   const ixml = buildIxmlChunk({
     project: options.projectName,

@@ -1,6 +1,6 @@
 {
-  "name": "OpenReel Image",
-  "short_name": "OpenReel",
+  "name": "YAROVISION Reels Image",
+  "short_name": "YAROVISION Reels",
   "description": "Professional browser-based graphic design editor",
   "start_url": "/",
   "display": "standalone",

@@ -28,7 +28,7 @@ function dngFile(name = "IMG_0001.dng"): File {
     colorMatrix1: [0.6722, -0.0635, -0.0963, -0.4287, 1.246, 0.2028, -0.0908, 0.2162, 0.5668],
     illuminant1: 21,
     asShotNeutral: [0.5, 1, 0.7],
-    make: "OpenReel",
+    make: "YAROVISION Reels",
     model: "Unit",
     orientation: 6,
   });
@@ -48,7 +48,7 @@ describe("buildRawMediaItem", () => {
     expect(item.blob).toBe(file);
     // Orientation 6 swaps the sides of the 32 x 24 mosaic.
     expect(item.metadata).toMatchObject({ width: 24, height: 32, codec: "dng", duration: 0 });
-    expect(item.raw).toMatchObject({ format: "dng", developedBy: "openreel", make: "OpenReel", model: "Unit", bitDepth: 14, cfa: "RGGB" });
+    expect(item.raw).toMatchObject({ format: "dng", developedBy: "openreel", make: "YAROVISION Reels", model: "Unit", bitDepth: 14, cfa: "RGGB" });
     expect(item.raw?.settings).toMatchObject({ exposure: 0, highlightRecovery: 0, demosaic: "standard", outputColorSpace: "srgb" });
     expect(item.raw?.asShot?.temperature).toBe(item.raw?.settings?.temperature);
   });

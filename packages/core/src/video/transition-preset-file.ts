@@ -59,9 +59,9 @@ export function parseTransitionPresetFile(
     return fail("The file is not valid JSON");
   }
   const file = data as Partial<TransitionPresetFile> | null;
-  if (!file || typeof file !== "object" || file.format !== TRANSITION_PRESET_FILE_FORMAT) return fail("This is not an OpenReel transition preset file");
+  if (!file || typeof file !== "object" || file.format !== TRANSITION_PRESET_FILE_FORMAT) return fail("This is not an YAROVISION Reels transition preset file");
   if (typeof file.version !== "number" || file.version > TRANSITION_PRESET_FILE_VERSION) {
-    return fail("This preset file was made by a newer version of OpenReel");
+    return fail("This preset file was made by a newer version of YAROVISION Reels");
   }
   if (!Array.isArray(file.presets)) return fail("The file has no presets");
   const taken = new Set([...existingNames].map((name) => name.toLowerCase()));

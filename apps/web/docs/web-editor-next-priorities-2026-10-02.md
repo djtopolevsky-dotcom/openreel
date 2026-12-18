@@ -1,4 +1,4 @@
-# OpenReel next priorities: implementation and verification
+# YAROVISION Reels next priorities: implementation and verification
 
 Screenshots, test footage, and local QA evidence are retained outside Git; this report records their findings and validation limits.
 

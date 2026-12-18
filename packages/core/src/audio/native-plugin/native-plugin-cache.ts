@@ -275,7 +275,7 @@ export class NativePluginRenderCache {
     for (let c = 0; c < input.numberOfChannels; c += 1) channels.push(input.getChannelData(c));
     const backend = this.backend;
     const run = async (): Promise<void> => {
-      if (!backend) throw new NativePluginUnavailableError(step.pluginId, "plugin hosting needs the OpenReel desktop app");
+      if (!backend) throw new NativePluginUnavailableError(step.pluginId, "plugin hosting needs the YAROVISION Reels desktop app");
       const result = await backend.render(
         { pluginId: step.pluginId, ...(step.state ? { state: step.state } : {}), values: step.values, automation: step.automation, channels, sampleRate: input.sampleRate },
         {

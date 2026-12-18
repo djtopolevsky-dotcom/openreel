@@ -1149,7 +1149,7 @@ export const Preview: React.FC = () => {
   // every render path (scrub, playback, transitions) picks up the current
   // value without re-creating callbacks. (Blur fill draws a cover-fit blurred
   // backdrop of the base clip in both preview and export.)
-  const previewBgRef = useRef<string>(isDark ? "#000000" : "#ffffff");
+  const previewBgRef = useRef<string>(isDark ? "#061417" : "#d4cfcc");
 
   // Canvas interaction state for resize/move
   const [interactionMode, setInteractionMode] =
@@ -1591,7 +1591,7 @@ export const Preview: React.FC = () => {
             .getPropertyValue("--screen-bg")
             .trim()
         : "";
-    previewBgRef.current = screenBg || (isDark ? "#000000" : "#ffffff");
+    previewBgRef.current = screenBg || (isDark ? "#061417" : "#d4cfcc");
   }, [canvasFillMode, canvasFillColor, isDark]);
 
   const playbackQuality = useUIStore((state) => state.playbackQuality);

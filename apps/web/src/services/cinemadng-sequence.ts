@@ -14,7 +14,7 @@ import { useProjectStore } from "../stores/project-store";
 
 /**
  * CinemaDNG sequence import. A CinemaDNG clip is a folder of numbered DNG
- * frames. OpenReel develops every frame with one set of RAW Source Settings
+ * frames. YAROVISION Reels develops every frame with one set of RAW Source Settings
  * (as shot, taken from the first frame) and bakes them into an H.264 MP4 that
  * is imported as ordinary video. The frames are not kept: changing the look
  * later means importing the sequence again with different settings.

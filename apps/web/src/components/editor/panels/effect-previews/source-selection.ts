@@ -91,7 +91,7 @@ interface Candidate {
  * Picks the footage to preview effects on:
  *  1. the selected video/image clip when the playhead is inside it,
  *  2. else the topmost visible video clip under the playhead (lowest track index
- *     is on top in OpenReel), then topmost image clip,
+ *     is on top in YAROVISION Reels), then topmost image clip,
  *  3. else the visual clip nearest to the playhead (frame clamped to the clip),
  *  4. else null: the caller falls back to the bundled sample scene.
  */

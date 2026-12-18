@@ -7,7 +7,7 @@
 
 const isDev = import.meta.env.DEV;
 
-/** OpenReel cloud services */
+/** YAROVISION Reels cloud services */
 export const OPENREEL_CLOUD_URL = isDev
   ? "http://localhost:8787"
   : "https://api.openreel.video";

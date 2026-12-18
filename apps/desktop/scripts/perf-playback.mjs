@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Heavy-project playback benchmark for the OpenReel desktop (Electron) build ("Mercury playback" gate).
+ * Heavy-project playback benchmark for the YAROVISION Reels desktop (Electron) build ("Mercury playback" gate).
  * Opt-in: NOT part of perf:budget and never gated; it prints a table and writes JSON.
  *
  * Drives the BUILT app (Playwright _electron, throw-away --user-data-dir) with a generated heavy project:

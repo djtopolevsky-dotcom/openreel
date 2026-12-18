@@ -1,4 +1,4 @@
-# OpenReel Desktop (Electron + Native Media Offload) — Design Spec
+# YAROVISION Reels Desktop (Electron + Native Media Offload) — Design Spec
 
 > **Architecture update (2026-07-31):** Cloud GPU endpoints and broker flows in
 > this draft are retired. Desktop processing and export are local-only.
@@ -10,7 +10,7 @@
 
 ## 1. Context
 
-OpenReel is a browser video editor: `apps/web` (Vite 5 + React 18 + TypeScript) rendering through `@openreel/core` (WebGPU compositing, Web Audio, WebCodecs/MediaBunny export, AssemblyScript WASM DSP), deployed to Cloudflare Pages. Native iOS and Android companions already ship.
+YAROVISION Reels is a browser video editor: `apps/web` (Vite 5 + React 18 + TypeScript) rendering through `@openreel/core` (WebGPU compositing, Web Audio, WebCodecs/MediaBunny export, AssemblyScript WASM DSP), deployed to Cloudflare Pages. Native iOS and Android companions already ship.
 
 The survey of the codebase (2026-06-02) established two facts that drive this design:
 
@@ -20,7 +20,7 @@ The survey of the codebase (2026-06-02) established two facts that drive this de
 
 ## 2. Goal & decisions locked
 
-**Goal:** Ship a cross-platform desktop OpenReel that reuses the entire `apps/web` editor as an Electron renderer and moves all heavy media work to native binaries, removing the browser's encode/memory/hardware ceilings.
+**Goal:** Ship a cross-platform desktop YAROVISION Reels that reuses the entire `apps/web` editor as an Electron renderer and moves all heavy media work to native binaries, removing the browser's encode/memory/hardware ceilings.
 
 Decisions confirmed during brainstorming (2026-06-02):
 
@@ -218,11 +218,11 @@ Capture ships in two steps inside Phase 3: first video-only native capture with 
 
 ### 6.8 External AI providers and local media work
 
-The OpenReel-hosted speech and GPU-processing services are retired. Desktop
+The YAROVISION Reels-hosted speech and GPU-processing services are retired. Desktop
 media processing and export stay in the app or its local sidecars. Optional
 third-party AI providers are BYOK: credentials remain in the desktop keychain
 and requests go directly through the existing main-process proxy. There is no
-OpenReel GPU token, broker, job queue, or remote-render fallback.
+YAROVISION Reels GPU token, broker, job queue, or remote-render fallback.
 
 ## 7. Data flows
 

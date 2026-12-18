@@ -1,5 +1,5 @@
 /**
- * OpenReel effect plugin manifest.
+ * YAROVISION Reels effect plugin manifest.
  *
  * A plugin is a `.orplugin` package (a zip, or the same files in a folder):
  *

@@ -22,7 +22,7 @@ const timeRange = (start: number, duration: number, rate: number): OtioSerializa
 export function multicamPlanToOtio(
   plan: MulticamShotPlan,
   manifest: MulticamManifest,
-  name = "OpenReel Automatic Multicam Edit",
+  name = "YAROVISION Reels Automatic Multicam Edit",
 ): OtioSerializable {
   const maximumPanels = plan.shots.reduce(
     (maximum, shot) => Math.max(maximum, shot.layout.panels.length),

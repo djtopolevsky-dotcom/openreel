@@ -249,7 +249,7 @@ export function effectiveSourceColor(item: FootageColorSource, clipOverride?: Fo
  *    source's own transfer and primaries, so the file's tags apply too.
  */
 export function inputSpaceForItem(item: FootageColorSource, clipOverride?: FootageColorPreset | null): SourceColorSpace | null {
-  // RAW stills are developed by OpenReel into the chosen output primaries, whatever the decode path.
+  // RAW stills are developed by YAROVISION Reels into the chosen output primaries, whatever the decode path.
   if (item.raw?.developedBy === "openreel" && item.raw.settings) {
     const space = rawOutputSourceSpace(item.raw.settings.outputColorSpace);
     return needsInputTransform(space) ? space : null;

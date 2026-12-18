@@ -104,7 +104,7 @@ export const GET_EXPORT_OPTIONS_TOOL: RegisteredTool = {
       return {
         ok: false,
         summary: "Export options are not available in this host (needs the live editor).",
-        error: { code: "UNSUPPORTED", message: "get_export_options needs the live editor", hint: "Run OpenReel desktop." },
+        error: { code: "UNSUPPORTED", message: "get_export_options needs the live editor", hint: "Run YAROVISION Reels desktop." },
       };
     }
     const catalog = await host.exportOptions();

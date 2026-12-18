@@ -39,7 +39,7 @@ export function ExportBroadcastOptions({ settings, onChange, isDesktop, sequence
       <div className="col-span-2 space-y-1 rounded-md border border-border bg-bg-2 px-3 py-2" data-testid="export-broadcast-web-note">
         <p className="text-[11px] font-medium text-fg-2">{t("Broadcast delivery needs the desktop app")}</p>
         <p className="text-[10px] leading-snug text-fg-3">
-          {t("XDCAM HD422 and AVC-Intra 100 in MXF OP1a, MXF OP-Atom, per-channel mono audio tracks and a start timecode are written by the OpenReel desktop app. In the browser, export H.264 / MP4.")}
+          {t("XDCAM HD422 and AVC-Intra 100 in MXF OP1a, MXF OP-Atom, per-channel mono audio tracks and a start timecode are written by the YAROVISION Reels desktop app. In the browser, export H.264 / MP4.")}
         </p>
       </div>
     );

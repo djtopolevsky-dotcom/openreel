@@ -77,7 +77,7 @@ export function createMediaSlice(set: Set, get: Get): MediaSlice {
       // publish or persist their result into a closed or superseded session.
       if (!ownsRequest()) return unavailableResult();
 
-      // Camera RAW (DNG decoded by OpenReel, other formats via macOS ImageIO): its own import path.
+      // Camera RAW (DNG decoded by YAROVISION Reels, other formats via macOS ImageIO): its own import path.
       if (isRawFileName(file.name)) {
         try {
           onProgress?.("Reading camera RAW");
